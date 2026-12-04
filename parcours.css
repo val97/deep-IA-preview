@@ -1,0 +1,64 @@
+/* DEEP IA · « Ton parcours » in the look of the question pages (« Pleins champs · clair et vert », 30 Nov 2026; her « yes, go
+   ahead » to bringing it into the new look). One screen, two columns as on a question page: left, the guide of the question
+   she is on, the title, the line « Tu reprends avec … », the mint button, the guide standing on the lilac block; right, her
+   questions as numbered rows (the one she is on on pale mint), with the arrows to reorder. Before: site/old/parcours-avant-champs.*.
+   Builds on home.css tokens (DESIGN.md). */
+body.pc { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.pc .top { flex: none; border-bottom: 1.5px solid var(--hair); }
+.pc .top-in { max-width: none; }
+.pc-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); }
+
+/* left: the guide, the title, the way on */
+.cl { position: relative; overflow: hidden; padding: clamp(24px, 6.4vh, 56px) clamp(20px, 2.8vw, 40px) 0 clamp(24px, 4.4vw, 64px); }
+.cl .who { font-size: 16px; font-weight: 800; color: var(--violet); }
+.cl h1 { margin-top: 6px; font-size: clamp(2.2rem, 5.4vh, 3.1rem); line-height: 1.03; font-weight: 800; letter-spacing: -.035em; color: var(--g-deep); }
+.cl .lead { position: relative; z-index: 1; margin-top: 14px; max-width: 21em; font-size: clamp(17px, 2.2vh, 19px); line-height: 1.4; color: var(--ink); }
+.cl .acts { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: clamp(16px, 3vh, 28px); }
+.cl .acts .btn[hidden] { display: none; }
+.cl .acts .link { padding: 10px 0; font-size: 16px; }
+.cfield { position: absolute; right: 0; bottom: 0; width: min(64%, 330px); height: 35%; border-radius: 16px 0 0 0; background: var(--lilac); }
+.ccast { position: absolute; right: clamp(8px, 3.6vw, 56px); top: 50%; height: min(70vh, 590px); width: auto; pointer-events: none; }
+.ccast[hidden] { display: none; }
+
+/* right: her questions, one numbered row each, as the stations of a question page */
+.cr { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; border-left: 1.5px solid var(--hair); }   /* a few questions: the list in the middle of the height, its note under it */
+.cr-head { flex: none; padding: clamp(18px, 3.6vh, 32px) clamp(20px, 4.4vw, 64px) clamp(10px, 1.8vh, 16px) clamp(18px, 3.8vw, 56px); font-size: 15px; font-weight: 600; color: var(--soft); }
+.stations { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--hair); }
+.st { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; column-gap: clamp(12px, 1.4vw, 20px);
+      padding: clamp(12px, 2.4vh, 22px) clamp(20px, 4.4vw, 64px) clamp(12px, 2.4vh, 22px) clamp(18px, 3.8vw, 56px); border-bottom: 1.5px solid var(--hair); }
+.st.now { background: var(--g-tint); }
+.dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: var(--g-deep);
+       border: 2px dashed rgba(11, 81, 77, .45); background: transparent; }
+.dot svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.st.now .dot { border: 0; background: var(--g-main); }
+.st.done .dot { border: 0; background: var(--g-deep); color: #fff; }
+.st.soon .dot { border: 2px dotted #5E4A78; color: #5E4A78; }
+.st-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-text b { font-size: clamp(19px, 2.6vh, 23px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--g-deep); }
+.st-text b a { color: inherit; text-decoration: none; }
+.st-text b a:hover { text-decoration: underline; text-decoration-color: var(--g-main); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.st-text span { font-size: 15px; color: var(--soft); }
+.st.now .st-text span { font-weight: 600; color: var(--g-deep); }
+.st.soon .st-text b { color: #5E4A78; } .st.soon .st-text span { color: #5E4A78; font-style: italic; }
+.move { display: flex; gap: 6px; }
+.move button { width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid rgba(11, 81, 77, .65); border-radius: 10px;
+               background: transparent; color: var(--g-deep); cursor: pointer; }
+.move button:hover { background: #fff; border-color: var(--g-deep); }
+.move button:disabled { opacity: .3; cursor: default; background: transparent; }
+.move svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cr-note { padding: clamp(14px, 2.6vh, 24px) clamp(20px, 4.4vw, 64px) clamp(16px, 3vh, 28px) clamp(18px, 3.8vw, 56px); max-width: 44em; font-size: 15px; line-height: 1.45; color: var(--soft); }
+
+/* tablets and phones: one column, the guide hidden, the page scrolls */
+@media (max-width: 960px) {
+  body.pc { height: auto; min-height: 100vh; overflow: auto; }
+  .pc-stage { grid-template-columns: 1fr; }
+  .cl { padding-bottom: 24px; } .cfield, .ccast { display: none; }
+  .cr { border-left: 0; border-top: 1.5px solid var(--hair); overflow: visible; }
+}
+@media (max-width: 640px) {
+  .st { grid-template-columns: 36px 1fr; row-gap: 8px; } .dot { width: 36px; height: 36px; }
+  .move { grid-column: 2; }
+}
+
+/* 4 Dec 2026 (Emilie: « à quoi servent les flèches ? »): what the arrows do, beside the count */
+.cr-hint { margin-left: 10px; font-size: .82em; font-weight: 400; color: var(--soft, #595959); }

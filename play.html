@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP · Module 1</title>
+<link rel="stylesheet" href="site.css">
+<!-- Before the activity loads: the stand-in for Moodle's tracking (window.API), which the activity finds in this page -->
+<script src="deep-api.js"></script>
+<script src="parcours.js"></script>
+</head>
+<body>
+<div class="player">
+  <nav class="bar" aria-label="Site">
+    <a class="logo" href="./" target="_top" aria-label="DEEP IA, accueil">DEEP <span>IA</span></a>
+    <a class="home" href="./" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a>
+    <div class="path" id="path" aria-label="Ton parcours" hidden></div>
+    <span class="title" id="title"></span>
+    <div class="astep" id="astep" hidden></div>
+    <a class="next" id="next" href="parcours.html" hidden>Question suivante<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="code" href="connexion.html">Mon compte</a>
+  </nav>
+  <iframe id="act" aria-label="Activité" allow="fullscreen; autoplay" allowfullscreen></iframe>
+</div>
+<script>
+/* ?a=Module1/<folder> opens that activity. Without a code, the entrance comes first. */
+const TITLES = {
+  "bienvenue": "Bienvenue",
+  "Module1/intro-module": "Quels sont les fondements de l’IA ?",
+  "Module1/video-algorithmes": "Vidéo · Algorithmes et histoire de l’IA",
+  "Module1/frise-ia-scorm": "La frise de l’IA",
+  "Module1/texte-fondements": "Texte · Les fondements de l’IA",
+  "Module1/quiz-texte": "Quiz · Les fondements de l’IA",
+  "Module1/quiz-fin": "Teste tes connaissances",
+  "Module1/robot-dessine-1-ecm": "Robot dessine 1 · préparer la séance",
+  "Module1/robot-dessine-2-ecm": "Robot dessine 2 · préparer la séance",
+  "Module1/robot-apprend-ecm": "Robot apprend à dessiner · préparer la séance",
+  "Module2/intro-module": "Comment fonctionne l’IA générative ?",
+  "Module2/video-ia": "Vidéo · Prendre sans comprendre",
+  "Module2/flash-cards": "Les cartes · Les trois personnages de la vidéo",
+  "Module2/texte-ia": "Diapositives · Comment l’IA générative prédit",
+  "Module2/texte-trous": "Le texte à trous · L’IA générative",
+  "Module2/quiz-fin": "Teste tes connaissances",
+  "Module2/machine-histoires-ecm-v2": "La Machine à Histoires · préparer la séance",
+  "Module2/parcours-requete-ecm": "Parcours d’une requête · préparer la séance",
+  "Module3/intro-module": "Quand utilise-t-on l’IA ?",
+  "Module3/video-usages": "Vidéo · Pour tout ou pour rien ?",
+  "Module3/flash-cards-usages": "Les cartes · Pour tout ou pour rien ?",
+  "Module3/texte-usages": "Diapositives · Quand et comment utiliser l’IA ?",
+  "Module3/texte-reviser": "Les exercices · Les usages de l’IA",
+  "Module3/identifia-ecm": "Identif’IA · préparer la séance"
+};
+const a = new URLSearchParams(location.search).get("a") || "Module1/intro-module";
+let code = ""; try { code = localStorage.getItem("deep:code") || ""; } catch {}
+if (!code) { DEEP.guest(); code = DEEP.NO_CODE; }   // a direct link without a code: she walks as « sans code » (27 Nov 2026, no code step on the public path)
+if (!Object.hasOwn(TITLES, a)) location.replace(DEEP.load().questions.length ? "parcours.html" : "play.html?a=Module1/intro-module");   // not on the site yet
+else {
+  document.getElementById("title").textContent = TITLES[a];
+  if (!(window.DEEP_SYNC && DEEP_SYNC.who())) document.querySelector(".bar .code").style.display = "none";   // « Mon compte » once signed in (2 Dec 2026)
+  document.title = "DEEP · " + TITLES[a];
+  const home = document.querySelector(".bar .home"), mod = a.split("/")[0], p = DEEP.load();
+  const q = DEEP.Q.find(x => x.module === mod), onBoard = a.endsWith("/intro-module");
+  if (a === "bienvenue") home.hidden = false;   // the welcome story: before any question, back to the home page
+  else if (q) {
+    /* The path, on every page of a question (since 26 Nov 2026): « Ton parcours », the questions in the teacher's order,
+       this question as a button that opens its menu (its page, then each part with ✓ when done) — the way back from anywhere */
+    const path = document.getElementById("path"), here = DEEP.partOf(a)?.part;
+    const ids = p.questions.includes(q.id) ? p.questions : [q.id];
+    const chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const row = x => DEEP.locked(q, x) && x !== here ? `<span class="shut"><span>${x.t}</span><b>après un chemin</b></span>`   /* a part that opens once a way is done (27 Nov 2026) */
+      : `<a href="play.html?a=${x.a}"${x === here ? ' class="here" aria-current="page"' : ""}><span>${x.t}</span><b>${DEEP.isDone(x) ? "✓<span class=\"sr\"> fait</span>" : ""}</b></a>`;
+    const menu = (p.questions.length ? `<a href="parcours.html"><span>Ton parcours</span><b></b></a>` : "")
+      + `<a href="${q.board}"${onBoard ? ' class="here" aria-current="page"' : ""}><span>La page de la question</span></a>`
+      + `<h3>Pour toi</h3>${q.parts.filter(x => x.side === "me").map(row).join("")}`
+      + `<h3>Pour ta classe</h3>${q.parts.filter(x => x.side === "class").map(row).join("")}`
+      + `<h3>Quand tu veux</h3><a href="pourquoi.html" target="_top"><span>Pourquoi parler d’IA à l’école&nbsp;?</span><b></b></a>`;
+    /* One bar on every page of a question (27 Nov 2026, the user: « make things coherent among screens »):
+         the question's page   logo · <question> ▾ (its menu: « Ton parcours », this page, each part) ………… Mon code
+         a part of it          logo · ‹ <question> (back to its page) · the part's name ………… what the part adds (its steps)
+       Before: a breadcrumb « Ton parcours › <question> ▾ › page » on every page, and a different bar for one activity. */
+    const BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+    if (onBoard) {
+      path.innerHTML = `<span class="qwrap"><button type="button" class="now" id="qbtn" aria-expanded="false" aria-controls="qmenu">${q.short}${chev}</button><div class="qmenu" id="qmenu" hidden>${menu}</div></span>`;
+      const btn = document.getElementById("qbtn"), m = document.getElementById("qmenu");
+      const open = on => { m.hidden = !on; btn.setAttribute("aria-expanded", on); };
+      btn.addEventListener("click", () => open(m.hidden));
+      document.addEventListener("click", e => { if (!e.target.closest(".qwrap")) open(false); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { open(false); btn.focus(); } });
+      document.getElementById("act").addEventListener("load", () => {   // clicks inside the page close the menu too
+        try { document.getElementById("act").contentDocument.addEventListener("click", () => open(false)); } catch {}
+      });
+    } else {
+      path.innerHTML = `<a class="back" href="${q.board}">${BACK}${q.short}</a>`;
+      document.querySelector(".bar").classList.add("inact");
+      document.getElementById("title").textContent = TITLES[a].replace(/ · préparer la séance$/, "");
+      document.querySelector(".bar .code").hidden = true;   // the code is on the question's page
+    }
+    path.hidden = false;
+    if (onBoard) document.getElementById("title").hidden = true;   // the question's page says its title itself
+    /* A part of the question is opened: the question is started, and stays « Maintenant » until the teacher leaves it */
+    if (here) { DEEP.start(q.id); const f = DEEP.load(); p.started = f.started; p.now = f.now; }
+    /* « Question suivante » on the question's page (rules of 26 Nov 2026, site/design/2026-11-26-site-logic.md): the teacher
+       can leave whenever she wants, so it is always there, quiet; once the question has « enough » (one way for her + one
+       classroom activity), or she has already left it once, it is outlined in green and the question's page shows the same
+       way on as its mint button. It names where it leads. */
+    if (onBoard && p.questions.includes(q.id)) {
+      const next = document.getElementById("next");
+      const after = DEEP.current({ ...p, done: p.done.includes(q.id) ? p.done : p.done.concat(q.id), started: p.started.filter(id => id !== q.id) });
+      next.firstChild.textContent = after ? `Question suivante : ${after.short}` : "Terminer";
+      next.classList.add("quiet");   // never a second mint button: the mint one is on the question's page, bottom-right, once it is « enough »
+      next.classList.toggle("ready", DEEP.status(q).enough || p.done.includes(q.id));
+      next.hidden = false;
+      next.addEventListener("click", e => {
+        e.preventDefault();
+        if (!p.done.includes(q.id)) p.done.push(q.id);
+        DEEP.save(p); DEEP.log("suivante", q.id);
+        top.location.href = new URL(`pont.html?de=${q.id}`, location.href).href;   // the bridge: this guide closes, the next one (or the end page) follows. Absolute (30 Nov 2026): when the question page clicks this button, a relative address was read from the question's folder (404)
+      });
+    }
+  }
+  /* A classroom activity may put its steps in this bar (27 Nov 2026; mockup site/design/mockups/fable-16-sans-guide.html):
+     DEEP_BAR.set({ title, label, min, of, filled, planBtn, plan: [{ head, min, items: [{ k, mark, label, min, on, done, can }] }], go }).
+     The bar then holds four things: the logo, the way back to the question, the activity, the step (« Étape 1 sur 4 », a
+     meter, the minutes) and « Le plan », a menu of the whole session. The breadcrumb and the question's menu step aside. */
+  let barGo = null, barOn = false;
+  window.DEEP_BAR = { set(d) {
+    const box = document.getElementById("astep"), esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    barGo = d.go;
+    if (!barOn) {
+      barOn = true; document.querySelector(".bar").classList.add("inact");
+      document.getElementById("title").textContent = d.title;
+      document.addEventListener("click", e => { if (!e.target.closest(".pwrap")) openPlan(false); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && openPlan(false)) document.getElementById("planbtn").focus(); });
+      try { document.getElementById("act").contentDocument.addEventListener("click", () => openPlan(false)); } catch {}
+    }
+    const wasOpen = !!document.getElementById("pmenu") && !document.getElementById("pmenu").hidden;
+    const row = x => `<button type="button" class="prow${x.on ? " on" : x.done ? " done" : ""}" data-k="${x.k}"${x.on ? ' aria-current="step"' : ""}${x.can || x.on ? "" : " disabled"}><i>${x.done && !x.on ? "✓" : esc(x.mark)}</i><span>${x.label}</span>${x.min ? `<small>${x.min}&nbsp;min</small>` : ""}</button>`;
+    box.innerHTML = `<b>${esc(d.label)}</b><span class="meter" aria-hidden="true">${Array.from({ length: d.of }, (_, i) => `<i${i < d.filled ? ' class="d"' : ""}></i>`).join("")}</span>${d.min ? `<span class="nm">${d.min}&nbsp;min</span>` : ""}
+      <span class="pwrap"><button type="button" class="planbtn" id="planbtn" aria-expanded="false" aria-controls="pmenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>${esc(d.planBtn)}</button>
+      <div class="pmenu" id="pmenu" hidden>${d.plan.map(g => `<h3>${esc(g.head)}${g.min ? ` <small>${g.min}&nbsp;min</small>` : ""}</h3>${g.items.map(row).join("")}`).join("")}</div></span>`;
+    box.hidden = false;
+    document.getElementById("planbtn").addEventListener("click", () => openPlan(document.getElementById("pmenu").hidden));
+    document.getElementById("pmenu").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b && !b.disabled) { openPlan(false); barGo(+b.dataset.k); } });
+    if (wasOpen) openPlan(true);
+  } };
+  function openPlan(on) { const m = document.getElementById("pmenu"), b = document.getElementById("planbtn"); if (!m || m.hidden === !on) return false; m.hidden = !on; b.setAttribute("aria-expanded", on); return true; }
+  document.getElementById("act").src = a + "/index.html";
+
+  /* The first time on a question's page (26 Nov 2026): a short tour, once per code. Three lit areas, one line each:
+     the notebook (« Pour toi »), the board (« Pour ta classe »), the question's button in this bar. « Passer » skips it. */
+  const TOUR_KEY = `deep:tour:${code}`;
+  let toured = false; try { toured = !!localStorage.getItem(TOUR_KEY); } catch {}
+  if (q && onBoard && !toured) {
+    const TOUR = [   /* CONTENU (✎): the guide's three lines */
+      { sel: ".st1", say: "<b>Pour toi.</b> Deux chemins&nbsp;: regarder ou lire. Prends celui qui te va.", side: "left" },
+      { sel: ".st2", say: "<b>Pour ta classe.</b> Des activités prêtes&nbsp;: chacune te guide pas à pas pour préparer ta leçon.", side: "left" },
+      { bar: "#qbtn", say: "<b>En haut, ton chemin.</b> Clique ici pour aller d’une partie à l’autre, ou revenir à cette page.", side: "below" }];
+    const tour = document.createElement("div");
+    tour.className = "tour"; tour.innerHTML = '<div class="spot" id="spot"></div><div class="tip" id="tip" role="dialog" aria-live="polite"></div>';
+    let at = 0;
+    const end = () => { tour.remove(); try { localStorage.setItem(TOUR_KEY, new Date().toISOString()); } catch {} DEEP.log("visite_guidee", at >= TOUR.length ? "vue" : `passee_${at + 1}`); };
+    const show = i => {
+      at = i; if (i >= TOUR.length) return end();
+      const t = TOUR[i], frame = document.getElementById("act"), fr = frame.getBoundingClientRect();
+      let r;
+      if (t.bar) r = document.querySelector(t.bar).getBoundingClientRect();
+      else { const el = frame.contentDocument?.querySelector(t.sel); if (!el) return end();
+             el.scrollIntoView({ block: "nearest" });   // a phone: the area may be below the fold (code review)
+             const e = el.getBoundingClientRect(); r = { left: fr.left + e.left, top: fr.top + e.top, width: e.width, height: e.height }; }
+      const pad = 10, spot = tour.querySelector("#spot"), tip = tour.querySelector("#tip");
+      Object.assign(spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
+      tip.innerHTML = `<span class="who">${q.host || ""}</span><p>${t.say}</p><div class="row"><span>${i + 1} sur ${TOUR.length}</span><span><button type="button" class="skip">Passer</button> <button type="button" class="ok">${i === TOUR.length - 1 ? "C’est parti" : "Suivant"}</button></span></div>`;
+      tip.querySelector(".skip").onclick = end; tip.querySelector(".ok").onclick = () => show(i + 1);
+      const W = tip.offsetWidth, H = tip.offsetHeight;
+      if (innerWidth < 760) { Object.assign(tip.style, { left: "", top: "" }); tip.querySelector(".ok").focus({ preventScroll: true }); return; }   // narrow: docked at the bottom (CSS)
+      let left = t.side === "right" ? r.left + r.width + 24 : t.side === "left" ? r.left - W - 24 : r.left, top = t.side === "below" ? r.top + r.height + 18 : r.top + 40;
+      if (left < 16 || left + W > innerWidth - 16) { left = r.left + r.width / 2 - W / 2; top = r.top + r.height - H - 30; }   // no room beside: inside, at the bottom
+      Object.assign(tip.style, { left: `${Math.max(16, Math.min(left, innerWidth - W - 16))}px`, top: `${Math.max(16, Math.min(top, innerHeight - H - 16))}px` });   // always on screen
+      tip.querySelector(".ok").focus({ preventScroll: true });
+    };
+    document.getElementById("act").addEventListener("load", () => { document.body.appendChild(tour); setTimeout(() => show(0), 400); }, { once: true });
+    addEventListener("resize", () => { if (tour.isConnected) show(at); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && tour.isConnected) end(); });
+  }
+}
+</script>
+<script src="config.js" defer></script>
+<script src="relecture.js" defer></script>
+</body>
+</html>

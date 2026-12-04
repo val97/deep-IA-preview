@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP IA · Choisis tes questions</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="choisir.css">
+</head>
+<body class="choose-page">
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="DEEP IA, accueil">DEEP <span>IA</span></a>
+    <nav aria-label="Site">
+      <a href="./#projet">Le projet</a>
+      <a href="connexion.html">Se connecter</a>
+    </nav>
+  </div>
+</header>
+<div class="first-bar"><div class="wrap"><nav class="first" id="first" aria-label="Premiers pas" hidden></nav></div></div>
+
+<main id="contenu" class="choose">
+  <div class="wrap">
+    <div class="hello" id="hello" hidden><img src="images/claudia-salue.png" alt=""><img src="images/leo-ouvre.png" alt="">
+      <p><b>Claudia et Léo, enseignant·e·s</b> Bienvenue dans DEEP IA&nbsp;! Chaque question a son guide, une enseignante ou un enseignant comme toi. Commence par choisir les tiennes.</p></div>
+    <h1 class="choose-title">Choisis tes questions</h1>
+    <p class="choose-lead">Clique sur une question pour voir ce qu’elle contient, puis ajoute-la à ton parcours. Choisis-en au moins trois, dans l’ordre où tu veux les explorer&nbsp;: le numéro sur la carte, c’est ta place dans le parcours.</p>
+    <ul class="facts" id="facts"></ul>
+
+    <ul class="qgrid" id="questions" aria-describedby="count"></ul>
+  </div>
+</main>
+
+<aside class="tray" aria-label="Ton parcours">
+  <div class="wrap tray-in">
+    <div class="tray-path">
+      <p class="tray-title"><b>Ton parcours</b> <span id="count" aria-live="polite">0 question choisie · encore 3</span></p>
+      <ol class="tray-list" id="path"></ol>
+    </div>
+    <button type="button" class="btn" id="go" disabled>Voir mon parcours
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</aside>
+
+<dialog class="ov" id="ov" aria-labelledby="ov-t"><div class="ov-in" id="ov-in"></div></dialog>
+
+<script src="parcours.js"></script>
+<script src="choisir.js"></script>
+<script src="config.js" defer></script>
+<script src="relecture.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP IA · Il tuo percorso</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="parcours.css">
+</head>
+<body class="pc">
+
+<a class="skip" href="#contenu">Vai al contenuto</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="DEEP IA, pagina iniziale">DEEP <span>IA</span></a>
+    <nav aria-label="Sito">
+      <a href="./#projet">Il progetto</a>
+      <a href="connexion.html">Accedi</a>
+    </nav>
+  </div>
+</header>
+
+<!-- « Ton parcours » as a question page (30 Nov 2026): the guide on the left, her questions on the right -->
+<main id="contenu" class="pc-stage">
+  <section class="cl" aria-labelledby="titre">
+    <p class="who" id="who"></p>
+    <h1 id="titre">Il tuo percorso</h1>
+    <p class="lead" id="lead"></p>
+    <div class="acts">
+      <a class="btn" id="go" href="#">Si parte
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="link" href="choisir.html">Modifica le mie domande</a>
+    </div>
+    <div class="cfield" aria-hidden="true"></div>
+  </section>
+
+  <section class="cr" aria-label="Le tue domande">
+    <p class="cr-head" id="count"></p>
+    <ol class="stations" id="stations" aria-label="Le tue domande, nel tuo ordine"></ol>
+    <p class="cr-note">In ogni domanda inizi da dove vuoi: il video o il testo, il test, le attività per la tua classe. <span id="kept">Il tuo percorso è salvato in questo browser, su questo computer. <a href="connexion.html?next=parcours.html">Accedi</a> per ritrovarlo altrove.</span></p>
+    <script>/* signed in (2 Dec 2026): the path is kept with her account */
+      if (window.DEEP_SYNC && DEEP_SYNC.who()) document.getElementById("kept").textContent = "Il tuo percorso è salvato con il tuo account: lo ritrovi su tutti i tuoi computer.";
+      else if (!window.DEEP_SYNC) document.getElementById("kept").textContent = "Il tuo percorso è salvato in questo browser, su questo computer.";   // no back end (GitHub preview)</script>
+  </section>
+</main>
+
+<script src="parcours.js"></script>
+<script>
+const p = DEEP.load();
+if (!p.questions.length) location.replace("choisir.html");
+
+const list = document.getElementById("stations"), go = document.getElementById("go"), lead = document.getElementById("lead");
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === "up" ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6"}"/></svg>`;
+
+function render() {
+  const now = DEEP.current(p), n = p.questions.length;
+  list.innerHTML = p.questions.map((id, i) => {
+    const q = DEEP.byId(id), done = p.done.includes(id), isNow = now && now.id === id;
+    const s0 = q.open ? DEEP.status(q) : null, worked = !!(s0 && s0.done.size);   // something was done in it
+    /* 30 Nov 2026 (decided 27 Nov): a question left without doing anything keeps its number and says « Passée », no ✓ */
+    const state = isNow ? "now" : done ? (worked ? "done" : "passed") : q.open ? "later" : "soon";
+    /* what was done in the question, instead of « Explorée » (rules of 26 Nov 2026) */
+    const s = q.open ? DEEP.status(q) : null, r = s ? s.ready.length : 0;
+    const did = !s ? [] : [s.wayDone ? "cammino fatto" : s.wayStarted ? "cammino iniziato" : "", r ? `${r} ${r > 1 ? "lezioni pronte" : "lezione pronta"}` : ""].filter(Boolean);
+    const label = [{ now: "Ora", done: "", passed: "Saltata", later: "Poi", soon: "Si aprirà quando sarà pronta" }[state], ...did].filter(Boolean).join(" · ");
+    const open = id => DEEP.byId(id).open;   // the « bientôt » questions stay after the open ones: no arrow across that line
+    return `<li class="st ${state}"${isNow ? ' aria-current="step"' : ""}>
+      <span class="dot" aria-hidden="true">${state === "done" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</span>
+      <span class="st-text"><b>${q.open ? `<a href="${q.board}">${esc(q.title)}</a>` : esc(q.title)}</b><span>${q.host ? `Con ${q.host} · ` : ""}${label}</span></span>
+      <span class="move">
+        <button type="button" data-i="${i}" data-d="-1" aria-label="Monter « ${esc(q.short)} »" title="Sali nel tuo percorso" ${i === 0 || open(p.questions[i - 1]) !== q.open ? "disabled" : ""}>${ARROW("up")}</button>
+        <button type="button" data-i="${i}" data-d="1" aria-label="Descendre « ${esc(q.short)} »" title="Scendi nel tuo percorso" ${i === n - 1 || open(p.questions[i + 1]) !== q.open ? "disabled" : ""}>${ARROW("down")}</button>
+      </span>
+    </li>`;
+  }).join("");
+
+  const opens = p.questions.filter(id => DEEP.byId(id).open).length;
+  if (now) {
+    lead.textContent = p.done.length || p.started.length
+      ? `Riprendi con «\u00a0${now.title}\u00a0».`
+      : `${n} domande, nel tuo ordine. Inizi con «\u00a0${now.title}\u00a0».`;
+    go.href = now.board;
+    go.firstChild.textContent = p.done.length || p.started.length ? "Riprendi " : "Si parte ";
+    go.hidden = false;
+  } else {
+    lead.textContent = opens
+      ? "Hai esplorato tutte le tue domande disponibili. Le altre arriveranno presto."
+      : "Le tue domande non sono ancora disponibili. Aggiungi una domanda aperta per iniziare.";
+    // nothing left to start: the way back to the last open question (its parts stay there; 26 Nov 2026, usability review)
+    const back = [...p.questions].reverse().map(DEEP.byId).find(q => q.open);
+    if (back) { go.href = back.board; go.firstChild.textContent = `Rivedi: ${back.short} `; go.hidden = false; }
+    else go.hidden = true;
+  }
+
+  /* the guide of the question she is on, on the left, as on a question page (her name above the title) */
+  const who = document.getElementById("who");
+  document.getElementById("guide-img")?.remove();   // made here, so the page never holds an <img> without a source
+  if (now && (now.pose || now.img)) {
+    const img = Object.assign(document.createElement("img"), { className: "ccast", id: "guide-img", src: now.pose || now.img, alt: now.host || "" });
+    document.querySelector(".cl").append(img); who.textContent = now.host || "";
+  } else who.textContent = "";
+  document.getElementById("count").innerHTML = `${n} domande, nel tuo ordine${n > 1 ? ` <span class="cr-hint">Le frecce a destra cambiano l’ordine.</span>` : ""}`;   // the words already used on this page; the arrows said in words (4 Dec 2026, Emilie: « à quoi servent les flèches ? »)
+}
+
+list.addEventListener("click", e => {
+  const b = e.target.closest(".move button"); if (!b || b.disabled) return;
+  const i = +b.dataset.i, j = i + +b.dataset.d;
+  [p.questions[i], p.questions[j]] = [p.questions[j], p.questions[i]];
+  p.now = p.questions.find(id => DEEP.byId(id).open && !p.done.includes(id)) || "";   // her order decides: the first question not done is « Maintenant »
+  DEEP.save(p); DEEP.log("ordre", p.questions.join(","));
+  render();
+  const again = list.querySelector(`.move button[data-i="${j}"][data-d="${b.dataset.d}"]`) || list.querySelector(`.move button[data-i="${j}"]:not([disabled])`);
+  if (again) again.focus();
+});
+
+render();
+</script>
+<script src="config.js" defer></script>
+<script src="relecture.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Storia di algoritmi
+
+00:00:03.440 --> 00:00:07.000
+Gli algoritmi sono ovunque intorno a noi.
+
+00:00:07.000 --> 00:00:09.000
+Suggerimenti di contenuti su Facebook.
+
+00:00:09.000 --> 00:00:10.000
+Algoritmo.
+
+00:00:10.000 --> 00:00:13.000
+Il GPS che mi avvisa degli ingorghi.
+
+00:00:13.000 --> 00:00:14.000
+Algoritmo.
+
+00:00:14.000 --> 00:00:16.000
+Il riconoscimento dei volti.
+
+00:00:16.000 --> 00:00:17.000
+Algoritmo.
+
+00:00:17.000 --> 00:00:18.000
+Bene.
+
+00:00:18.000 --> 00:00:20.000
+Sì, ma gli algoritmi, alla fine, che cosa sono?
+
+00:00:20.000 --> 00:00:22.000
+Allora cominciamo dall’inizio.
+
+00:00:22.000 --> 00:00:23.000
+L’informatica.
+
+00:00:23.000 --> 00:00:27.000
+L’informatica si occupa del trattamento automatico dell’informazione.
+
+00:00:27.000 --> 00:00:28.000
+Da qui il suo nome.
+
+00:00:28.000 --> 00:00:32.000
+Si basa su macchine capaci di elaborare dati grazie a degli…
+
+00:00:32.000 --> 00:00:33.000
+Algoritmi.
+
+00:00:33.000 --> 00:00:34.000
+Bravo Théo.
+
+00:00:34.000 --> 00:00:35.000
+È proprio così.
+
+00:00:35.000 --> 00:00:36.000
+Segui?
+
+00:00:36.000 --> 00:00:37.000
+Mi fa piacere.
+
+00:00:37.000 --> 00:00:38.000
+Adesso, gli algoritmi.
+
+00:00:38.000 --> 00:00:39.000
+Fermatemi se sbaglio.
+
+00:00:39.000 --> 00:00:41.000
+È un po’ come…
+
+00:00:41.000 --> 00:00:43.000
+Una ricetta di cucina.
+
+00:00:43.000 --> 00:00:46.000
+È una serie di istruzioni da seguire in un certo ordine
+
+00:00:46.000 --> 00:00:48.000
+per svolgere un compito in modo automatico.
+
+00:00:48.000 --> 00:00:51.000
+In modo automatico vuol dire senza bisogno di capire
+
+00:00:51.000 --> 00:00:52.000
+o di riflettere.
+
+00:00:52.000 --> 00:00:54.000
+Ed è perfetto per una macchina.
+
+00:00:54.000 --> 00:00:56.000
+Una volta ottenuta questa lista di istruzioni,
+
+00:00:56.000 --> 00:00:59.000
+la si traduce in un linguaggio comprensibile da un computer
+
+00:00:59.000 --> 00:01:02.000
+e si ottiene un programma informatico.
+
+00:01:02.000 --> 00:01:06.000
+I computer eseguono perfettamente e molto rapidamente
+
+00:01:06.000 --> 00:01:08.000
+qualsiasi programma che descrive un algoritmo.
+
+00:01:08.000 --> 00:01:10.000
+Ed è molto potente.
+
+00:01:10.000 --> 00:01:13.000
+Del resto, negli anni ’50, i ricercatori si misero a sognare.
+
+00:01:13.000 --> 00:01:15.000
+Immaginarono algoritmi
+
+00:01:15.000 --> 00:01:19.000
+che avrebbero reso i computer intelligenti quanto l’essere umano.
+
+00:01:19.000 --> 00:01:20.000
+L’approccio simbolico
+
+00:01:20.000 --> 00:01:22.000
+cerca di imitare il modo in cui l’essere umano ragiona in modo logico
+
+00:01:22.000 --> 00:01:24.000
+e usa le sue conoscenze.
+
+00:01:24.000 --> 00:01:26.000
+Come ci spiega Thalita Firmo Drumond,
+
+00:01:26.000 --> 00:01:27.000
+dottoranda Inria,
+
+00:01:27.000 --> 00:01:29.000
+un certo numero di saperi
+
+00:01:29.000 --> 00:01:31.000
+ci viene trasmesso attraverso un insieme di conoscenze,
+
+00:01:31.000 --> 00:01:33.000
+di regole, di procedure.
+
+00:01:33.000 --> 00:01:36.000
+È il modo privilegiato dei saperi scolastici,
+
+00:01:36.000 --> 00:01:38.000
+come imparare a fare un’addizione in colonna, per esempio.
+
+00:01:38.000 --> 00:01:39.000
+Quando faccio un’addizione in colonna,
+
+00:01:39.000 --> 00:01:41.000
+posso spiegare come procedo,
+
+00:01:41.000 --> 00:01:42.000
+passo dopo passo.
+
+00:01:42.000 --> 00:01:44.000
+È quindi possibile scrivere un programma
+
+00:01:44.000 --> 00:01:46.000
+che spiega alla macchina come procedere,
+
+00:01:46.000 --> 00:01:48.000
+passo dopo passo.
+
+00:01:48.000 --> 00:01:50.000
+La macchina potrà poi eseguirlo
+
+00:01:50.000 --> 00:01:52.000
+molto più rapidamente di me
+
+00:01:52.000 --> 00:01:54.000
+e senza distrazioni.
+
+00:01:54.000 --> 00:01:56.000
+Questo approccio ha dato origine ai sistemi esperti,
+
+00:01:56.000 --> 00:01:58.000
+che cercano di riprodurre il ragionamento di uno specialista,
+
+00:01:58.000 --> 00:02:00.000
+come un medico o un giurista,
+
+00:02:00.000 --> 00:02:02.000
+per risolvere un problema.
+
+00:02:02.000 --> 00:02:03.000
+È proprio questo approccio
+
+00:02:03.000 --> 00:02:06.000
+ad avere il vento in poppa negli anni ’80.
+
+00:02:06.000 --> 00:02:08.000
+Altri saperi nascono dall’esperienza,
+
+00:02:08.000 --> 00:02:10.000
+e per questi è molto più difficile
+
+00:02:10.000 --> 00:02:12.000
+spiegare come si fa,
+
+00:02:12.000 --> 00:02:13.000
+come per esempio andare in bicicletta
+
+00:02:13.000 --> 00:02:15.000
+o riconoscere un gatto.
+
+00:02:15.000 --> 00:02:17.000
+Potrei spiegarvi a lungo come si va in bicicletta:
+
+00:02:17.000 --> 00:02:19.000
+è pedalando che imparerete a pedalare.
+
+00:02:19.000 --> 00:02:21.000
+Bisogna farne l’esperienza.
+
+00:02:21.000 --> 00:02:23.000
+Questo è l’altro approccio,
+
+00:02:23.000 --> 00:02:25.000
+l’approccio numerico o connessionista, che invece
+
+00:02:25.000 --> 00:02:27.000
+cerca di imitare il modo in cui l’essere umano impara
+
+00:02:27.000 --> 00:02:29.000
+per tentativi ed errori,
+
+00:02:29.000 --> 00:02:31.000
+a partire dalle sue esperienze.
+
+00:02:31.000 --> 00:02:32.000
+È proprio questo approccio
+
+00:02:32.000 --> 00:02:34.000
+a essere sotto i riflettori oggi.
+
+00:02:34.000 --> 00:02:36.000
+Come spiega Nicolas Rougier,
+
+00:02:36.000 --> 00:02:37.000
+ricercatore Inria,
+
+00:02:37.000 --> 00:02:38.000
+ci sono stati bei progressi
+
+00:02:38.000 --> 00:02:40.000
+fino alla fine degli anni ’70,
+
+00:02:40.000 --> 00:02:42.000
+poi è arrivata la delusione.
+
+00:02:42.000 --> 00:02:44.000
+I risultati promessi non arrivavano.
+
+00:02:44.000 --> 00:02:46.000
+I fondi per la ricerca smisero di affluire
+
+00:02:46.000 --> 00:02:48.000
+e si ebbe un primo inverno dell’IA.
+
+00:02:48.000 --> 00:02:49.000
+Dieci anni dopo,
+
+00:02:49.000 --> 00:02:50.000
+c’è una ripresa
+
+00:02:50.000 --> 00:02:51.000
+con i sistemi esperti,
+
+00:02:51.000 --> 00:02:52.000
+che cercano di riprodurre
+
+00:02:52.000 --> 00:02:54.000
+il ragionamento di uno specialista,
+
+00:02:54.000 --> 00:02:55.000
+come un medico.
+
+00:02:55.000 --> 00:02:56.000
+Ma bisognava inserire
+
+00:02:56.000 --> 00:02:58.000
+le conoscenze umane nelle macchine,
+
+00:02:58.000 --> 00:02:59.000
+mentre quello che si voleva
+
+00:02:59.000 --> 00:03:01.000
+era che le macchine imparassero da sole.
+
+00:03:01.000 --> 00:03:03.000
+Arriva un secondo inverno dell’IA.
+
+00:03:03.000 --> 00:03:05.000
+Alla fine degli anni ’90,
+
+00:03:05.000 --> 00:03:06.000
+colpo di scena:
+
+00:03:06.000 --> 00:03:08.000
+Deep Blue, il supercomputer di IBM,
+
+00:03:08.000 --> 00:03:10.000
+batte il campione del mondo di scacchi
+
+00:03:10.000 --> 00:03:11.000
+Garry Kasparov.
+
+00:03:11.000 --> 00:03:13.000
+E nel 2016,
+
+00:03:13.000 --> 00:03:14.000
+nuovo colpo di scena:
+
+00:03:14.000 --> 00:03:15.000
+un algoritmo di Google
+
+00:03:15.000 --> 00:03:17.000
+batte uno dei migliori giocatori di go al mondo,
+
+00:03:17.000 --> 00:03:19.000
+quando nessuno lo immaginava possibile
+
+00:03:19.000 --> 00:03:20.000
+prima di diversi anni.
+
+00:03:20.000 --> 00:03:21.000
+In realtà,
+
+00:03:21.000 --> 00:03:23.000
+la storia dell’intelligenza artificiale
+
+00:03:23.000 --> 00:03:25.000
+è un’alternanza di progressi
+
+00:03:25.000 --> 00:03:26.000
+molto mediatici
+
+00:03:26.000 --> 00:03:28.000
+ma anche di grandi delusioni.
+
+00:03:28.000 --> 00:03:29.000
+Ora siamo di nuovo
+
+00:03:29.000 --> 00:03:30.000
+in una fase di boom.
+
+00:03:30.000 --> 00:03:31.000
+L’intelligenza artificiale
+
+00:03:31.000 --> 00:03:32.000
+è uscita dai laboratori.
+
+00:03:32.000 --> 00:03:34.000
+Si diffonde e ormai incide
+
+00:03:34.000 --> 00:03:36.000
+su tutti gli ambiti della società.
+
+00:03:36.000 --> 00:03:38.000
+Dalla finanza all’agricoltura,
+
+00:03:38.000 --> 00:03:39.000
+passando per la medicina
+
+00:03:39.000 --> 00:03:40.000
+o l’educazione,
+
+00:03:40.000 --> 00:03:41.000
+fino alle nostre case.
+
+00:03:41.000 --> 00:03:43.000
+Nel nostro mondo diventato digitale,
+
+00:03:43.000 --> 00:03:44.000
+frequentiamo
+
+00:03:44.000 --> 00:03:46.000
+e usiamo ogni giorno, senza saperlo,
+
+00:03:46.000 --> 00:03:47.000
+l’intelligenza artificiale
+
+00:03:47.000 --> 00:03:48.000
+negli oggetti di tutti i giorni.
+
+00:03:48.000 --> 00:03:49.000
+Macchina fotografica,
+
+00:03:49.000 --> 00:03:51.000
+meccanismi di raccomandazione
+
+00:03:51.000 --> 00:03:52.000
+sui social network,
+
+00:03:52.000 --> 00:03:53.000
+altoparlanti connessi.
+
+00:03:53.000 --> 00:03:55.000
+Un mondo di algoritmi.
+
+00:03:55.000 --> 00:03:57.000
+Ma siamo proprio noi esseri umani
+
+00:03:57.000 --> 00:03:58.000
+a dover decidere
+
+00:03:58.000 --> 00:04:00.000
+che cosa i sistemi possono fare per noi.
+
+00:04:00.000 --> 00:04:01.000
+E non il contrario.
+
+00:04:01.000 --> 00:04:03.000
+E poiché queste tecnologie
+
+00:04:03.000 --> 00:04:04.000
+plasmano profondamente
+
+00:04:04.000 --> 00:04:05.000
+la nostra società,
+
+00:04:05.000 --> 00:04:06.000
+è fondamentale
+
+00:04:06.000 --> 00:04:08.000
+capire come funzionano.

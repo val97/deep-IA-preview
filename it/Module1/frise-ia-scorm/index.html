@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La linea del tempo dell’IA</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The frise in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html). Anne gives the instruction, steps aside
+     while the teacher puts the seven events under their dates (one feedback line on the desk), and comes back once the
+     frise is complete: touching a card, she tells its story. Drag a card onto its date, or touch a card then its date. */
+  .desk { display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 36px); }
+  .strip { position: relative; width: min(100%, 900px); margin: 0 auto; padding: 18px 16px 16px; }
+  .strip::before { content: ""; position: absolute; left: 16px; right: 16px; top: 40px; height: 3px; border-radius: 2px; background: var(--g-deep); opacity: .25; }
+  .slots { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .slot { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+  .slot .y { position: relative; z-index: 1; padding: 2px 8px; border-radius: 6px; background: #fff; font-weight: 800; font-size: 15px; color: var(--g-deep); }
+  .slot .box { width: 100%; aspect-ratio: 1 / 1.45; border-radius: 10px; border: 2px dashed var(--hair); display: grid; place-items: center; background: var(--page); overflow: hidden; transition: border-color .2s; }
+  .slot:hover .box, body.picking .slot:not(.filled) .box, .slot.over .box { border-color: var(--violet); }
+  .slot.filled .box { border: 2px solid var(--g-main); background: #fff; }
+  .slot.seen .box { border-color: var(--g-deep); }
+  .slot.no .box { border-color: #8A2B2B; animation: shake .35s; }
+  @keyframes shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+  @media (prefers-reduced-motion: reduce) { .slot.no .box { animation: none; } }
+  .tray { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; width: min(100%, 900px); margin: 0 auto; padding: 0 16px; }
+  .tray[hidden] { display: none; }
+  .ev { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 6px 4px 8px; border-radius: 10px; border: 1.5px solid var(--hair); background: #fff;
+        font: 700 13px/1.2 Inter, sans-serif; color: var(--g-deep); text-align: center; cursor: grab; touch-action: none; user-select: none; }
+  .ev img { width: 74%; aspect-ratio: 1; object-fit: contain; pointer-events: none; }
+  .tray .ev { box-shadow: var(--paper-shadow); }
+  .tray .cell:nth-child(odd) .ev { rotate: -1.2deg; } .tray .cell:nth-child(even) .ev { rotate: 1deg; }
+  .tray .ev[aria-pressed="true"] { border-color: var(--violet); outline: 2px solid var(--violet); translate: 0 -6px; rotate: 0deg; }
+  .slot .box .ev { border: 0; padding: 4px; font-size: 12px; cursor: inherit; }
+  .slot .box .ev img { width: 66%; }
+  .slot.seen .box .ev::after { content: "✓"; font-size: 13px; color: var(--g-deep); }
+  .ghost { position: fixed; z-index: 10; width: 96px; pointer-events: none; box-shadow: 0 10px 24px rgba(11, 81, 77, .22); rotate: 2deg; }
+  .feedback { text-align: center; min-height: 1.4em; color: var(--soft); }
+  /* The frise takes the room it has (27 Nov 2026, the user: « it was very small »): as wide as the desk allows (before: 900 px
+     at most), held back only by the screen's height; the dates and the cards' names grow with it. */
+  .strip, .tray { --fw: min(100%, 1340px, calc((100vh - 200px) * 2.3)); width: var(--fw); container-type: inline-size; }
+  .strip { padding: clamp(18px, 2cqw, 28px) clamp(16px, 1.8cqw, 24px) clamp(16px, 1.8cqw, 24px); }
+  .strip::before { top: calc(clamp(18px, 2cqw, 28px) + 1.25cqw); left: clamp(16px, 1.8cqw, 24px); right: clamp(16px, 1.8cqw, 24px); }
+  .slots, .tray { gap: clamp(10px, 1.2cqw, 18px); }
+  .tray { padding: 0 clamp(16px, 1.8cqw, 24px); }
+  .slot .y { font-size: clamp(15px, 1.7cqw, 23px); }
+  .ev { font-size: clamp(13px, 1.45cqw, 19px); padding: .5em .3em .6em; gap: .35em; }
+  .slot .box .ev { font-size: clamp(12px, 1.3cqw, 17px); }
+  .feedback { font-size: calc(18 * var(--u)); }
+  .ghost { width: clamp(96px, 9vw, 150px); }
+  /* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-pour-toi.md). Before: old/index-avant-revue-ui.html.
+     The empty date boxes visible (white, the dashed grey of the texte à trous; they were 1.2:1); the cards still to open shown
+     as touchable, the one being told outlined; the line under the guide's instruction hidden while she says it; the tray's
+     cards one height; four columns on a tablet; the time line through the years. */
+  .slot .box { border-color: #8C8C8C; background: #fff; }
+  .slot.filled:not(.seen) .box { border-color: var(--g-deep); border-style: dashed; }
+  .slot.filled:hover .box { translate: 0 -3px; box-shadow: var(--paper-shadow); }
+  .slot.now .box { outline: 3px solid var(--violet); outline-offset: 3px; }
+  body:not(.aside) #fb { visibility: hidden; }
+  .tray .cell { display: flex; } .tray .ev { height: 100%; justify-content: flex-start; }
+  .strip::before { top: calc(clamp(18px, 2cqw, 28px) + 2px + clamp(15px, 1.7cqw, 23px) * .75); }
+  @media (max-width: 1024px) and (min-width: 761px) { .tray { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ev { overflow-wrap: anywhere; hyphens: auto; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" aria-label="La linea del tempo">
+    <div class="strip paper"><div class="slots" id="slots"></div></div>
+    <div class="tray" id="tray"></div>
+    <p class="feedback" id="fb" aria-live="polite"></p>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifiez seulement cette partie.
+   EVENTS est dans l'ordre chronologique (= la bonne réponse).
+   hint = ce que la page dit quand la carte est posée sous une mauvaise date (✎ brouillon de Claude)
+   ============================================================ */
+const EVENTS = [
+  { id: "reve", year: "1956", label: "Il sogno dell’IA", image: "images/reve.png", hint: "È proprio l’inizio: i ricercatori sognano.",
+    title: "Il sogno dell’IA", when: "Anno 1956",
+    text: `<p>Alcuni ricercatori sognano di rendere i computer intelligenti quanto gli esseri umani. Per questo immaginano degli algoritmi, sequenze di istruzioni che la macchina esegue. Il termine «intelligenza artificiale» compare nel 1956.</p>
+      <h4>Curiosità: il test di Turing</h4>
+      <p>Nel 1950 Alan Turing immagina un test: se una macchina riesce a farsi passare per un essere umano durante una conversazione, la si può considerare «intelligente». Ma imitare bene una conversazione non vuol dire capire ciò che si dice.</p>` },
+  { id: "hiver1", year: "1974", label: "Primo inverno dell’IA", image: "images/hiver.png", hint: "Il primo inverno arriva dopo le prime grandi speranze.",
+    title: "Primo inverno dell’IA", when: "Dal 1974 al 1980",
+    text: `<p>I risultati promessi non arrivano e i finanziamenti per la ricerca diminuiscono. L’approccio basato su regole esplicite mostra i suoi limiti di fronte alla complessità del mondo reale.</p>` },
+  { id: "experts", year: "1980", label: "I sistemi esperti", image: "images/experts.png", hint: "I sistemi esperti arrivano dopo il primo inverno.",
+    title: "I sistemi esperti", when: "Anni ’80",
+    text: `<p>Questi programmi riproducono il ragionamento di uno specialista, come un medico o un giurista. Gli esseri umani devono inserire nella macchina tutte le conoscenze e tutte le regole. Sono efficaci, ma solo in un campo preciso.</p>` },
+  { id: "hiver2", year: "1987", label: "Secondo inverno dell’IA", image: "images/hiver.png", hint: "Il secondo inverno segue i sistemi esperti.",
+    title: "Secondo inverno dell’IA", when: "Dal 1987 al 1993",
+    text: `<p>I sistemi esperti costano cari da mantenere e restano troppo rigidi, perché la macchina non impara da sola. Gli investimenti crollano e la ricerca si orienta verso l’apprendimento a partire dai dati.</p>` },
+  { id: "deepblue", year: "1997", label: "Deep Blue", image: "images/deepblue.png", hint: "Deep Blue vince a scacchi alla fine degli anni ’90.",
+    title: "Deep Blue", when: "Anno 1997",
+    text: `<p>Il computer di IBM batte Garry Kasparov, campione del mondo di scacchi: è un colpo di scena. Eppure Deep Blue calcola molto in fretta ma non capisce il gioco come noi, e non sa fare nient’altro.</p>` },
+  { id: "alphago", year: "2016", label: "AlphaGo", image: "images/alphago.png", hint: "AlphaGo è molto più recente, al gioco del go.",
+    title: "AlphaGo", when: "Anno 2016",
+    text: `<p>Questo programma di Google batte Lee Sedol, uno dei migliori giocatori di go al mondo, quando lo si riteneva impossibile prima di parecchi anni. Si è allenato in particolare giocando contro sé stesso.</p>` },
+  { id: "partout", year: "2022", label: "L’IA ovunque", image: "images/partout.png", hint: "Questa è oggi.",
+    title: "L’IA ovunque", when: "Oggi",
+    text: `<p>L’IA è uscita dai laboratori. È presente nella finanza, nell’agricoltura, nella medicina, a scuola e negli oggetti di tutti i giorni: fotocamera, social network, altoparlante connesso. Dalla fine del 2022, con ChatGPT, l’IA generativa è accessibile a tutti.</p>` }
+];
+
+/* Ordre de départ des cartes dans le jeu (comme dans le Genially). « Recommencer » les mélange au hasard. */
+const START_ORDER = ["experts", "hiver2", "reve", "partout", "alphago", "deepblue", "hiver1"];
+
+/* Les étapes de la question, en haut de la colonne d'Anne (NOW = celle-ci) */
+const STEPS = ["Il video", "La linea del tempo · 5&nbsp;min"];
+const NOW = 2;
+
+/* Ce que dit Anne au début ; « Pourquoi ? » (✎) */
+const START_Q = "Rimetti la storia dell’IA <em>in ordine</em>.";
+const START_TEXT = "Sette eventi, sette date. Trascina ogni carta sotto la sua data, oppure tocca una carta, poi la sua data.";
+const START_LABEL = "Inizia";
+const WHY_LABEL = "Perché questa linea del tempo?";
+const WHY_Q = "Perché l’IA non è nata ieri: <em>90 anni</em> di ricerca.";
+const WHY_TEXT = "I tuoi allievi ne sentiranno parlare spesso come di una novità. Tu saprai da dove viene.";
+const BACK_LABEL = "D’accordo";
+
+/* Les lignes sous la frise pendant le jeu (✎) */
+const PICK = "Tocca una carta, poi la sua data.";
+const PLACE = "Ora tocca la sua data.";
+const RIGHT = e => `<b>Sì: «${e.label}», nel ${e.year}.</b>`;
+const WRONG = (e, y) => `<b>Non nel ${y}.</b> ${e.hint}`;
+
+/* Quand la frise est complète : Anne revient ; chaque carte touchée, elle raconte l'événement */
+const DONE_Q = "La linea del tempo è completa: <em>sogni, inverni</em>, e l’IA ovunque.";
+const DONE_TEXT = n => n < EVENTS.length ? `Tocca ogni carta per saperne di più (${n} di ${EVENTS.length}).` : "Ora conosci le grandi tappe della sua storia.";
+const MORE_LABEL = "Un’altra carta";
+const RESTART_LABEL = "Ricomincia";
+
+/* La page suivante */
+const NEXT_LABEL = "Torna a «Le basi»";   // 27 nov. 2026 (comme dans le module 2) : la fin d’un chemin ramène à la page de la question, où le test s’ouvre ; avant : « Ensuite : teste tes connaissances »
+const NEXT_URL = "../../play.html?a=Module1/intro-module";   // la page de la question (le site la remplace) ; avant : le test (mod/scorm 12754)
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const byId = id => EVENTS.find(e => e.id === id);
+const PREV_URL = "../../play.html?a=Module1/video-algorithmes";   // the page before (the « 1 » of the step line, the back arrow; 30 Nov 2026)
+const frame = Frame.init({ guide: "Anne", pose: "anne", look: "champs toi", steps: STEPS, now: NOW, back: PREV_URL });
+const { scorm } = frame;
+
+/* ---------- Completion (unchanged): timeline solved and all events opened ---------- */
+const state = { solved: false, seen: new Set() };
+try {
+  const saved = JSON.parse(scorm.get("cmi.suspend_data") || "{}");
+  state.solved = !!saved.solved;
+  (saved.seen || []).forEach(id => EVENTS.some(e => e.id === id) && state.seen.add(id));
+} catch (e) { /* no saved progress */ }
+function save() {
+  scorm.set("cmi.suspend_data", JSON.stringify({ solved: state.solved, seen: [...state.seen] }));
+  if (state.solved && state.seen.size === EVENTS.length) scorm.set("cmi.core.lesson_status", "completed");
+  scorm.commit();
+}
+
+/* ---------- Anne ---------- */
+const start = () => frame.talk({ pose: "salue", say: START_Q, more: START_TEXT,
+  replies: [[START_LABEL, () => { frame.aside(true); gameStart = Date.now(); $("#tray .ev")?.focus({ preventScroll: true }); }, true], [WHY_LABEL, why]] });
+const why = () => frame.talk({ pose: "pense", say: WHY_Q, more: WHY_TEXT, replies: [[BACK_LABEL, start]] });
+/* UI review of 27 Nov 2026: while cards are still to open, the way back shows greyed in its usual place (the frame's « wait »),
+   and turns green with the 7th; the card being told is marked on the frise; the title does not break before the dot */
+const allSeen = () => state.seen.size === EVENTS.length;
+const nowCard = id => slots.querySelectorAll(".slot").forEach(s => s.classList.toggle("now", s.dataset.id === id));
+const done = () => { nowCard(null); frame.talk({ pose: "debout", say: DONE_Q, more: DONE_TEXT(state.seen.size), wait: !allSeen() && NEXT_URL ? NEXT_LABEL : "",
+  replies: [...(allSeen() && NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []), [RESTART_LABEL, restart]] }); };
+const story = e => { nowCard(e.id); frame.talk({ pose: "pense", say: `${e.title}&nbsp;· ${e.when}`, more: e.text, wait: !allSeen() && NEXT_URL ? NEXT_LABEL : "",
+  replies: [...(allSeen() && NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []), [MORE_LABEL, done]] }); };
+
+/* ---------- The game: drag a card onto its date, or touch a card then its date ---------- */
+const tray = $("#tray"), slots = $("#slots"), fb = $("#fb");
+const card = e => `<button type="button" class="ev" data-id="${e.id}" aria-pressed="false" aria-label="${e.label} : choisir puis placer sous une date"><img src="${e.image}" alt="">${e.label}</button>`;
+let selected = null;
+function say(html, no) { fb.innerHTML = html; fb.classList.toggle("no", !!no); }
+
+function buildGame(order, solved) {
+  slots.innerHTML = EVENTS.map(e => `<button type="button" class="slot" data-year="${e.year}" data-id="${e.id}" aria-label="Emplacement ${e.year}"><span class="y">${e.year}</span><span class="box"></span></button>`).join("");
+  tray.innerHTML = order.map(id => `<div class="cell">${card(byId(id))}</div>`).join("");
+  tray.hidden = false; selected = null; gameStart = Date.now();
+  if (solved) EVENTS.forEach(e => put(tray.querySelector(`.ev[data-id="${e.id}"]`), slots.querySelector(`.slot[data-id="${e.id}"]`)));
+  say(solved ? "" : PICK);
+  markSeen();
+}
+function put(c, slot) {
+  c.setAttribute("aria-pressed", "false"); c.removeAttribute("aria-label"); c.tabIndex = -1;
+  slot.classList.add("filled"); slot.setAttribute("aria-label", `${slot.dataset.year} : ${byId(c.dataset.id).label}`);
+  slot.querySelector(".box").appendChild(c);
+}
+function markSeen() { slots.querySelectorAll(".slot").forEach(s => s.classList.toggle("seen", state.seen.has(s.dataset.id))); }
+
+// Learning data (unchanged): for each event, the years tried before the right one (frise_<id>: "1956 > 1997", result
+// correct if right the first time), the total number of mistakes and the seconds taken to finish the timeline
+const tries = {};
+let gameStart = Date.now();
+function place(c, slot) {
+  if (!c || !slot || slot.classList.contains("filled")) return false;
+  const id = c.dataset.id, e = byId(id);
+  frame.aside(true);
+  (tries[id] ||= []).push(slot.dataset.year);
+  if (id !== slot.dataset.id) {
+    slot.classList.remove("no"); void slot.offsetWidth; slot.classList.add("no");
+    setTimeout(() => slot.classList.remove("no"), 600);
+    say(WRONG(e, slot.dataset.year), true);
+    return false;
+  }
+  scorm.record(`frise_${id}`, tries[id].join(" > "), { result: tries[id].length === 1 ? "correct" : "wrong" });
+  put(c, slot); selected = null; document.body.classList.remove("picking");
+  say(RIGHT(e));
+  if (!tray.querySelector(".ev")) solved();
+  return true;
+}
+function solved() {
+  const sec = Math.round((Date.now() - gameStart) / 1000);
+  scorm.record("frise_erreurs", Object.values(tries).reduce((n, t) => n + t.length - 1, 0), { type: "numeric" });
+  scorm.record("frise_temps_jeu", sec, { type: "numeric", latency: sec });
+  state.solved = true; save();
+  tray.hidden = true; say("");
+  frame.aside(false); done();                                   // Anne comes back
+}
+tray.addEventListener("click", e => {
+  const c = e.target.closest(".ev"); if (!c || dragMoved) return;
+  frame.aside(true);
+  if (selected === c) { c.setAttribute("aria-pressed", "false"); selected = null; }
+  else { selected?.setAttribute("aria-pressed", "false"); selected = c; c.setAttribute("aria-pressed", "true"); }
+  document.body.classList.toggle("picking", !!selected);
+  say(selected ? PLACE : PICK);
+});
+slots.addEventListener("click", e => {
+  const slot = e.target.closest(".slot"); if (!slot) return;
+  if (slot.classList.contains("filled")) {                       // after the game: Anne tells the story of that event
+    if (!state.solved) return;
+    const ev = byId(slot.dataset.id);
+    state.seen.add(ev.id); save(); markSeen(); story(ev); return;
+  }
+  if (selected) place(selected, slot);
+});
+
+// Mouse / touch drag
+let drag = null, dragMoved = false;
+tray.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".ev"); if (!c || e.button > 0) return;
+  drag = { c, x: e.clientX, y: e.clientY, ghost: null, over: null }; dragMoved = false;
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;   // still a click
+    dragMoved = true; frame.aside(true);
+    drag.ghost = drag.c.cloneNode(true); drag.ghost.classList.add("ghost"); document.body.appendChild(drag.ghost);
+    drag.c.style.visibility = "hidden";
+  }
+  drag.ghost.style.left = `${e.clientX - 48}px`; drag.ghost.style.top = `${e.clientY - 48}px`;
+  const over = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest?.(".slot")).find(s => s && !s.classList.contains("filled"));
+  if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
+});
+window.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const { c, ghost, over } = drag; drag = null;
+  if (!ghost) return;                                            // it was a click, handled above
+  over?.classList.remove("over"); ghost.remove(); c.style.visibility = "";
+  place(c, over);
+  setTimeout(() => dragMoved = false, 0);
+});
+
+function restart() {
+  buildGame(EVENTS.map(e => e.id).sort(() => Math.random() - .5), false);
+  for (const k in tries) delete tries[k];
+  frame.aside(true);
+}
+
+/* First visit: Anne gives the instruction; a teacher who already solved it: the complete frise, and Anne */
+buildGame(START_ORDER, state.solved);
+if (state.solved) { tray.hidden = true; say(""); done(); } else start();
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>
