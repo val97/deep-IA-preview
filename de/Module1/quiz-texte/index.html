@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: die Grundlagen der KI</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The quiz in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html). Anne introduces it, steps aside while
+     the teacher answers (the feedback is on the question sheet), and comes back at the end with the summary. */
+  .desk { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+  .qsheet { width: min(100%, 760px); padding: clamp(18px, 3vh, 28px) clamp(18px, 3vw, 30px); rotate: -.4deg; }
+  .qsheet .n { font-size: 14px; font-weight: 700; color: var(--soft); }
+  .qsheet h2 { margin: 6px 0 clamp(14px, 2.4vh, 22px); font-size: clamp(1.2rem, 3vh, 1.55rem); line-height: 1.25; color: var(--g-deep); text-wrap: balance; }
+  .answers { display: grid; gap: 10px; }
+  .ans { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 12px; min-height: 54px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--hair);
+         background: #fff; font: 600 16px/1.3 Inter, sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
+  .ans b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--g-tint); color: var(--g-deep); font-weight: 800; }
+  .ans:hover:not(:disabled) { border-color: var(--g-deep); }
+  .ans:disabled { cursor: default; }
+  .ans.wrong { color: var(--soft); border-style: dashed; text-decoration: line-through; }
+  .ans.wrong b { background: var(--hair); color: var(--soft); }
+  .ans.right { background: var(--g-main); border-color: var(--g-main); color: var(--g-deep); }
+  .ans.right b { background: #fff; }
+  .fb { display: flex; align-items: center; gap: 14px; margin-top: 14px; min-height: 48px; }
+  .fb[hidden] { display: none; }
+  .fb p { flex: 1; }
+  .dots { display: flex; gap: 8px; align-items: center; }
+  #dots { display: inline-flex; gap: 8px; align-items: center; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--g-deep); }
+  .dots i.ok { background: var(--g-deep); } .dots i.on { background: var(--g-main); width: 16px; height: 16px; }
+  .dots .prev { margin-right: 10px; }
+  .seen { margin-left: 10px; font-size: 14px; font-weight: 700; color: var(--g-deep); }
+  /* « Voir le bilan » (4 Dec 2026, Emilie: « rien ne se passe »): Claudia's summary appeared in her column only, the sheet
+     stayed as it was. Now the sheet gives way to the summary: the score at the first try, and the ways on. */
+  .bilan { text-align: center; padding: clamp(28px, 5vh, 56px) clamp(24px, 4vw, 56px); }
+  .bilan h2 { margin: 0; font-size: calc(30 * var(--u, 1px)); font-weight: 800; color: var(--g-deep); }
+  .bilan .score { margin: 14px 0 4px; font-size: calc(56 * var(--u, 1px)); font-weight: 800; letter-spacing: -.03em; color: var(--g-deep); line-height: 1; }
+  .bilan p { margin: 6px 0 0; font-size: calc(18 * var(--u, 1px)); }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" aria-label="Das Quiz">
+    <div class="qsheet paper bilan" id="bilan" hidden><h2>Deine Bilanz</h2><p class="score" id="bilan-score"></p><p id="bilan-text"></p></div>
+    <div class="qsheet paper" id="sheet">
+      <span class="n" id="count"></span><h2 id="question"></h2>
+      <div class="answers" id="answers"></div>
+      <div class="fb feedback" id="fb" hidden><p id="fb-text"></p><button type="button" class="chip go" id="next"></button></div>
+    </div>
+    <div class="dots"><button type="button" class="tool prev" id="prev" aria-label="Vorherige Frage"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id="dots" aria-hidden="true"></span><span class="seen" id="seen" hidden>Quiz beendet ✓</span></div>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifiez seulement cette partie.
+   answers : les quatre réponses (A, B, C, D) ; right : la lettre de la bonne réponse
+   good    : le message quand c'est juste ; bad : le message quand c'est faux
+   (pour un message propre à une mauvaise réponse : badFor: { B: "…" })
+   Le début du message, jusqu'au premier « ! » ou « . », s'affiche en gras.
+   ============================================================ */
+const QUESTIONS = [
+  { question: "Wozu dient beim maschinellen Lernen der Algorithmus?",
+    answers: ["Der Maschine die richtige Antwort auf jede Frage liefern.",
+              "Im Voraus alle Regeln schreiben, denen die Maschine folgen wird.",
+              "Der Maschine helfen, aus Beispielen Regeln zu finden.",
+              "Die Maschine vor Fehlern und Computerviren schützen."],
+    right: "C",
+    good: "Richtig! Beim maschinellen Lernen hilft der Algorithmus der Maschine, aus Beispielen Regeln zu finden. In einem klassischen Programm schreiben die Menschen die Regeln.",
+    bad: "Nicht ganz. Lies die Frage nochmals und überleg, was du im Text gelesen hast. Du kannst es nochmals versuchen!" },
+
+  { question: "Eine Maschine erhält eine unklare Anweisung. Was passiert?",
+    answers: ["Sie errät, was der Mensch sagen wollte.",
+              "Sie führt sie trotzdem aus, wortwörtlich: Das Ergebnis kann unerwartet sein, und die Anweisung muss korrigiert werden.",
+              "Sie hält an und bittet um Hilfe.",
+              "Sie ersetzt die Anweisung durch eine logischere."],
+    right: "B",
+    good: "Richtig! Die Maschine befolgt jede Anweisung wortwörtlich, ohne etwas zu erraten. Den Fehler suchen und beheben nennt man Fehlersuche.",
+    bad: "Nicht ganz. Lies die Frage nochmals und denk an das, was du im Text gelesen hast. Du kannst es nochmals versuchen!" },
+
+  { question: "Wie lernt eine KI, eine Katze auf einem Foto zu erkennen?",
+    answers: ["Indem sie Beschreibungen von Katzen liest, die Menschen geschrieben haben.",
+              "Indem sie bei jedem Foto einen Menschen um Hilfe bittet.",
+              "Indem sie viele Beispiele betrachtet und ihre Fehler korrigiert.",
+              "Indem sie schon bei ihrer Herstellung alle Katzenbilder erhält."],
+    right: "C",
+    good: "Richtig! Die KI passt ihr Modell nach Tausenden oder Millionen von Versuchen nach und nach an, um ihre Fehler zu verringern.",
+    bad: "Nicht ganz. Lies die Frage nochmals und überleg, was du im Text gelesen hast. Du kannst es nochmals versuchen!" },
+
+  { question: "Um einen Text oder ein Bild zu erzeugen, macht eine generative KI Folgendes:",
+    answers: ["sagt das Wort, die Form oder den Klang voraus, der als Nächstes kommt, und zieht per Los unter den wahrscheinlichsten.",
+              "erfindet ihre Ideen dank ihrer eigenen kreativen Absicht.",
+              "versteht den Sinn dessen, was sie erzeugt, bevor sie es erschafft.",
+              "findet eine fertige Antwort in einer Textdatenbank."],
+    right: "A",
+    good: "Richtig! Eine generative KI berechnet die wahrscheinlichen Elemente und zieht eines davon per Los: Sie erzeugt Plausibles, versteht aber nicht wie wir, was sie erzeugt.",
+    bad: "Nicht ganz. Lies die Frage nochmals und denk an das, was du im Text gelesen hast. Du kannst es nochmals versuchen!" }
+];
+
+/* Les étapes de la question, en haut de la colonne d'Anne (NOW = celle-ci) */
+const STEPS = ["Der Text", "Das Quiz · 5&nbsp;min"];
+const NOW = 2;
+
+/* Ce que dit Anne avant le quiz, et à la fin (✎) */
+const START_Q = "Vier Fragen zum Text.";
+const START_TEXT = "Wenn du dich irrst, versuchst du es nochmals: Dafür ist es da.";
+const START_LABEL = "Los geht’s";
+const END_Q = "Alle vier Fragen sind gemacht!";
+const END_TEXT = "Eine Maschine, die Anweisungen befolgt, Algorithmen, die aus Beispielen lernen, Vorhersagen: <b>du hast die Grundlagen</b> , um KI zu verstehen. Jetzt ist deine Klasse dran.";
+const NEXT_LABEL = "Zurück zu «Die Grundlagen»";   // 27 nov. 2026 (comme dans le module 2) : la fin d’un chemin ramène à la page de la question, où le test s’ouvre ; avant : « Ensuite : teste tes connaissances »
+const NEXT_URL = "../../play.html?a=Module1/intro-module";   // la page de la question (le site la remplace) ; avant : le test (mod/scorm 12754)
+const AGAIN_LABEL = "Fragen nochmals ansehen";
+
+/* Les boutons sur la feuille */
+const NEXT_Q = "Nächste Frage";
+const LAST_Q = "Bilanz ansehen";
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const LETTERS = ["A", "B", "C", "D"];
+const PREV_URL = "../../play.html?a=Module1/texte-fondements";   // the page before (the « 1 » of the step line, the back arrow; 30 Nov 2026)
+const frame = Frame.init({ guide: "Anne", pose: "anne", look: "champs toi", steps: STEPS, now: NOW, back: PREV_URL });
+const { scorm } = frame;
+const bold = t => t.replace(/^(.+?[!.])\s/, "<b>$1</b> ");   // « Exact ! … » → the first words in bold
+
+/* ---------- Progress (unchanged): the letters tried for each question, kept in suspend_data ----------
+   Learning data: question_1 … question_4 = the letters tried, e.g. "B > C"; correct if right the first time.
+   Score (cmi.core.score.raw) = % of questions right the first time. */
+let tried = [];
+try { tried = JSON.parse(scorm.get("cmi.suspend_data") || "[]"); } catch {}
+if (!Array.isArray(tried)) tried = [];
+QUESTIONS.forEach((_, i) => { if (!Array.isArray(tried[i])) tried[i] = []; });
+let done = scorm.get("cmi.core.lesson_status") === "completed";
+const solved = i => tried[i].includes(QUESTIONS[i].right);
+let q = Math.max(0, tried.findIndex((_, i) => !solved(i)));
+if (QUESTIONS.every((_, i) => solved(i))) q = 0;
+let shownAt = Date.now();
+
+/* ---------- Anne ---------- */
+const start = () => frame.talk({ pose: "salue", say: START_Q, more: START_TEXT,
+  replies: [[START_LABEL, () => { frame.aside(true); shownAt = Date.now(); $(".ans")?.focus({ preventScroll: true }); }, true]] });
+
+/* ---------- « Voir le bilan »: the summary on the sheet (4 Dec 2026) ---------- */
+const BILAN_SCORE = (n, of) => `${n}&nbsp;/&nbsp;${of}`;                                           //
+const BILAN_TEXT = (n, of) => n === of ? "Alle Fragen beim ersten Versuch richtig!"         //
+  : `${n > 1 ? "Fragen richtig" : "Frage richtig"} beim ersten Versuch. Du kannst das Quiz jederzeit nochmals ansehen.`;
+function bilan(on) {
+  const scored = QUESTIONS.map((Q, i) => [Q, i]).filter(([Q]) => Q.right && !Q.survey);
+  const n = scored.filter(([Q, i]) => (tried[i] || [])[0] === Q.right).length;
+  document.getElementById("bilan-score").innerHTML = BILAN_SCORE(n, scored.length);
+  document.getElementById("bilan-text").innerHTML = BILAN_TEXT(n, scored.length);
+  document.getElementById("bilan").hidden = !on; document.getElementById("sheet").hidden = !!on;
+  document.querySelector(".dots").hidden = !!on;
+}
+const end = () => (bilan(true), frame.talk({ pose: "debout", say: END_Q, more: END_TEXT,
+  replies: [...(NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []), [AGAIN_LABEL, () => { show(0); frame.aside(true); }]] }));
+
+/* ---------- The sheet ---------- */
+function show(n) {
+  bilan(false);
+  q = n;
+  const Q = QUESTIONS[q];
+  $("#count").textContent = `Frage ${q + 1} von ${QUESTIONS.length}`;
+  $("#question").innerHTML = Q.question;
+  $("#answers").innerHTML = Q.answers.map((a, k) =>
+    `<button type="button" class="ans" data-letter="${LETTERS[k]}"><b>${LETTERS[k]}</b><span>${a}</span></button>`).join("");
+  tried[q].forEach(l => mark(l));
+  if (solved(q)) feedback(Q.good, true); else $("#fb").hidden = true;
+  $("#dots").innerHTML = QUESTIONS.map((_, i) => `<i class="${i === q ? "on" : solved(i) ? "ok" : ""}"></i>`).join("");
+  $("#prev").disabled = q === 0;
+  $("#seen").hidden = !done;
+  shownAt = Date.now();
+}
+function mark(letter) {
+  const b = $(`.ans[data-letter="${letter}"]`), right = letter === QUESTIONS[q].right;
+  b.classList.add(right ? "right" : "wrong"); b.disabled = true;
+  if (right) document.querySelectorAll(".ans").forEach(x => x.disabled = true);
+}
+function feedback(text, good) {
+  const last = q === QUESTIONS.length - 1;
+  $("#fb").hidden = false; $("#fb").classList.toggle("no", !good);
+  $("#fb-text").innerHTML = bold(text);
+  frame.status($("#fb-text").textContent);   // read aloud (4 Dec 2026, accessibility review S8: the box appears, so it was often not read)
+  $("#next").hidden = !good;
+  $("#next").innerHTML = `${last ? LAST_Q : NEXT_Q}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+}
+
+$("#answers").addEventListener("click", e => {
+  const b = e.target.closest(".ans"); if (!b || b.disabled) return;
+  frame.aside(true);
+  const Q = QUESTIONS[q], letter = b.dataset.letter, right = letter === Q.right;
+  tried[q].push(letter);
+  mark(letter);
+  feedback(right ? Q.good : (Q.badFor?.[letter] || Q.bad), right);
+  scorm.record(`question_${q + 1}`, tried[q].join(" > "), {
+    type: "choice", result: right ? (tried[q].length === 1 ? "correct" : "wrong") : "wrong",
+    latency: (Date.now() - shownAt) / 1000 });
+  scorm.set("cmi.suspend_data", JSON.stringify(tried));
+  const firstTry = QUESTIONS.filter((Qi, i) => tried[i][0] === Qi.right).length;
+  scorm.set("cmi.core.score.min", "0"); scorm.set("cmi.core.score.max", "100");
+  scorm.set("cmi.core.score.raw", String(Math.round(firstTry / QUESTIONS.length * 100)));
+  if (!done && QUESTIONS.every((_, i) => solved(i))) { done = true; scorm.set("cmi.core.lesson_status", "completed"); }
+  scorm.commit();
+  $("#dots").innerHTML = QUESTIONS.map((_, i) => `<i class="${i === q ? "on" : solved(i) ? "ok" : ""}"></i>`).join("");
+  $("#seen").hidden = !done;
+  if (right) $("#next").focus({ preventScroll: true });
+});
+$("#prev").addEventListener("click", () => q > 0 && show(q - 1));
+$("#next").addEventListener("click", () => { if (q === QUESTIONS.length - 1) { end(); frame.aside(false); } else show(q + 1); });
+
+/* First visit: Anne introduces; coming back in the middle: straight to the question; already done: her summary */
+show(q);
+if (done) end();
+else { start(); if (tried.some(t => t.length)) frame.aside(true); }
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

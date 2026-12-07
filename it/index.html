@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP IA · L’IA alla scuola elementare</title>
+<meta name="description" content="Un percorso online per prepararti a insegnare l’intelligenza artificiale dalla 2ª alla 4ª elementare, al tuo ritmo.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="choisir.css">
+</head>
+<body class="home">
+
+<a class="skip" href="#contenu">Vai al contenuto</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="DEEP IA, pagina iniziale">DEEP <span>IA</span></a>
+    <nav aria-label="Sito">
+      <a href="#projet">Il progetto</a>
+      <a href="connexion.html">Accedi</a>
+    </nav>
+  </div>
+</header>
+<!-- Coming back (a code in this browser): where the teacher is, and « Reprendre ». Filled by the script at the bottom. -->
+<aside class="back" id="back" aria-label="Riprendi" hidden></aside>
+
+<main id="contenu">
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1>L’IA alla scuola elementare</h1>
+        <p class="lead">Un percorso online per prepararti a insegnare l’intelligenza artificiale dalla 2ª alla 4ª elementare, al tuo ritmo. Non serve essere informatici.</p>
+        <div class="actions">
+          <a class="btn" id="start" href="#questions-t">Inizia
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="link" href="#pourquoi">Perché parlare di IA a scuola?</a>
+        </div>
+      </div>
+      <figure class="cast" aria-label="Le tue guide: Anne, Claudia, Léo e Tomas">
+        <div class="field" aria-hidden="true"></div>
+        <!-- 7 Dec 2026 (the user): the four guides together around a table (Canva « teachersTogether », background cut out);
+             before: four separate figures, images/leo-ouvre.png, anne-salue.png, claudia-salue.png, tomas-ouvre.png -->
+        <img class="together" src="images/guides-ensemble.webp" alt="Anne, Claudia, Léo e Tomas, intorno a un tavolo, parlano di IA" width="1242" height="1035">
+        <figcaption class="sr">Le tue guide: Anne, Claudia, Léo e Tomas, docenti come te.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The four guides (27 Nov 2026, the user: « the other teachers should be introduced »). 30 Nov 2026, the user: « I liked
+       the row, but I would just say something about them, mostly because they will do more modules too »: a line on who they
+       are (✎), and under each name the question she leads today (the question titles, parcours.js), not a sentence each. -->
+  <section class="team" aria-labelledby="team-t">
+    <div class="wrap">
+      <div class="team-head">
+        <h2 id="team-t" class="team-t">Quattro colleghi ti accompagnano</h2>
+        <p class="team-lead">Docenti come te. Oggi ognuno ti guida in una domanda. Presto anche in altre.</p>   <!-- -->
+      </div>
+      <!-- 30 Nov 2026, her choice « A »: each one as a person, in her own words; the question she leads today in small under it
+           (it will change as more questions come). Claudia's and Léo's lines are the user's own, from the welcome story
+           (bienvenue-v2.md); Anne's and Tomas's are drafts. -->
+      <ul class="team-list">
+        <li><span class="ph" style="--w:118.4px; --l:-36.2px; --t:0.0px"><img src="images/anne-salue.png" alt=""></span><p><b>Anne</b><q>Mi piace capire come funziona prima di parlarne in classe.</q><span class="tq">La sua domanda: Quali sono le basi dell’IA?</span></p></li>   <!-- -->
+        <li><span class="ph" style="--w:131.4px; --l:-33.8px; --t:0.0px"><img src="images/claudia-salue.png" alt=""></span><p><b>Claudia</b><q>Per me è diventata una questione di pari opportunità.</q><span class="tq">La sua domanda: Come funziona l’IA generativa?</span></p></li>
+        <li><span class="ph" style="--w:156.8px; --l:-56.0px; --t:0.0px"><img src="images/leo-ouvre.png" alt=""></span><p><b>Léo</b><q>Non sono un esperto di IA… ma la uso!</q><span class="tq">La sua domanda: Quando si usa l’IA?</span></p></li>
+        <li><span class="ph" style="--w:199.4px; --l:-102.9px; --t:0.0px"><img src="images/tomas-ouvre.png" alt=""></span><p><b>Tomas <small>presto</small></b><q>Mi chiedo sempre da dove vengano i dati.</q><span class="tq">La sua domanda: Che cosa sono i dati?</span></p></li>   <!-- -->
+      </ul>
+    </div>
+  </section>
+
+  <!-- « Pourquoi parler d'IA à l'école ? » as a part of the page (27 Nov 2026, the user: « integrate the pourquoi more in the home
+       page »): the two reasons of the story pourquoi.html, told here. Texts: bienvenue.js (M1, M2); the two « Parce que… »
+       headings are drafts. The full story with Claudia and Léo stays at pourquoi.html (the questions' menu leads to it). -->
+  <section class="pq" id="pourquoi" aria-labelledby="pq-t">
+    <div class="wrap">
+      <h2 id="pq-t">Perché parlare di IA a scuola?</h2>
+      <div class="pq-in">
+        <div class="pq-a">
+          <h3>Perché i tuoi allievi ne parlano già</h3>
+          <p class="pq-lead">Una classe di San Gallo ci ha disegnato l’IA. Ecco che cosa ne hanno fatto tre allievi:</p>   <!-- 4 Dec 2026, Emilie -->
+          <ul class="sheets">
+            <li><span class="sheet"><img src="bienvenue/images/l10.jpg" alt="Disegno di un bambino: un grande schermo grigio con sopra il simbolo del wifi" loading="lazy"></span><p>«ChatGPT è come Dio, sa tutto.»</p></li>
+            <li><span class="sheet"><img src="bienvenue/images/l15.jpg" alt="Disegno di un bambino: un omino e un chip elettronico a colori" loading="lazy"></span><p>Un chip elettronico, visto smontando un computer.</p></li>
+            <li><span class="sheet blank" role="img" aria-label="Foglio bianco"></span><p>Un foglio rimasto bianco: nessuna idea di che cosa sia l’IA.</p></li>
+          </ul>
+          <p class="pq-end">Tre bambini, tre idee. Questo percorso ti aiuta a rispondere loro.</p>
+        </div>
+        <div class="pq-b">
+          <h3>Perché è ovunque, e non è facile riconoscerla</h3>
+          <p class="pq-lead">E tu, la riconosci? Tocca ciò che la usa, poi verifica.</p>
+          <div class="items" id="items"></div>
+          <div class="pq-check"><button type="button" class="btn small" id="check">Verifica</button><p id="score" aria-live="polite"></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="comment" aria-labelledby="comment-t">
+    <div class="wrap">
+      <h2 id="comment-t">Come funziona</h2>
+      <ol class="steps-list">
+        <li><span class="n" aria-hidden="true">1</span><h3>Scegli</h3><p>Almeno tre domande sull’IA, nell’ordine che vuoi. È il tuo percorso.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>Capisci</h3><p>Per ogni domanda: un video o un testo, poi un piccolo test per fare il punto.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Insegna</h3><p>Attività pronte per la tua classe, con la guida e le schede da stampare. Preparandole, impari anche tu.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- The questions are the cards (27 Nov 2026, the user: « the questions should be these cards »): she chooses here, on the
+       home page. Before: a two-sided list (« Pour toi » / « Pour tes élèves ») that led to the cards on choisir.html. What a
+       question brings her pupils is in each card's overview. Script: choisir.js, shared with choisir.html. -->
+  <section class="choose" aria-labelledby="questions-t">
+    <div class="wrap">
+      <h2 id="questions-t" class="choose-title">Scegli almeno tre domande</h2>
+      <p class="choose-lead">Clicca su una domanda per vedere che cosa contiene e aggiungerla. Il numero sulla carta è il suo posto nel tuo percorso.</p>
+      <ul class="facts" id="facts"></ul>
+      <ul class="qgrid" id="questions" aria-describedby="count"></ul>
+    </div>
+  </section>
+
+  <!-- 27 Nov 2026: « Préparer, c'est déjà apprendre » and the three facts (courtes, à ton rythme, pour ta classe) are gone:
+       they repeated the three steps. Their two own ideas moved: « En les préparant, tu apprends aussi » (step 3) and
+       « Ton parcours est gardé dans ce navigateur » (Le projet). The welcome page's hello is on the choosing page. -->
+
+  <section class="projet" id="projet" aria-labelledby="projet-t">
+    <div class="wrap projet-in">
+      <div>
+        <h2 id="projet-t">Il progetto</h2>
+        <p>DEEP IA è pensato con dei docenti ed è accompagnato da una ricerca su come i docenti si preparano a insegnare l’IA. Il tuo percorso è salvato in questo browser, o con il tuo account se accedi: torni quando vuoi.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<aside class="tray" aria-label="Il tuo percorso">
+  <div class="wrap tray-in">
+    <div class="tray-path">
+      <p class="tray-title"><b>Il tuo percorso</b> <span id="count" aria-live="polite">Scegli 3 domande per iniziare</span></p>
+      <ol class="tray-list" id="path"></ol>
+    </div>
+    <button type="button" class="btn" id="go" aria-disabled="true">Vedi il mio percorso
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</aside>
+<dialog class="ov" id="ov" aria-labelledby="ov-t"><div class="ov-in" id="ov-in"></div></dialog>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="logo small">DEEP <span>IA</span></span>
+    <nav aria-label="Piè di pagina">
+      <a href="#projet">Il progetto</a>
+      <a href="#" aria-disabled="true">Privacy</a>
+      <a href="#" aria-disabled="true">Note legali</a>
+      <a href="#" aria-disabled="true">Contatto</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="parcours.js"></script>
+<script>
+/* Coming back: a band under the header says where she is, and the page's own buttons say « Reprendre » and lead straight there.
+   A newcomer's « Commencer » goes down to the cards, where the questions are chosen. */
+{ const p = DEEP.load(), q = DEEP.current(p);
+  if (p.questions.length) {
+    const back = document.getElementById("back");
+    back.innerHTML = `<div class="wrap back-in"><p><span>Bentornata/o!</span> ${q ? `Sei a: <b>${q.title.replace(/ \?$/, "&nbsp;?")}</b>` : "Hai completato le tue domande."} <a href="parcours.html">Vedi il mio percorso</a></p></div>`;
+    back.hidden = false;
+    /* one green button on screen at a time (7 Dec 2026, « the double button is confusing »): the hero's at the top, the bar's
+       further down (it only slides in by the questions), both « Reprendre » with the title the bar shows; the path
+       itself is a link in the « Bon retour » band. « Le projet » has no button, first visit included (7 Dec 2026) */
+    const s = document.getElementById("start"); s.href = DEEP.resume();
+    s.firstChild.textContent = q ? `Riprendi: ${q.title.replace(/ \?$/, "?")} ` : "Vedi il mio percorso ";
+    if (!q) s.href = "parcours.html";
+  } }
+
+/* « Et toi, tu la reconnais ? » (the six cards of pourquoi.html, M2): touch what uses AI, then « Vérifier » shows each answer
+   and its reason. Texts and answers: bienvenue.js. */
+{ const ITEMS = [
+    ["video", "I video consigliati", true, "un modello addestrato su ciò che guardi"],
+    ["calc", "La calcolatrice", false, "segue regole fisse, scritte da persone"],
+    ["lang", "La traduzione automatica", true, "un modello addestrato su milioni di testi"],
+    ["timer", "Il timer del forno", false, "conta il tempo, tutto qui"],
+    ["face", "Lo sblocco con il viso", true, "un modello addestrato su foto di volti"],
+    ["lift", "L’ascensore", false, "segue un programma scritto in anticipo"]];
+  const ICONS = {
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+    lang: '<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    face: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/>',
+    lift: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3"/>' };
+  const SCORE = n => n === 6 ? "6 su 6, brava/o!" : n >= 4 ? `${n} su 6!` : `${n} su 6.`, AFTER = n => n >= 5 ? "Ottimo, vedo che hai già le basi!" : "Nessun problema, tutti e tutte dobbiamo cominciare da qualche parte!";   // 4 Dec 2026, Emilie
+  const box = document.getElementById("items"), check = document.getElementById("check");
+  box.innerHTML = ITEMS.map(([ic, label], k) => `<button type="button" class="item" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[ic]}</svg><span><b>${label}</b><small></small></span></button>`).join("");
+  let done = false;
+  box.addEventListener("click", e => { const b = e.target.closest(".item"); if (!b || done) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); });
+  check.addEventListener("click", () => {
+    if (done) { done = false; box.querySelectorAll(".item").forEach(b => { b.setAttribute("aria-pressed", "false"); b.className = "item"; b.querySelector("small").textContent = ""; }); document.getElementById("score").textContent = ""; check.textContent = "Verifica"; return; }
+    done = true; let n = 0;
+    box.querySelectorAll(".item").forEach(b => { const [, , ai, why] = ITEMS[+b.dataset.k], said = b.getAttribute("aria-pressed") === "true"; if (said === ai) n++;
+      b.classList.add(ai ? "ai" : "no", said === ai ? "ok" : "miss"); b.querySelector("small").textContent = `${ai ? "IA" : "Niente IA"} : ${why}`; });
+    document.getElementById("score").innerHTML = `<b>${SCORE(n)}</b> ${AFTER(n)}`; check.textContent = "Ricomincia";
+    DEEP.log("ia_partout", String(n), "accueil");
+  }); }
+
+/* The path's bar shows while the cards are on screen (on choisir.html it is always there) */
+new IntersectionObserver(es => document.body.classList.toggle("tray-on", es[0].isIntersecting), { rootMargin: "-80px 0px -80px 0px" }).observe(document.querySelector(".choose"));
+</script>
+<script src="choisir.js"></script>
+<script src="config.js" defer></script>
+<script src="relecture.js" defer></script>
+</body>
+</html>

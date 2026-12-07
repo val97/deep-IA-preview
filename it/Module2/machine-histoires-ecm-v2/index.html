@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Macchina delle Storie</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<!--
+  La Machine à Histoires, matériel éducatif (ECM), dans le cadre H2 depuis le 26 nov. 2026 (comme Robot dessine, module 1) ;
+  avant : old/index-avant-h2.html (mise en page v3 : colonne de Claudia, jeu à droite, tiroir « Pour comprendre »).
+  Le jeu, ses textes et ses données sont les mêmes ; depuis le 26 nov. 2026, le plateau est dessiné à la taille du pupitre (plus de mise à l'échelle), les fiches imprimées sont redessinées en HTML.
+  Les textes sont tous dans la partie CONTENU du script, plus bas ; les nouveaux libellés du cadre sont marqués.
+-->
+<style>
+  /* La Machine à Histoires in the H2 frame. Claudia stays beside the work as tutor: what you do now (her line), « Demande à
+     Claudia » (Pourquoi ce moment ? · Pourquoi cette étape ? · Les élèves pensent · Ce que le jeu simplifie · Peu de temps ?),
+     the way on as the one mint button. 7 screens: ? Pourquoi · Avant la séance · the 4 steps · ✓ Fin (the lesson sheet). */
+
+  .desk { display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .desk h2.dt { font-size: calc(15 * var(--u)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--violet); }
+  .under { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 44px; }
+  .under .grow { flex: 1; }
+  #acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  #acts .chip { min-height: 44px; font-size: calc(16 * var(--u)); }
+  .tool[hidden] { display: none; }
+  .card-consigne[hidden] { display: none; }
+  /* at the top of the desk, as in Module 1: always in the same place (user, 26 Nov 2026); same width and at least 3 lines on every
+     screen of a step, so the board under it does not move; with nothing to say, the card is kept but left blank */
+  .desk > .card-consigne { align-self: flex-start; flex: none; width: 100%; }
+  .desk > .card-consigne.blank { visibility: hidden; }
+  /* ? Pourquoi: the notions */
+  .notions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .ncard { padding: 18px 20px; } .ncard:nth-child(2) { rotate: .6deg; }
+  .ncard h3 { font-size: calc(21 * var(--u)); color: var(--g-deep); margin-bottom: 6px; } .ncard p { font-size: calc(17 * var(--u)); line-height: 1.45; }
+  .after { font-size: calc(15 * var(--u)); color: var(--soft); }
+  /* Avant la séance */
+  .plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .stepc { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--hair); background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .stepc:hover { border-color: var(--g-deep); }
+  .stepc .sn { display: flex; align-items: center; gap: 8px; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .stepc .sn i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); border: 2px solid var(--g-deep); }
+  .stepc.done .sn i { background: var(--g-deep); color: #fff; }
+  .stepc h3 { font-size: calc(18 * var(--u)); line-height: 1.25; color: var(--g-deep); } .stepc p { font-size: calc(15 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .total { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--g-deep); text-align: right; margin-top: -6px; }
+  .prep { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .mat { padding: 14px 16px; } .mat h3 { font-size: calc(19 * var(--u)); color: var(--g-deep); margin-bottom: 8px; }
+  .mat ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: calc(17 * var(--u)); line-height: 1.4; }
+  .side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .thumb { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 0; cursor: pointer; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); rotate: -1deg; text-align: left; }
+  .thumb + .thumb { rotate: .8deg; }
+  .thumb img { width: 84px; height: auto; border-radius: 4px; }
+  .pdfs { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* ✓ Fin: « Ce que l'activité simplifie » */
+  .simp { width: 100%; border-collapse: collapse; font-size: calc(14 * var(--u)); line-height: 1.4; background: #fff; }
+  .simp th { text-align: left; padding: 8px 10px; font-size: calc(13 * var(--u)); color: var(--g-deep); border-bottom: 2px solid var(--g-deep); }
+  .simp th.ai, .simp td.ai { background: var(--lilac-tint); }
+  .simp td { padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .simp td .st { display: block; font-size: calc(12 * var(--u)); color: var(--soft); }
+  .scroll { min-height: 0; overflow: auto; }
+  /* the last screen: the lesson as a sheet (as in Module 1) */
+  .lesson { --u: clamp(1px, calc(.08px + .1vh), 1.9px);   /* 7 Dec 2026: was 1.35px at most, the sheet stayed laptop-sized on big screens */ display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px); grid-template-rows: auto 1fr; gap: 6px clamp(20px, 2.6vw, 36px); align-self: start; padding: clamp(18px, 3vh, 28px) clamp(20px, 2.6vw, 32px); rotate: -.3deg; }
+  .ls-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--g-tint); }
+  .ls-head h2 { font-size: clamp(1.3rem, 3vh, 1.7rem); color: var(--g-deep); }
+  .ls-head span { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .ls-steps::before { content: ""; position: absolute; left: 17px; top: 24px; bottom: 24px; width: 2px; background: var(--g-hell); }
+  .ls-step { position: relative; width: 100%; display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 6px 10px 6px 0; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .ls-step:hover { background: var(--g-tint); }
+  .ls-step i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); background: #fff; border: 2px solid var(--g-deep); }
+  .ls-step.done i { background: var(--g-deep); color: #fff; }
+  .ls-body { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .ls-body b { font-size: clamp(16px, 2.2vh, 18px); color: var(--g-deep); }
+  .ls-body small { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-found { grid-column: 1 / -1; font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .ls-say { grid-column: 1 / -1; margin-top: 2px; padding: 4px 8px; border-radius: 8px; background: var(--g-tint); font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--g-deep); }
+  .ls-say em { display: inline; margin-right: 4px; font-style: normal; font-size: calc(12 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .ls-mat { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; gap: 10px; padding-left: clamp(16px, 2vw, 28px); border-left: 2px dashed var(--hair); }
+  .ls-mat h3 { font-size: calc(13 * var(--u)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--violet); }
+  .ls-sheet { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; border: 1.5px solid var(--hair); background: #fff; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); cursor: pointer; }
+  .ls-sheet:hover { border-color: var(--g-deep); }
+  .ls-sheet img { width: 100%; max-height: 26vh; object-fit: contain; box-shadow: var(--paper-shadow); rotate: 1.5deg; }
+  .ls-mat .tool { justify-content: center; }
+  /* a picture, large (the printed sheets, the classroom) */
+  .lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(11, 81, 77, .45); display: grid; place-items: center; padding: 24px; }
+  .lightbox[hidden] { display: none; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: var(--paper-shadow); background: #fff; }
+  .lightbox .x { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: #fff; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  /* short screens (laptops at 720 px): the plan without its summaries, smaller papers, so « Avant la séance » stays on one screen */
+  @media (max-height: 800px) and (min-width: 761px) {
+    .stepc p { display: none; } .stepc { padding: 8px 10px; }
+    .mat { padding: 10px 14px; } .mat ul { font-size: calc(14 * var(--u)); gap: 4px; }
+    .thumb { padding: 6px 10px 6px 6px; font-size: calc(14 * var(--u)); } .thumb img { width: 60px; }
+    .side .card-consigne p { font-size: calc(14 * var(--u)); }
+    .notions .ncard p { font-size: calc(14 * var(--u)); line-height: 1.4; }
+    .lesson { padding: 14px 18px; gap: 4px 20px; } .ls-head { padding-bottom: 6px; } .ls-steps { gap: 0; } .ls-step { padding-block: 3px; }
+    .ls-found { display: none; } .ls-say { font-size: calc(13 * var(--u)); margin-top: 0; padding: 3px 8px; }
+    .ls-sheet img { max-height: 18vh; } .ls-mat { gap: 6px; }
+  }
+  @media (max-height: 640px) and (min-width: 761px) { .ls-say { display: none; } .ls-found { display: block; } }
+  @media (max-width: 1100px) { .notions { grid-template-columns: 1fr; } .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prep { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .lesson { grid-template-columns: 1fr; } .ls-mat { grid-row: auto; grid-column: 1; padding-left: 0; border-left: 0; } }
+  @media (max-width: 760px) { .card-consigne { max-width: none; } }
+  /* a tablet held upright: the game's button and « Revenir en arrière » take two lines; both are kept, so the board does not move */
+  @media (min-width: 761px) and (max-width: 1050px) and (orientation: portrait) { .under { height: 96px; align-content: center; } }
+
+  /* ---------- The game board, drawn at the desk's real size (26 Nov 2026; before: the old 1176 × 700 board, scaled down).
+     Steps 1 to 3: three rows that keep their place and height on every screen of the step, so the table does not move:
+     the path of the request (.btop) · the moment, large, on the table (.moment) · « Ce qui se passe » (.bcap).
+     The printed sheets are drawn in HTML with their words and codes; « Voir la fiche imprimée » opens the printed picture.
+     The board reflows with container queries (laptop: one row; a tablet held upright or a phone: stacked). Text: 15 px or more. ---------- */
+  .board { --fy: #f6d548; --fg: #00b050; --fb: #0047ab; --table: #f4f1ea; --line: #d6d1c4; --brown: #5b574d; --teal: #12968a; --red: #C4314F;
+    flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; container: board / inline-size; color: var(--ink); }
+  .board.b4 { grid-template-rows: minmax(0, 1fr); }
+  @keyframes g-fade { from { opacity: 0; } }
+  .board .fy { border-color: var(--fy) !important; } .board .fg { border-color: var(--fg) !important; } .board .fb { border-color: var(--fb) !important; }
+  .board .rc { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border: 3px solid; border-radius: 4px; background: #fff; }
+  .outbig .rc, .slot img, .desk2 .rc { animation: g-fade .35s both; }
+  .board .rc img { height: 74%; width: auto; }
+  .board .kcode { display: inline-block; padding: 0 7px; border: 2px solid #1f1f1f; border-radius: 6px; background: #fff; font: 700 calc(15 * var(--u))/1.4 "Arial Narrow", Arial, sans-serif; white-space: nowrap; vertical-align: middle; }
+  .board .nw { white-space: nowrap; }
+  .btop { height: 80px; display: flex; align-items: flex-end; justify-content: center; }
+  .blabel { align-self: center; font: 600 calc(17 * var(--u))/1.3 Inter, sans-serif; color: var(--soft); }
+  .moment { position: relative; min-height: 0; overflow: hidden; display: flex; align-items: safe center; justify-content: safe center; gap: clamp(14px, 3cqw, 28px); padding: 12px 14px; border-radius: 12px; background: var(--table); }
+  .bcap { height: 46px; overflow: hidden; }
+  .capt { font-size: calc(16 * var(--u)); line-height: 1.4; } .capt b { font-weight: 600; color: #4a463e; }
+  .board .zoom { flex: none; min-height: 40px; padding: 2px 14px; border: 1px solid var(--hair); border-radius: 999px; background: #fff; font: 600 calc(15 * var(--u))/1.2 Inter, sans-serif; color: var(--g-deep); cursor: pointer; }
+  .board .zoom:hover { background: var(--g-tint); }
+
+  /* the path of the request: who passed what to whom (the token under each arrow) */
+  .path { display: flex; align-items: flex-start; justify-content: center; padding-top: 22px; }
+  .mband { position: relative; display: flex; align-items: flex-start; padding: 5px 8px; border-radius: 12px; background: #efece4; }
+  .mband .ml { position: absolute; left: 10px; top: -22px; font: 600 calc(15 * var(--u))/1.2 Inter, sans-serif; color: var(--brown); }
+  .pnode { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff;
+    font: 600 calc(15 * var(--u))/1.2 Inter, sans-serif; color: var(--brown); white-space: nowrap; }
+  .pnode .n { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--line); color: #fff; font: 800 calc(15 * var(--u))/22px Inter, sans-serif; text-align: center; }
+  .pnode.done { color: var(--g-deep); border-color: var(--g-hell); } .pnode.done .n { background: var(--g-deep); }
+  .pnode.on { color: var(--g-deep); background: var(--g-tint); border: 3px solid var(--g-main); } .pnode.on .n { background: var(--g-deep); }
+  .hop { display: flex; flex-direction: column; align-items: center; min-width: 30px; padding: 0 3px; }
+  .hop .ar { font: 400 calc(20 * var(--u))/36px Inter, sans-serif; color: var(--teal); }
+  .hop.empty .ar { color: #c9c3b4; }
+  .hop .tk { display: flex; gap: 0 6px; align-items: center; min-height: 18px; font: 700 calc(15 * var(--u))/1.15 "Arial Narrow", Arial, sans-serif; white-space: nowrap; }
+  .hop .tk .mini { display: block; width: 34px; height: 24px; } .hop .tk .mini .rc { border-width: 2px; }
+
+  /* the printed sheets, drawn: DEMANDE (Auteurs), the bande (Encodeur), the chances sheet (Calculateur), RÉSULTAT (Rédacteur) */
+  .sheet { position: relative; flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 12px; color: #111; rotate: -.5deg; }
+  .sheet .bt { font: 800 calc(19 * var(--u))/1.15 Inter, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #1f2a28; }
+  .sheet .sfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+  .sheet .sfoot small { font-size: calc(15 * var(--u)); letter-spacing: .03em; text-transform: uppercase; color: var(--soft); }
+  .slot { position: relative; width: 150px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 5px solid; background: #fff; }
+  .slot img { height: 58%; width: auto; }
+  .slot small { font: 700 calc(15 * var(--u))/1.2 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #6b6b6b; }
+  .demande { width: min(100%, 330px); align-items: center; text-align: center; } .demande .bt { font-size: calc(17 * var(--u)); } .demande .slot { height: 88px; }
+  /* 4 Dec 2026 (Emilie: « PERSONNAGE est trop collé, il faut plus d'espace »): the word grows with the screen, so the box
+     of the fiche DEMANDE grows too, and the word keeps a margin inside */
+  .demande .slot { width: calc(176 * var(--u)); height: calc(88 * var(--u)); padding: 0 12px; }
+  .demande .slot small { font-size: calc(14 * var(--u)); letter-spacing: .02em; }
+  .bande { width: min(100%, 620px); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; padding: 18px 22px; }
+  .bande .bt { flex: 1 1 180px; }
+  .bande .slot { width: 170px; height: 96px; }
+  .bande .codebig { font: 700 calc(44 * var(--u))/1 "Arial Narrow", Arial, sans-serif; color: #1f1f1f; animation: g-fade .6s both; }
+  .bande .sfoot { flex: 1 1 100%; }
+  .resultat .slots { display: flex; gap: 12px; justify-content: center; }
+  .resultat { gap: 8px; padding-top: 10px; padding-bottom: 10px; } .resultat .slot { width: 124px; height: 78px; } .resultat .storyline { font-size: calc(17 * var(--u)); padding: 4px 12px; }
+  .resultat .storyline { margin: 0; }
+  .fiche .fh { font: 400 calc(16 * var(--u))/1.2 Inter, sans-serif; color: var(--soft); } .fiche .fh b { margin-right: 6px; font-size: calc(18 * var(--u)); font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+  .frow { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
+  .frow .ar { font-size: calc(22 * var(--u)); color: var(--teal); }
+  .code { position: relative; width: 60px; height: 52px; display: grid; place-items: center; border: 3px solid; border-radius: 8px; background: #fff; font: 700 calc(17 * var(--u))/1 Inter, sans-serif; white-space: nowrap; }
+  .code i { position: absolute; top: -12px; right: -10px; padding: 1px 7px; border-radius: 999px; background: var(--g-deep); color: #fff; font: 700 calc(15 * var(--u))/1.3 Inter, sans-serif; font-style: normal; }
+  .fiche .fn { font-size: calc(16 * var(--u)); color: var(--soft); } .fiche .fn.rare { color: var(--red); font-weight: 600; }
+  /* the Auteurs' cards to choose (step 1) */
+  .desk2 { display: grid; grid-template-columns: repeat(3, 92px); gap: 12px; }
+  .desk2 .pc2 { width: 92px; height: 70px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+  .desk2 .pc2:hover .rc, .desk2 .pc2:focus-visible .rc { outline: 4px solid var(--g-main); outline-offset: 2px; }
+  /* « Dans le sac Lieu » : the cards, their copies, their codes */
+  .tkeys { flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .tkeys h4 { margin: 0; font: 600 calc(18 * var(--u))/1.25 Inter, sans-serif; color: var(--g-deep); }
+  .tkv { display: grid; grid-template-columns: 56px 40px auto auto; align-items: center; gap: 10px; font-size: calc(18 * var(--u)); }
+  .tkv .tcp { width: 56px; height: 42px; } .tkv b { font-size: calc(22 * var(--u)); font-variant-numeric: tabular-nums; }
+  .nosh { max-width: 300px; padding: 8px 12px; border: 2px dashed #b8b2a3; border-radius: 6px; background: #fff; font-size: calc(16 * var(--u)); line-height: 1.35; }
+  .nosh em { color: var(--red); font-style: normal; font-weight: 600; } .nosh b { color: var(--g-deep); }
+  /* the draw: the bag, its copies, the card that came out */
+  .drawv { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; }
+  .bagbox { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(17 * var(--u)); font-weight: 600; }
+  .bagbox svg { width: 62px; height: 72px; }
+  .cps { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; }
+  .cps .tcp { width: 60px; height: 46px; } .cps .tcp:not(.win) { opacity: .4; } .cps .tcp.win .rc { outline: 4px solid var(--g-main); outline-offset: 1px; }
+  .drawv .arrow { font-size: calc(34 * var(--u)); color: var(--teal); }
+  .outbig { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: calc(22 * var(--u)); font-weight: 600; }
+  .outbig .tcp { width: 132px; height: 98px; } .outbig small { font-size: calc(17 * var(--u)); font-weight: 400; color: var(--brown); }
+  /* the story, word after word: the words produced in bold */
+  .storyline { padding: 6px 14px; border-radius: 8px; background: #F7F7F7; font-size: calc(18 * var(--u)); font-style: italic; line-height: 1.4; text-align: center; }
+  .storyline b { font-weight: 600; color: var(--g-deep); }
+  .storyline .gap { display: inline-block; min-width: 48px; border-bottom: 3px solid var(--g-deep); color: var(--g-deep); font-style: normal; font-weight: 600; text-align: center; }
+
+  /* step 2: the sheet's copies with the counter as its last column (« Combien de fois ? »), then the rounds */
+  .s2 { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; }
+  .ktab { display: grid; grid-template-columns: 44px auto auto auto auto; align-items: center; gap: 8px 10px; padding: 12px 14px; border: 2px solid transparent; border-radius: 8px; background: #fff; }
+  .ktab h4 { grid-column: 1 / 5; margin: 0; font: 600 calc(17 * var(--u))/1.25 Inter, sans-serif; color: var(--g-deep); }
+  .ktab .kh { grid-column: 5; align-self: end; max-width: 9ch; font: 600 calc(15 * var(--u))/1.2 Inter, sans-serif; color: var(--soft); text-align: center; }
+  .ktab .tkv { display: contents; font-size: calc(17 * var(--u)); } .ktab .kcode { justify-self: start; } .ktab .tcp { width: 44px; height: 34px; } .ktab .tkv b { font-size: calc(20 * var(--u)); }
+  .ktab .cnt { justify-self: center; min-width: 46px; padding: 2px 8px; border-radius: 8px; background: var(--g-tint); font: 800 calc(22 * var(--u))/1.3 Inter, sans-serif; color: var(--g-deep); text-align: center; font-variant-numeric: tabular-nums; }
+  .ktab.ask { border-color: var(--g-deep); } .ktab.ask .kh { color: var(--g-deep); font-weight: 800; }
+  .ktab .tkv.on .cnt { background: var(--g-main); box-shadow: 0 0 0 3px var(--g-main); } .ktab .tkv.on .rc { outline: 3px solid var(--g-main); outline-offset: 2px; }
+  .rounds { display: grid; gap: 8px; }
+  .round { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 10px; border-radius: 8px; background: #fff; }
+  .round > b { flex: none; width: 50px; font: 600 calc(16 * var(--u))/1.2 Inter, sans-serif; color: var(--soft); }
+  .round .ic { flex: none; display: flex; gap: 8px; } .round .ic img { width: 36px; height: 36px; object-fit: contain; }
+  .round:not(.empty) .ic img:nth-child(2) { outline: 3px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+  .round.new { background: var(--g-tint); }
+  .round .wait { font-size: calc(16 * var(--u)); color: var(--soft); }
+  .round q { font-style: italic; font-size: calc(16 * var(--u)); line-height: 1.3; quotes: none; }
+  .s2 .round q { display: none; }
+
+  /* step 3: all its chances sheets (sized to the table's height), what comes back often (ringed), what is never there */
+  .moment.deckm { container: deck / size; }
+  .deck { --mi: clamp(26px, calc((100cqh - 30px) / 7 - 5px), 46px); }
+  .deck .sheets { display: flex; gap: 0 clamp(18px, 4cqw, 40px); align-items: flex-start; }
+  .deck .scol { display: flex; flex-direction: column; gap: 5px; }
+  .deck .scol > p { font: 600 calc(16 * var(--u))/1.3 Inter, sans-serif; color: var(--soft); }
+  .srow { display: flex; align-items: center; gap: 8px; }
+  .srow > i { font-style: normal; color: var(--teal); font-weight: 600; font-size: calc(18 * var(--u)); }
+  .mi { position: relative; width: var(--mi, 44px); height: var(--mi, 44px); flex: none; display: grid; place-items: center; border: 3px solid; border-radius: 7px; background: #fff; }
+  .mi img { width: 72%; height: 72%; object-fit: contain; }
+  .mi .x { position: absolute; top: -9px; right: -11px; padding: 0 5px; border-radius: 999px; background: var(--g-deep); color: #fff; font: 600 calc(15 * var(--u))/1.25 Inter, sans-serif; }
+  .srow .mi + .mi { margin-left: 14px; }
+  .srow small { font-size: calc(15 * var(--u)); color: var(--soft); margin-left: 6px; white-space: nowrap; }
+  .srow.rare small { color: var(--red); font-weight: 600; }
+  .mi.hot { box-shadow: 0 0 0 4px var(--g-main); }
+  .mi.gone { border-style: dashed; border-color: #BFBFBF; opacity: .6; }
+  .missrow { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; animation: g-fade .35s both; }
+  .missrow .mi + .mi { margin-left: 0; }
+  .missrow > p { font: 600 calc(16 * var(--u))/1.3 Inter, sans-serif; color: var(--red); } .missrow .obsc { display: flex; gap: 8px; }
+
+  /* step 4: what the class must find, the 4 sentences (« Pareil dans une vraie IA » / « Seulement dans le jeu »), then the trace écrite */
+  .claudia-ans { max-width: 560px; display: flex; flex-direction: column; gap: 8px; padding: 18px 22px; font-size: calc(19 * var(--u)); line-height: 1.45; }
+  .claudia-ans b { font: 800 calc(15 * var(--u))/1.3 Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: var(--violet); }
+  .s4 { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .vote { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vote .sent { grid-column: 1 / -1; padding: 8px 16px; border-radius: 8px; background: #fff; font-size: calc(19 * var(--u)); font-weight: 600; line-height: 1.3; text-align: center; }
+  .vote .sent small { display: block; font: 500 calc(15 * var(--u))/1.3 Inter, sans-serif; color: var(--soft); }
+  .vbtn { min-height: 48px; padding: 4px 12px; border-radius: 8px; font: 600 calc(17 * var(--u))/1.2 Inter, sans-serif; border: 2px solid; cursor: pointer; }
+  .vbtn.ai { border-color: var(--violet); background: var(--lilac-tint); color: var(--violet); } .vbtn.ai:hover { background: var(--lilac); }
+  .vbtn.jeu { border-color: var(--soft); background: #fff; color: var(--ink); } .vbtn.jeu:hover { background: #F7F7F7; }
+  .bridge { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bcol { min-height: 0; overflow: hidden; border-radius: 8px; padding: 8px 14px; }
+  .bcol.ai { background: #FBF7FF; border: 1px solid var(--lilac); } .bcol.jeu { background: #fff; border: 1px solid var(--hair); }
+  .bcol h4 { margin: 0 0 6px; padding-bottom: 4px; font: 600 calc(16 * var(--u))/1.3 Inter, sans-serif; border-bottom: 2px solid; }
+  .bcol.ai h4 { color: var(--violet); border-color: var(--lilac); } .bcol.jeu h4 { color: var(--soft); border-color: var(--hair); }
+  .bcol .it { margin-bottom: 8px; } .bcol .it p { font-size: calc(16 * var(--u)); font-weight: 600; line-height: 1.3; } .bcol .it span { display: block; font-size: calc(15 * var(--u)); line-height: 1.3; color: var(--soft); }
+  .bcol .it.now { animation: g-fade .4s both; } .bcol .it.now p::before { content: "● "; color: var(--g-dunkel, #16AAA1); }
+  .trace { flex: none; padding: 12px 20px 14px; rotate: -.3deg; }
+  .trace .pt, .tshow .pt { margin: 0 0 6px; font: 600 calc(16 * var(--u))/1.3 Inter, sans-serif; color: var(--soft); }
+  .trace ol { margin: 0; padding: 0 0 0 26px; display: grid; gap: 6px; }
+  .trace li { font-size: calc(17 * var(--u)); line-height: 1.4; } .trace li::marker { font-weight: 600; color: var(--g-deep); } .trace li b { color: var(--g-deep); }
+  .trace li.todo { color: #BFBFBF; } .trace li.new { animation: g-fade .5s var(--ease) both; }
+  .tshow { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 8px; animation: g-fade .4s both; }
+  .tshow .pt { text-align: center; margin: 0; }
+  .tshow .ktab { align-self: center; }
+  .tshow .vres { text-align: center; font-size: calc(17 * var(--u)); color: var(--soft); } .tshow .vres b { color: var(--g-deep); }
+  .tshow .bridge { flex: none; }
+  .tshow .round { min-height: 0; padding: 3px 10px; } .tshow .round .ic img { width: 30px; height: 30px; } .tshow .rounds { gap: 6px; }
+  .request { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: calc(16 * var(--u)); color: var(--soft); }
+  .rchip { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px 2px 6px; border: 1px solid var(--hair); border-radius: 999px; background: #fff; font-weight: 500; color: var(--ink); }
+  .rchip img { width: 28px; height: 28px; object-fit: contain; }
+
+  /* narrower desks. The path loses its numbers; then (a tablet held upright, a phone) it keeps only the number of the stations not working,
+     and the moment is stacked; the rows above and below the table keep a fixed height there too */
+  @container board (max-width: 700px) { .pnode .n { display: none; } .pnode { padding: 3px 10px; } }
+  @container board (max-width: 560px) {
+    .path { padding-top: 4px; } .mband { padding: 5px 4px; } .mband .ml { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pnode .n { display: block; width: 26px; height: 26px; line-height: 26px; } .pnode:has(.n) { padding: 3px; }
+    .pnode .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* narrow: the tiles alone (their names stay for screen readers); the story has its own tile since 26 Nov 2026 */
+    .pnode { min-width: 52px; }
+    .hop { min-width: 24px; padding: 0 2px; } .hop .tk { flex-direction: column; min-height: 36px; }
+    .moment { flex-direction: column; }
+    .s2 { grid-template-columns: 1fr; justify-items: stretch; } .ktab { justify-self: center; }
+    .frow { gap: 6px; } .code { width: 52px; }
+    .drawv { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 8px 14px; }
+    .drawv .arrow { grid-column: 1 / -1; rotate: 90deg; line-height: 1; } .outbig { grid-column: 1 / -1; flex-direction: row; } .outbig .tcp { width: 100px; height: 74px; }
+    .cps { grid-template-columns: repeat(3, 56px); } .cps .tcp { width: 56px; height: 42px; }
+    .tkv { grid-template-columns: 44px 34px auto auto; gap: 8px; } .tkv .tcp { width: 44px; height: 34px; } .tkeys { gap: 6px; }
+    .s2 .rounds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .s2 .round { flex-direction: column; gap: 4px; min-height: 0; padding: 6px 4px; text-align: center; }
+    .s2 .round > b { width: auto; } .s2 .round .ic { gap: 4px; } .s2 .round .ic img { width: 26px; height: 26px; } .s2 .round .wait { font-size: calc(15 * var(--u)); line-height: 1.2; }
+    .ktab { padding: 8px 10px; gap: 6px 8px; }
+    .slot { width: 120px; height: 78px; } .demande .bt { font-size: calc(17 * var(--u)); }
+    .fiche .fh b { font-size: calc(16 * var(--u)); } .fiche { gap: 8px; padding: 10px 14px; }
+    .desk2 { grid-template-columns: repeat(3, 64px); gap: 8px; } .desk2 .pc2 { width: 64px; height: 48px; }
+    .resultat .storyline { font-size: calc(16 * var(--u)); }
+    .resultat .slot { width: 86px; height: 74px; } .resultat .slots { gap: 8px; }
+    .sheet .sfoot { flex-wrap: wrap; }
+    .deck { --mi: 24px; } .deck .sheets { gap: 0 12px; } .deck .scol { gap: 3px; flex: none; } .deck .scol:first-child { flex: 1 1 auto; min-width: 0; }
+    .srow { flex-wrap: wrap; gap: 1px 4px; } .srow > i { font-size: calc(15 * var(--u)); } .mi { border-width: 2px; border-radius: 5px; }
+    .mi .x { top: -8px; right: -9px; padding: 0 3px; line-height: 1.1; }
+    .srow small { flex-basis: 100%; margin: 0; line-height: 1.1; }
+    .nosh { font-size: calc(15 * var(--u)); padding: 5px 10px; }
+    .tshow .round q { display: none; }
+    .missrow .obsc { gap: 4px; } .moment.deckm { padding: 12px 12px 12px 10px; } .srow .mi + .mi { margin-left: 9px; }
+    .srow small { margin-left: 2px; }
+    .bridge { grid-template-columns: 1fr; }
+    .btop { height: 80px; } .bcap { height: 92px; }
+  }
+  /* phones: the page scrolls, so the board takes the height of what it holds */
+  @media (max-width: 760px) {
+    .btop, .bcap { height: auto; } .board { flex: none; }
+    .moment.deckm { container-type: inline-size; } .deck { --mi: 34px; } .deck .sheets { flex-direction: column; gap: 14px; } .srow small { flex-basis: auto; margin-left: 4px; }
+  }
+
+  /* few items on the desk (notions, plan, material): the group sits in the middle of the desk, not against the top
+     (layout brief, 26 Nov 2026); the Consigne card stays at the top. Only here: other pages' desks are grids. */
+  .desk > :first-child:not(.card-consigne):not(.rotate) { margin-top: auto; }
+  .desk > :last-child:not(.card-consigne) { margin-bottom: auto; }
+
+  /* ---------- « Pleins champs · clair et vert », version épurée (26 Nov 2026; mockup site/design/mockups/fable-9-activite.html).
+     The frame's side of it is in shared/frame.css (body.champs). Here: the game on the pale mint field. The table's grey
+     ground is gone; the roles are tiles with one drawing each, the one who plays larger; the « À dire à ta classe » card takes
+     the size of its sentence (its slot keeps the height of the longest one, so the board does not move); « Ce qui se passe »
+     opens on demand; the codes are not repeated on the bag (they are on the sheet); one deep green button to go on. ---------- */
+  .desk > .cons-slot { flex: none; }
+  .cons-slot > .card-consigne { width: fit-content; max-width: min(100%, 780px); }
+  .cons-slot > .card-consigne.blank { visibility: hidden; }
+  .moment { background: none; padding: 6px 0; }
+  .moment { flex-wrap: wrap; align-content: safe center; align-items: flex-start; }   /* 7 Dec 2026 (layout check): the sentence and the cards start on one line; the group stays in the middle */
+  .btop { height: 112px; }
+  .path { align-items: flex-end; padding-top: 0; }
+  .mband { align-items: flex-end; padding: 26px 10px 8px; border-radius: 14px; background: rgba(11, 81, 77, .09); }
+  .mband .ml { left: 12px; top: 6px; font: 800 calc(12 * var(--u))/1.2 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--g-deep); }
+  .pnode { flex-direction: column; gap: 5px; min-width: 76px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font: 400 calc(14 * var(--u))/1.2 Inter, sans-serif; color: var(--ink); }
+  .pnode .tile { position: relative; width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; border: 2px dashed rgba(11, 81, 77, .32); color: var(--g-deep); }
+  .pnode .ri { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pnode.done { border: 0; color: var(--g-deep); font-weight: 600; }
+  .pnode.done .tile { border: 0; background: #fff; box-shadow: 0 4px 12px rgba(11, 81, 77, .14); }
+  .pnode.done .tile::after { content: "✓"; position: absolute; right: -7px; top: -7px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--g-main); color: var(--g-deep); font: 800 12px/1 Inter, sans-serif; }
+  .pnode.on { border: 0; background: none; color: var(--g-deep); font-weight: 800; font-size: calc(16 * var(--u)); }
+  .pnode.on .tile { width: 60px; height: 60px; border: 0; border-radius: 16px; background: var(--g-deep); color: #fff; box-shadow: 0 0 0 5px var(--g-main); }
+  .pnode.on .ri { width: 34px; height: 34px; }
+  .hop { align-self: flex-end; flex-direction: column-reverse; min-width: 46px; margin-bottom: 26px; }
+  .hop .ar { font: 400 calc(20 * var(--u))/1 Inter, sans-serif; color: var(--g-deep); } .hop.empty .ar { color: rgba(11, 81, 77, .35); }
+  .hop .tk { min-height: 26px; font: 800 calc(14 * var(--u))/1.15 Inter, sans-serif; color: var(--ink); }
+  .tkeys .kcode { display: none; }
+  .tkv { grid-template-columns: 56px 40px auto; }
+  .board .zoom { border-radius: 10px; }
+  .capt b { color: var(--g-deep); }
+  .capbtn { margin-right: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--g-deep); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  #acts .chip { border-radius: 10px; border: 1.5px solid rgba(11, 81, 77, .45); background: #fff; color: var(--g-deep); }
+  #acts .chip:hover { border-color: var(--g-deep); background: #fff; color: var(--g-deep); }
+  #acts .chip.go { border-color: var(--g-deep); background: var(--g-deep); color: #fff; }
+  /* a step (27 Nov 2026: the game was cut at the bottom on some windows): the desk goes down to the button's own line, with
+     « Revenir en arrière » and the small choices on its left; the roles' row is a little lower */
+  .desk.stepdesk { padding-bottom: 12px; }
+  .stepdesk .under { min-height: 60px; justify-content: flex-start; } .stepdesk .under .grow { display: none; }
+  .stepdesk #acts { justify-content: flex-start; }
+
+  /* ? Pourquoi: the notions, one open at a time (27 Nov 2026) */
+  .nh { font-size: calc(26 * var(--u)); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; color: var(--g-deep); }
+  .nsplit { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: clamp(14px, 2vw, 26px); align-items: stretch; }
+  .ntabs { display: flex; flex-direction: column; gap: 10px; }
+  .ntab { flex: 1; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border: 0; border-left: 6px solid transparent; border-radius: 6px; background: rgba(255, 255, 255, .6); color: var(--g-deep); font: inherit; text-align: left; cursor: pointer; }
+  .ntab:hover { background: #fff; }
+  .ntab .nn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--g-deep); font-size: calc(14 * var(--u)); font-weight: 800; }
+  .ntab b { font-size: calc(17 * var(--u)); line-height: 1.22; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+  .ntab[aria-selected="true"] { background: #fff; border-left-color: var(--g-deep); box-shadow: 0 6px 18px rgba(11, 81, 77, .12); }
+  .ntab[aria-selected="true"] .nn { background: var(--g-deep); color: #fff; }
+  .nopen { position: relative; display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 16px); padding: clamp(18px, 3vh, 30px) clamp(20px, 2.6vw, 36px) clamp(16px, 2.4vh, 24px); rotate: -.3deg; }
+  .nopen h3 { padding-right: 4.5em; font-size: calc(24 * var(--u)); line-height: 1.15; letter-spacing: -.02em; color: var(--g-deep); text-wrap: balance; }
+  .ncount { position: absolute; right: clamp(18px, 2.2vw, 30px); top: clamp(18px, 3vh, 30px); font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ndef { max-width: 42ch; font-size: calc(18 * var(--u)); line-height: 1.5; text-wrap: pretty; }
+  .ngame { margin-top: auto; display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 10px; background: var(--g-tint); font-size: calc(16 * var(--u)); line-height: 1.4; color: var(--g-deep); }
+  .npics { flex: none; display: flex; gap: 8px; } .npics img { height: clamp(40px, 6.4vh, 60px); width: auto; border-radius: 4px; background: #fff; box-shadow: 0 2px 6px rgba(11, 81, 77, .15); }
+  .nnext { align-self: flex-end; min-height: 40px; padding: 0; border: 0; background: none; font: 600 calc(16 * var(--u)) Inter, sans-serif; color: var(--g-deep); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .desk > .nh { margin-top: auto; } .desk > .after:last-child { margin-bottom: auto; color: var(--ink); max-width: 46em; }
+  /* a short laptop screen: the notions' texts a little smaller, so the sheet and the line under it stay on one screen */
+  @media (max-height: 760px) and (min-width: 761px) {
+    .nh { font-size: calc(22 * var(--u)); } .ntab { padding: 8px 14px 8px 10px; } .ntab b { font-size: calc(15 * var(--u)); }
+    .nopen { gap: 8px; padding: 16px 22px 12px; } .nopen h3 { font-size: calc(20 * var(--u)); } .ncount { top: 16px; }
+    .ndef { max-width: none; font-size: calc(15 * var(--u)); line-height: 1.42; }
+    .ngame { padding: 8px 12px; font-size: calc(14.5 * var(--u)); } .npics img { height: 38px; } .nnext { min-height: 30px; }
+    .desk > .after:last-child { font-size: calc(14 * var(--u)); }
+  }
+  @media (max-width: 1100px) { .nsplit { grid-template-columns: 1fr; } .ntabs { flex-direction: row; } .ntab { grid-template-columns: 1fr; } .ntab .nn { display: none; } }
+
+  /* Avant la séance, in the « Pleins champs » look (27 Nov 2026) */
+  .ph { display: flex; align-items: baseline; gap: 14px; font-size: calc(20 * var(--u)); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .ph small { font-size: calc(15 * var(--u)); font-weight: 400; letter-spacing: 0; color: var(--ink); }
+  .plan { gap: 0; border-top: 1.5px solid rgba(11, 81, 77, .22); }
+  .stepc { padding: 12px 16px 6px 0; border: 0; border-radius: 0; background: none; }
+  .stepc + .stepc { padding-left: 16px; border-left: 1.5px solid rgba(11, 81, 77, .22); }
+  .stepc:hover { background: rgba(255, 255, 255, .55); }
+  .stepc .sn { color: var(--ink); font-weight: 600; } .stepc .sn i { width: 30px; height: 30px; background: var(--g-deep); color: #fff; }
+  .stepc h3 { font-size: calc(17 * var(--u)); letter-spacing: -.01em; } .stepc p { color: var(--ink); }
+  .prep { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(18px, 2.4vw, 32px); }
+  .mat { padding: 0; }
+  .mat ul { list-style: none; padding: 0; gap: 0; margin-top: 8px; border-top: 1.5px solid rgba(11, 81, 77, .22); font-size: calc(15 * var(--u)); line-height: 1.38; }
+  .mat li { padding: 7px 0; border-bottom: 1.5px solid rgba(11, 81, 77, .22); } .mat li b { color: var(--g-deep); }
+  .side { margin-top: 0; } .thumbs { flex-direction: column; align-items: flex-start; }
+  .thumb { text-decoration: none; padding: 8px 14px 8px 8px; background: #fff; }
+  .desk .side .tool.pdf { min-height: 44px; padding: 0 14px; border: 1.5px solid rgba(11, 81, 77, .4); border-radius: 10px; background: none; text-decoration: none; }
+  .desk .side .tool.pdf:hover { border-color: var(--g-deep); }
+  .desk:has(> .prep) { padding-bottom: 16px; }   /* the button sits beside the material's list, under the previews: no strip kept for it */
+  .desk:has(> .prep) .side { padding-bottom: 64px; }
+  @media (max-height: 800px) and (min-width: 761px) { .mat ul { font-size: calc(14 * var(--u)); } .mat li { padding: 5px 0; } }
+  /* (until 4 Dec 2026 « Le matériel » and its PDF links had their own look here; now as in the five other activities: UI review 7) */
+  /* the bag: as many cards as copies, in a pile (27 Nov 2026) */
+  .tkv { grid-template-columns: 124px 40px auto; gap: 12px; }
+  .pile { position: relative; width: 124px; height: 50px; }
+  .pile .tcp { position: absolute; top: 0; left: calc(var(--k, 0) * 28px); width: 66px; height: 50px; filter: drop-shadow(0 2px 4px rgba(11, 81, 77, .2)); }
+  .pile .tcp:nth-child(1) { --k: 0; rotate: -4deg; } .pile .tcp:nth-child(2) { --k: 1; rotate: 2deg; } .pile .tcp:nth-child(3) { --k: 2; rotate: 6deg; } .pile .tcp:nth-child(4) { --k: 2.6; rotate: 9deg; }
+  /* the dots of the moment, at the end of the caption's line */
+  .bcap { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .pips { flex: none; display: flex; align-items: center; gap: 6px; height: 28px; }
+  .pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--g-deep); }
+  .pips i.d { background: var(--g-deep); } .pips i.n { width: 24px; border-radius: 999px; border-color: var(--violet); background: var(--violet); }
+
+  /* ---------- the step screen does less (user, 27 Nov 2026: « the screen is doing too much »). The roles are a thin strip at
+     the top of the desk; the game shows one piece at a time, large; « Ce qui se passe ? » is asked to Claudia (« Une
+     question ? »), the dots are gone, « Revenir en arrière » is a small arrow beside the way on. ---------- */
+  .rolebar { flex: none; min-height: 46px; display: flex; align-items: center; }
+  .rolebar:empty { visibility: hidden; }
+  .desk:not(.stepdesk) .rolebar { display: none; }
+  .rolebar .path { align-items: center; justify-content: flex-start; gap: 0; padding: 0; }
+  .rolebar .mband { align-items: center; padding: 4px 10px 4px 72px; border-radius: 10px; }
+  .rolebar .mband .ml { left: 10px; top: 50%; translate: 0 -50%; font-size: max(13px, calc(11 * var(--u))); }   /* 13 px at least (layout check, 7 Dec 2026) */
+  .rolebar .pnode { flex-direction: row; gap: 7px; min-width: 0; font-size: calc(13.5 * var(--u)); }
+  .rolebar .pnode .tile { width: 30px; height: 30px; border-radius: 9px; border-width: 1.5px; }
+  .rolebar .pnode .ri { width: 17px; height: 17px; }
+  .rolebar .pnode.done .tile::after { right: -5px; top: -5px; width: 15px; height: 15px; font-size: 9px; }
+  .rolebar .pnode.on { font-size: calc(14.5 * var(--u)); }
+  .rolebar .pnode.on .tile { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 3px var(--g-main); }
+  .rolebar .pnode.on .ri { width: 20px; height: 20px; }
+  .rolebar .hop { align-self: center; flex-direction: row; gap: 5px; min-width: 34px; margin: 0 6px; }
+  .rolebar .hop .tk { min-height: 0; font-size: calc(12.5 * var(--u)); } .rolebar .hop .tk:empty { display: none; }
+  .rolebar .hop .tk .mini { width: 26px; height: 19px; }
+  .rolebar { --fy: #f6d548; --fg: #00b050; --fb: #0047ab; }
+  .rolebar .rc { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--fy); border-radius: 4px; background: #fff; }
+  .rolebar .rc img { height: 74%; width: auto; }
+  .btop:empty { display: none; } .btop { height: auto; min-height: 0; }
+  .bcap { height: auto; min-height: 0; } .bcap:empty { display: none; }
+  .board { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .solo { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .solo .fiche { zoom: 1.35; }
+  .undo { position: fixed; z-index: 5; right: clamp(18px, 3vw, 40px); bottom: 16px; width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid rgba(11, 81, 77, .4); background: none; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  .undo[hidden] { display: none; } .undo:hover { border-color: var(--g-deep); background: rgba(255, 255, 255, .6); }
+  .undo svg { width: 24px; height: 24px; }
+  @media (max-width: 760px) { .undo { right: auto !important; left: 16px; bottom: 12px; background: #fff; } }   /* 27 Nov 2026: the arrow is on every screen, fixed like the way on */
+
+  /* ---------- the step screen: the game on the left, two cards for the teacher on the right, no guide (27 Nov 2026; mockup
+     site/design/mockups/fable-16-sans-guide.html). The other screens (? Pourquoi, Avant la séance, Ta séance) keep Claudia. ---------- */
+  body.stepmode .bubble, body.stepmode .guide { display: none; }
+  .stage { transition: none; }   /* the two sides swap between the guide's screens and the step screens: no slide */
+  body.inbar .stepline { display: none; }   /* on the site, the steps are in the player's bar */
+  body.stepmode .tutor { justify-content: center; padding-bottom: clamp(14px, 2.4vh, 26px); overflow: auto; }
+  body.stepmode .stepline { position: absolute; left: clamp(18px, 2.4vw, 32px); top: 12px; }
+  @media (min-width: 761px) {
+    body.stepmode { --cw: clamp(400px, 31vw, 760px); }   /* one width on every screen (4 Dec 2026, UI review 9): the same as --gw */
+    body.stepmode .stage { grid-template-columns: minmax(0, 1fr) var(--cw); transition: none; }
+    body.stepmode .desk { grid-column: 1; grid-row: 1; }
+    body.stepmode .tutor { grid-column: 2; grid-row: 1; }
+    body.stepmode .f-next { right: calc(var(--cw) + clamp(18px, 3vw, 40px)); }
+  }
+  @media (max-width: 760px) { body.stepmode .desk { order: -1; } }
+  .board:not(.b4) > .btop { grid-row: 1; } .board:not(.b4) > .moment { grid-row: 2; } .board:not(.b4) > .bcap { grid-row: 3; }   /* the piece keeps the large middle row when the label above it is empty */
+  .sfoot { flex-wrap: wrap; justify-content: center; } .sfoot small { white-space: nowrap; }
+  @media (min-width: 761px) { .stepdesk .s2 { width: auto; grid-template-columns: auto minmax(280px, auto); } }   /* step 2: the sheet and the rounds as one piece, so it is centred and enlarged like the others */
+  .cons-slot > .now { margin: 4px 0 8px; max-width: 26em; font-size: calc(29 * var(--u)); line-height: 1.06; font-weight: 800; letter-spacing: -.03em; color: var(--g-deep); text-wrap: balance; }
+  .cons-slot > .now:empty { display: none; }
+  .cons-slot > .now.long { font-size: calc(23 * var(--u)); line-height: 1.12; letter-spacing: -.02em; max-width: 34em; }
+  .stepdesk .rolebar:empty { display: none; }   /* a screen without roles (all the sheets, step 4): the room goes to the game */
+  @media (max-height: 760px) and (min-width: 761px) { .cons-slot > .now { font-size: calc(25 * var(--u)); } .cons-slot > .now.long { font-size: calc(20 * var(--u)); } .notice { font-size: calc(15.5 * var(--u)); } }
+  .notice { margin: 0; max-width: 46em; font-size: calc(17 * var(--u)); line-height: 1.42; font-style: italic; color: var(--ink); }
+  .notice .lab { display: block; font-style: normal; font-size: calc(13 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .notice.blank { visibility: hidden; }
+  .nstack { display: grid; min-width: 0; } .nstack > .nopen { grid-area: 1 / 1; } .nstack > .nopen.off { visibility: hidden; }
+  /* « Avant la séance » as a step screen */
+  .desk.desk:has(> .prep) { justify-content: safe center; gap: clamp(10px, 2.2vh, 26px); padding-bottom: 84px; }   /* the way on has the last line of the screen to itself */
+  .desk.desk.desk:has(> .prep) > :first-child, .desk.desk:has(> .prep) > :last-child { margin-top: 0; margin-bottom: 0; }   /* 27 Nov 2026 (UI review): the rule lost to the « few items » rule, so the page sat at the bottom; the same fix as Parcours d'une requête */
+  .desk:has(> .prep) .cons-slot .now { margin: 0; }
+  .desk:has(> .prep) .side { margin-top: 0; padding-bottom: 0; }   /* 7 Dec 2026 (layout check): level with « À préparer », as in the other activities */
+  @media (min-height: 801px) { .mat ul { font-size: calc(16 * var(--u)); } .mat li { padding: 9px 0; } }
+  .pnote { margin-top: 10px; font-size: calc(15 * var(--u)); color: var(--ink); }
+  .eb h4 small { font-weight: 400; color: var(--soft); }
+  .cards { display: grid; gap: 12px; }
+  .cards[hidden] { display: none; }
+  .chead { font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--violet); }
+  .ec { position: relative; border-radius: 10px; background: #fff; border-left: 6px solid; box-shadow: 0 4px 14px rgba(31, 31, 31, .07); }
+  .ec.co { border-color: var(--violet); } .ec.pe, .ec.pl { border-color: var(--g-deep); }   /* white cards with a coloured edge: the user's choice (27 Nov 2026) */
+  .eh { position: relative; display: block; width: 100%; padding: 12px 44px 13px 16px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .eh:hover .ch { color: var(--g-deep); }
+  .el { display: block; font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .01em; } .co .el { color: var(--violet); } .pe .el, .pl .el { color: var(--g-deep); }
+  .et { display: block; margin-top: 3px; font-size: calc(15.5 * var(--u)); line-height: 1.38; }
+  .ec .ch { position: absolute; right: 16px; top: 12px; font-size: calc(22 * var(--u)); line-height: 1; font-weight: 600; color: var(--soft); }
+  .ec .ch.x { top: 13px; font-size: calc(14 * var(--u)); text-decoration: underline; text-underline-offset: 4px; }
+  .ec.open .eh { padding-right: 80px; padding-bottom: 4px; }
+  .eb { padding: 0 20px 16px 16px; max-height: calc(100vh - 330px); overflow: auto; font-size: calc(15 * var(--u)); line-height: 1.4; }
+  .eb h4 { margin: 10px 0 2px; font-size: calc(13.5 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .eb p + p { margin-top: 6px; } .eb b, .et b { color: var(--g-deep); }
+  .eb .q { font-size: calc(18 * var(--u)); line-height: 1.3; font-weight: 800; letter-spacing: -.01em; color: var(--g-deep); }
+  .ec .tg, .et .tg { font-weight: 800; color: var(--violet); }
+  .ec .new { position: absolute; right: 12px; top: -10px; padding: 2px 10px; border-radius: 8px; background: var(--violet); color: #fff; font-size: calc(12.5 * var(--u)); font-weight: 800; }
+  .eb .links, .clinks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .eb .links { margin-top: 10px; } .eb .links:empty { display: none; }
+  .eb .links button, .clinks button { min-height: 36px; padding: 0; border: 0; background: none; font: 600 calc(14.5 * var(--u)) Inter, sans-serif; color: var(--violet); text-decoration: underline 2px #C9A3FF; text-underline-offset: 5px; cursor: pointer; }
+  .eb .links button:hover, .clinks button:hover { text-decoration-color: var(--violet); }
+  @media (pointer: coarse) { .eb .links button, .clinks button { min-height: 44px; } }
+  /* Claudia on the right on her own screens too (« ? Pourquoi », « Ta séance »; 27 Nov 2026): during the steps « Pour toi » is
+     on the right and the class's side on the left, so the two sides no longer swap between screens. */
+  @media (min-width: 761px) {
+    body:not(.stepmode) { --gw: clamp(400px, 31vw, 760px); }   /* = --cw */
+    body:not(.stepmode) .stage { grid-template-columns: minmax(0, 1fr) var(--gw); }
+    body:not(.stepmode) .desk { grid-column: 1; grid-row: 1; }
+    body:not(.stepmode) .tutor { grid-column: 2; grid-row: 1; }
+    body:not(.stepmode) .f-next { right: calc(var(--gw) + clamp(18px, 3vw, 40px)); }
+  }
+  /* layout « B » here too (user, 27 Nov 2026 evening: « look how far away things are, can we fix the center of the screen? »):
+     the roles' path, the sentence, the Consigne and the game as one group in the middle of the height; the game no longer
+     stretches to all the height left, it gets about half the screen, so its pieces stay large and close to their sentence */
+  .desk.stepdesk > .rolebar { margin-top: auto; }
+  .desk.stepdesk > .rolebar:empty + .cons-slot { margin-top: auto; }
+  .desk.stepdesk > .board { flex: 0 1 auto; height: clamp(300px, 54vh, 600px); }
+  .desk.stepdesk > .under { margin-top: auto; }
+  /* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-*.md), the eight layout fixes she approved: */
+  .rolebar .mband { padding-left: 10px; } .rolebar .mband .ml { position: static; translate: none; margin-right: 10px; }   /* « MACHINE » ran into the Encodeur tile */
+  .round > b { width: auto; min-width: 4.5em; white-space: nowrap; }   /* « Tour / 1 » */
+  /* ---------- « Que réponds-tu ? » (4 Dec 2026, test; since the critique of the same day inside the step): when the story of
+     step 1 is written, the « Pour toi » column holds a pupil's sentence and three replies; Claudia reacts. The story stays in
+     view on the left and the way on is never blocked. ---------- */
+  .defi { display: grid; gap: 10px; padding: 16px 16px 14px; border-radius: 12px; background: var(--lilac-tint, #F4EBFF); }
+  .defi h3 { margin: 0; font-size: calc(17 * var(--u)); font-weight: 800; color: var(--violet); }
+  .defi-kid { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff; font-size: calc(17 * var(--u)); font-weight: 600; line-height: 1.4; color: var(--g-deep); }
+  .defi-kid small { display: block; margin-bottom: 2px; font-size: calc(13.5 * var(--u)); font-weight: 600; color: #5E4A78; }
+  .defi-opt { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #D9C2F5; background: #fff; font-size: calc(15 * var(--u)); line-height: 1.42; }
+  .defi-opt:hover { border-color: var(--violet); } .defi-opt:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .defi-opt.ok { border-color: var(--g-deep); box-shadow: inset 0 0 0 1px var(--g-deep); }
+  .defi-opt.ok::before { content: "✓"; font-weight: 800; color: var(--g-deep); }
+  .defi-opt.no { border-color: #C9B8B8; color: #5a5a5a; }
+  .defi-re { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; }
+  .defi-re[hidden] { display: none; }
+  .defi-re img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top; background: #fff; }
+  .defi-re b { display: block; font-size: calc(15.5 * var(--u)); color: var(--violet); }
+  .defi-re p { margin: 2px 0 0; font-size: calc(14.5 * var(--u)); line-height: 1.48; }
+  .defi-foot { display: flex; justify-content: flex-end; }
+  .defi-close { all: unset; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; font-size: calc(14.5 * var(--u)); font-weight: 700; color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+  .defi-close:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+  /* step 3: the class votes on the story itself (critique 4 Dec 2026: the vote sat in the bottom-left corner) */
+  .vote3 { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+  .vote3 .vbtn { min-width: 9em; border-color: var(--g-deep); background: #fff; color: var(--g-deep); }
+  .vote3 .vbtn:hover { background: var(--g-tint); }
+  .vres3 { margin: 12px 0 0; text-align: center; font-size: calc(17 * var(--u)); color: var(--soft); } .vres3 b { color: var(--g-deep); }
+  /* ---------- A steady step screen (critique 4 Dec 2026: « things move a lot »). Fixed rows from the top: the role path (its
+     place kept even when empty), the sentence and the Consigne (a slot as tall as the step's longest pair, its text set at the
+     bottom so it stays next to the game: the user's 27 Nov « things too far away »), the game (all the room left, never
+     moving), the row under it. The way on keeps one width; the first « Pour toi » card keeps its tallest height. ---------- */
+  @media (min-width: 761px) {
+    .desk.stepdesk { display: grid; grid-template-rows: 46px auto minmax(0, 1fr) 60px; align-content: stretch; }
+    .desk.stepdesk > .rolebar, .desk.stepdesk > .rolebar:empty + .cons-slot, .desk.stepdesk > .under { margin-top: 0; }
+    .desk.stepdesk > .rolebar:empty { display: flex; visibility: hidden; }
+    .desk.stepdesk > .cons-slot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    .desk.stepdesk > .board { height: auto; min-height: 0; }
+    body.stepmode .f-next { min-width: min(23em, 40vw); justify-content: center; }
+  }
+  /* « Ta séance » (4 Dec 2026, UI review 7): what to say is set off by a thin line, not a box inside the sheet (as in the
+     « Pour toi » cards), and « Consigne » is no longer small capitals: one look for it in every activity */
+  .desk .lesson .ls-say { background: none; border-radius: 0; padding: 0 0 0 10px; border-left: 2px solid var(--g-main); }
+  .desk .lesson .ls-say em { font-size: calc(14 * var(--u)); letter-spacing: 0; text-transform: none; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" id="desk" aria-label="Il tuo banco"></section>
+</main>
+<div class="lightbox" id="lightbox" hidden><button type="button" class="x" id="lb-close" aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lb-img" src="" alt=""></div>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifie seulement cette partie.
+   Version 2 (20 nov. 2026), d'après docs/m2-machine-histoires-v2-spec.md : la machine produit l'histoire mot après mot ;
+   pour chaque mot, le Calculateur remplit le sac avec la « fiche des chances » du mot d'avant, puis tire au sort.
+   10 écrans : 4 écrans pour toi (pourquoi, les notions, préparer la séance, le plan), puis les 4 étapes,
+   puis « Pour aller plus loin : ce que l'activité simplifie », puis la fin.
+   En haut de chaque écran, le bandeau avec le titre de l'écran, fait avec WHERE (plus bas).
+   Chaque étape : la bulle « En classe » de Claudia (now = ce que tu fais ; say = « Consigne : … » ; 2 phrases au plus), le tableau (le jeu),
+   et les trois onglets « Pour toi » (HELP ; un clic ouvre le tiroir, un 2e clic le ferme).
+   On passe à l'écran suivant SEULEMENT avec la flèche → en bas.
+   Les espaces avant : ? ! ; » et après « , et les apostrophes ’ sont mis tout seuls à l'affichage (fonction nb).
+   Les mots pour la machine : « calcule », « tire au sort », « produit » (jamais « lit », « cherche », « choisit », « comprend », « écrit » comme un fait).
+   Les phrases à dire partout de la même façon : « elle calcule les mots les plus probables » · « un mot à la fois » · « tirer au sort parmi les plus probables » ·
+   « ce qui revient souvent sort plus souvent » · « plausible, pas vérifié » · « c’est une image » · « personne n’écrit ».
+   ============================================================ */
+const TITLE = "La Macchina delle Storie";
+const GUIDE_PDF = "media/it/seance-machine-histoires.pdf";   // la page enseignant·e à imprimer (20 nov. 2026), faite par docs/print_textseite.py ; l’ancien guide v4 n’est plus lié
+const MATERIAL_PDF = "media/materiel-machine-histoires.pdf";   // fait par guide/build-materiel.py (v2 : fiches des chances, cartes pour les sacs ; tout en recto verso)
+const CALC_IMG = "images/calculateur-pas-a-pas.png";   // la page « Le Calculateur, pas à pas » du matériel (fait par guide/build-materiel.py)
+const SETUP_IMG = "images/mise-en-place-v2.png";   // fait par guide/build-materiel.py (aussi la 1re page des Fiches)                    // l'installation de la classe, vue d'en haut
+
+/* Les boutons (1 à 3 mots) */
+const BTN = {
+  prev: "Schermata precedente", next: "Schermata successiva", plan: "Piano della lezione", close: "Chiudi",
+  nextStep: "Tappa successiva", finish: "Fine", undo: "Torna indietro (annulla l’ultima azione)",   // la flèche ← du bas, dans une étape
+  toCalc: "Al Calcolatore ›", toWriter: "Al Redattore ›",                                   // étape 1
+  shortStep: "Poco tempo?", reveal: "Vedi la risposta ›", drawPlace: "Estrarre a sorte: il luogo", drawObj: "Estrarre a sorte: l’oggetto", nextSheet: w => `La scheda «dopo ${w} » ›`,                  // étapes 1 et 3
+  draw: n => `Estrarre a sorte · turno ${n}`, drawAgain: "Estrai ancora",                          // étape 2
+  voteYes: "Sì", voteNo: "Non proprio", toBee: "Opzionale: un’ape ›", toDeck: "Le sue schede ›", toOften: "Ciò che ritorna spesso ›", toMissing: "Ciò che non c’è ›",                             // étape 3
+  toSort: "Le 4 frasi ›", same: "Uguale in una vera IA", game: "Solo nel gioco",
+  write: n => `Scrivere la riga ${n}`,                                                       // étape 4 (trace écrite)
+  validate: "Conferma", skip: "Salta",                                                      // la question ouverte
+  guide: "Guida (PDF)", material: "Materiale (PDF)", again: "Ricomincia la lezione", materialShort: "Il materiale (PDF)",
+  setup: "Vedi la disposizione della classe", calcSteps: "Il Calcolatore, passo dopo passo"
+};
+
+/* ---------- Écran 1 : Avant de commencer. Le texte de Claudia (écrit et validé par l'équipe : ne pas changer sans accord).
+   TALE_DRAFT = "" : texte validé, pas d'étiquette « Brouillon ». ---------- */
+const TALE_DRAFT = "";
+const TALE = [
+  "«L’IA sa tutto!» mi ha detto un giorno un allievo. Lo pensano anche molti adulti.",
+  "Eppure lei <b>non capisce come noi</b> : lei <b>calcola</b>. I nostri allievi crescono con questi strumenti. Per non crederli magici, né fidarsene ciecamente, devono sapere che cosa c’è dietro.",
+  "Le parole non bastano. Allora abbiamo <b>fatto la macchina</b> : semplificata, tagliata in <b>personaggi</b> che hanno ognuno il suo ruolo, <b>senza schermo</b>. Per la prima volta la classe ha visto che cosa succede tra la richiesta e la risposta.",
+];
+const IDEA_LABEL = "L’idea da far passare";
+const IDEA = "Un’IA che scrive <b>non capisce</b> la richiesta come noi: <b>calcola</b> ciò che è probabile, poi <b>tira a sorte</b>.";   // texte de l'équipe, inchangé (v5)
+
+/* ---------- Écran 2 : les notions de la séance (pour toi). Les codes proches et l'entraînement ne sont plus enseignés ici :
+   ils sont dans le module « Comment concevons-nous l'IA ? ». ---------- */
+const NOTIONS_TITLE = "Le nozioni della lezione";
+const NOTIONS = [   // ce que l’enseignant·e apprend sur une vraie IA (20 nov. 2026) : le vrai terme, comment ça marche, puis le moment du jeu
+  { term: "Un modello linguistico prevede la parola successiva", def: "Le IA che scrivono, come ChatGPT, sono dei <b>modelli linguistici</b>. Durante il loro addestramento hanno calcolato, su miliardi di frasi, quali parole vengono spesso dopo quali altre. Quando scrivono, calcolano per ogni nuova parola una lista di parole possibili, ognuna con le sue probabilità. <i>Nel gioco:</i> la scheda delle probabilità è questa lista." },
+  { term: "L’estrazione a sorte rende ogni risposta diversa", def: "La macchina non prende sempre la parola più probabile: ne <b>ne tira una a sorte</b> tra le più probabili. Un’impostazione, chiamata <b>«temperatura»</b>, decide la parte di caso. È per questo che la stessa domanda dà risposte diverse. <i>Nel gioco:</i> il sacchetto e i tre turni della tappa 2." },
+  { term: "I dati di addestramento decidono ciò che può uscire", def: "Tutto ciò che la macchina produce viene dai testi che ha visto. Ciò che vi è frequente esce spesso; ciò che è raro o assente esce poco, o mai: è un <b>bias</b>. Con pochi esempi, produce comunque una risposta che sembra giusta ma può essere falsa: si parla di <b>«allucinazione»</b>. <i>Nel gioco:</i> il lupo (pochi esempi) e l’ape (nessuno)." }
+];
+/* Les notions, une à la fois (27 nov. 2026) : les images du jeu montrées avec « Dans le jeu » (une liste par notion, dans l'ordre),
+   le lien vers la suivante, le compteur. Les textes des notions ne changent pas : « Dans le jeu : … » est seulement mis sur sa ligne. */
+const NOTION_PICS = [["images/f-chances-chat.png"], ["images/c-chambre.png", "images/c-ferme.png", "images/c-foret.png"], ["images/c-loup.png", "images/c-abeille.png"]];
+const PLAN_HEAD = "Il piano";                                // au-dessus des quatre étapes, sur « Avant la séance »
+const PREP_HEAD = "Da preparare";                             // au-dessus du matériel (le titre de Claudia n'est plus répété à droite)
+const BACK_Q = short => `← ${short}`;                       // sur la fiche « Ta séance » : le lien de retour, qui nomme la question
+const MOMENT_OF = (i, n) => `Momento ${i} di ${n}`;         // lu par les lecteurs d'écran, sur les petits points du moment
+const NOTION_NEXT = "Nozione successiva ›";                    //
+const NOTION_COUNT = (i, n) => `${i} di ${n}`;             //
+const NOTIONS_AFTER = "Nel gioco è una figura: una scheda delle probabilità per il calcolo, un sacchetto per l’estrazione a sorte, una frase già pronta per la storia.";
+
+/* ---------- Écran 9, avant la fin : ce que l'activité simplifie (step = le texte affiché ; at = les étapes où la ligne revient dans « Pour toi » ;
+   risk = l'idée fausse que la simplification peut donner, affichée « Attention » dans le tiroir) ---------- */
+const SIMP_TITLE = "Per andare oltre: che cosa semplifica l’attività";
+const SIMP_HEAD = ["Nell’attività", "Perché si semplifica", "In una vera IA"];
+const SIMP = [
+  { game: "Dei bambini fanno la macchina", step: "tappe 1 e 4", at: [1, 4], why: "Si vede ogni tappa separatamente.",
+    ai: "Un solo programma che calcola. Nessuno legge, nessuno scrive: lo stesso calcolo produce ogni parola.",
+    risk: "gli allievi possono credere che qualcuno, nella macchina, legga o scriva la risposta." },
+  { game: "Un codice per carta", step: "tappa 1", at: [1], why: "Una parola, un codice: facile da annotare.",
+    ai: "Ogni parola (o pezzo di parola) diventa una lunga lista di numeri." },
+  { game: "Una scheda delle probabilità già pronta", step: "tappe 1 e 2", at: [1, 2], why: "Le probabilità si vedono e si contano con le mani.",
+    ai: "Le probabilità sono calcolate a ogni parola, a partire da tutte le parole già presenti. Non ci sono schede.",
+    risk: "gli allievi possono credere che la macchina conservi delle schede e vada a prenderle." },
+  { game: "L’oggetto dipende solo dal luogo", step: "tappa 1", at: [1], why: "Una sola scheda alla volta: si segue il calcolo passo dopo passo.",
+    ai: "Tiene conto di tutte le parole già presenti: la richiesta, il personaggio, il luogo…" },
+  { game: "Senza scheda, il Calcolatore prende la scheda di una parola che le somiglia", step: "tappa 3", at: [3], why: "Si vede che cosa fa con una parola che non ha mai visto.",
+    ai: "Non ci sono schede, ma l’idea è vicina: una parola che ha visto poco è trattata come le parole che ritornano nelle stesse frasi (per «ape»: «uccello», «farfalla»…). Ciò che esce può essere plausibile e falso." },
+  { game: "Una carta che non è su nessuna scheda non esce mai", step: "tappa 3", at: [3], why: "Si vede subito che cosa manca nei suoi dati.",
+    ai: "Non ha una lista chiusa di parole: una parola rarissima nei suoi dati può comunque uscire, ma molto raramente.",
+    risk: "di’ «raramente», non «mai», per una vera IA." },
+  { game: "Una frase già pronta", step: "tappe 1 e 2", at: [1, 2], why: "Una storia per estrazione, facile da leggere e confrontare.",
+    ai: "Non c’è una frase già pronta: ogni parola è prodotta allo stesso modo, una dopo l’altra.",
+    risk: "gli allievi possono credere che la storia esista già da qualche parte." }
+];
+const SIMP_AFTER = "I tuoi allievi l’hanno scoperto alla tappa 4. Il calcolo delle probabilità e l’estrazione a sorte, invece, sono veri.";
+
+/* ---------- Écran 4 : le plan de la leçon (ess = Essentiel ; sinon « Peut se raccourcir ») ; found = ce qu'on y fait (le seul résumé de l'étape) ---------- */
+const STEPS = [
+  { n: 1, title: "Una richiesta, una storia", min: 12, ess: true, found: "Un personaggio richiesto; la macchina produce il luogo, poi l’oggetto, con le sue schede delle probabilità." },
+  { n: 2, title: "Sempre la stessa storia?", min: 10, ess: true, found: "La stessa richiesta, diverse estrazioni: ciò che ritorna spesso esce più spesso… ma non sempre." },
+  { n: 3, title: "E su ciò che ha visto poco?", min: 9, ess: true, found: "Un lupo visto in sole 2 storie: plausibile, non verificato. Poi: che cosa manca? (Opzionale: un’ape mai vista.)" },
+  { n: 4, title: "Chi scrive la storia?", min: 11, ess: true, found: "Nel gioco, chi ha fatto la storia? E in una vera IA? 4 frasi da classificare, poi la traccia scritta." }
+];
+const TAGS = { ess: "Essenziale", short: "Si può accorciare" };   // seule l'étiquette « Peut se raccourcir » est affichée (plan et bandeau)
+const PLAN_TITLE = "clicca su una tappa per aprirla";                 // à droite du bandeau du haut, après PLAN_SUB
+const SESSION_MIN = 45;   // la durée affichée partout (utilisatrice, 27 nov. 2026 : 45 min, comme sur la page de la question) ; les quatre étapes font 12 + 10 + 9 + 11 = 42
+const PLAN_SUB = "4 tappe · 45 min + 10 min di preparazione";           // 12 + 10 + 9 + 11 = 42 (l’abeille en option : + 3 min ; avant le 21 nov. 2026, étape 3 = 12 min) (l'addition sous la ligne des étapes est calculée avec STEPS)
+const DONE_MARK = "fatto ✓";
+
+/* ---------- Écran 3 : préparer la séance (le matériel, les rôles, la règle à dire, l'installation de la classe) ---------- */
+const BEFORE_TITLE = "Prima della lezione: stampa il materiale, scegli i ruoli";
+const BEFORE_MAT = [
+  ["Il materiale", "le schede delle probabilità (una per personaggio, una per luogo), le carte ruoli, le carte Autori e le carte del Calcolatore con i loro esemplari."],
+  ["6 ruoli", "3 Autori scelgono un personaggio; il Codificatore annota il suo codice; il Calcolatore riempie il sacchetto ed estrae; il Redattore mette le carte nella frase."],
+  ["Il resto della classe", "a coppie, la scheda Osservatori: prevedere, poi annotare ciò che esce (tappe da 1 a 3)."],
+  ["Preparazione", "10 min, se possibile prima della lezione: lato Macchina, lato Persone (vedi la schermata successiva)."]
+];
+const BEFORE_SAY = "«Oggi la classe diventa una macchina che fabbrica storie. Ognuno ha un ruolo e fa solo il suo ruolo. Autori, voi non guardate che cosa fa la macchina.»";
+const BEFORE_NOTE = "Tieni da parte la scheda del lupo fino alla tappa 3.";
+const CALC_ALT = "Il Calcolatore, passo dopo passo: 1. legge il codice sulla striscia; 2. prende la scheda delle probabilità di quel codice; 3. prende dai mazzetti tante carte quanto il numero × e le mette nel sacchetto; 4. scuote ed estrae una carta senza guardare, poi la dà al Redattore. Poi ricomincia con la scheda del luogo estratto e il sacchetto Oggetto.";
+/* Écran « Installer la classe » : [numéro sur le plan, qui, avec quoi] ; 0 = pas de numéro */
+const SETUP_LEG = [
+  [1, "I 3 Autori (Persone)", "la scheda RICHIESTA e le 6 carte personaggi. Il lupo e l’ape restano da parte fino alla tappa 3."],
+  [2, "Il Codificatore", "le strisce di trasmissione e una matita."],
+  [3, "Il Calcolatore", "le schede delle probabilità, le carte in mazzetti (un mazzetto per carta), 2 sacchetti (Luogo, Oggetto) e la pagina «passo dopo passo»."],
+  [4, "Il Redattore", "la scheda risultato."],
+  [0, "Il resto della classe", "a coppie, la scheda Osservatori."]
+];
+const SETUP_NOTE = "Gli Autori non vedono le schede della macchina: una fila di banchi o una cartella in piedi fa da separazione.";
+const SETUP_ALT = "La disposizione della classe. Lato Macchina: il Codificatore con le strisce; il Calcolatore con le 12 schede delle probabilità, le carte in mazzetti (un mazzetto per carta) e 2 sacchetti, Luogo e Oggetto; il Redattore con la scheda risultato. Lato Persone: i 3 Autori con la scheda RICHIESTA e le 6 carte personaggi; il resto della classe con la scheda Osservatori.";
+
+/* La séance en 30 minutes (derrière le bouton « Peu de temps ? ») : 8 + 7 + 7 + 8 = 30 ; l'installation est faite avant */
+const SHORT_TITLE = "La lezione in 30 minuti";
+const SHORT_BTN = "Poco tempo? <span>La lezione in 30 minuti</span> ›";
+const SHORT = [
+  ["1 · 8 min", "la regola, poi una richiesta (un personaggio) fino alla storia."],
+  ["2 · 7 min", "tre turni della stessa richiesta, il contatore, «Quale luogo esce più spesso? Perché?»."],
+  ["3 · 7 min", "il lupo e il voto, poi le sue schede: ciò che non c’è, in un minuto (senza l’ape)."],
+  ["4 · 8 min", "«Nel gioco, chi ha fatto la storia? E in una vera IA?», le frasi 1 e 2, poi la traccia scritta letta e copiata."]
+];
+const SHORT_INTRO = "45 min → 30 min: in ogni tappa tieni l’essenziale, alleggerisci il resto.";
+const SHORT_COLS = ["Tappa", "Tieni", "Alleggerisci"];
+const SHORT_MIN = [8, 7, 7, 8];   // la durée de chaque étape dans la séance de 30 minutes (STEPS[k].min = la durée complète)
+const SHORT_ROWS = [   // 25 nov. 2026 : quelques mots par case (le détail reste dans HELP keep / cut, onglet « Ce moment »)
+  ["I ruoli, poi una richiesta giocata per intero", "Il codice detto ad alta voce"],
+  ["3 turni e il contatore", "2 turni, risposta per alzata di mano"],
+  ["Il lupo e il voto", "Niente ape; le schede in una frase"],
+  ["«Chi ha fatto la storia?» e la traccia scritta", "Frasi 1 e 2; scrivi tu la traccia"]
+];
+const LONG = "<b>Più tempo? + 10 min.</b> Cambia i dati: sulla scheda del drago, metti 4 foreste invece di 2. Stessa richiesta: «Perché le storie cambiano?»";
+
+/* Les mots à dire et à éviter, et le lien avec l'autre activité */
+const WORDS_TITLE = "Le parole da dire e da evitare";
+const WORDS_USE = "calcola le parole più probabili · una parola alla volta · tirare a sorte tra le più probabili · ciò che ritorna spesso esce più spesso · plausibile, non verificato · è una figura · nessuno scrive";
+const WORDS_AVOID = "cerca · capisce · sa · legge · sceglie · ama · cambia idea · il Redattore scrive (come un fatto) · «mai», «sempre» (per una vera IA) · «la più probabile» · «codici vicini» (modulo di progettazione)";
+const LINK_LABEL = "E poi";
+const LINK_TEXT = "Qui le probabilità sono date. In «Come progettiamo l’IA?» la classe le calcola da sola, con l’addestramento.";
+
+/* Le bandeau du haut de chaque écran : [le titre, à gauche ; l'info en gris, à droite ("" = rien)]. Aussi le nom des stations de la barre du bas. */
+const WHERE = {
+  intro: ["Prima di cominciare", "Perché questo gioco"],
+  notions: [NOTIONS_TITLE, "Prima di cominciare"],
+  prep: ["Preparare la lezione", "Che cosa stampare e preparare"],
+  setup: ["Preparare la classe", "Dove si mette ognuno, con che cosa"],
+  plan: ["Il piano della lezione", `${PLAN_SUB} · ${PLAN_TITLE}`],
+  simp: [SIMP_TITLE, ""],
+  end: ["Fine della lezione", ""],
+  step: s => [`Tappa ${s.n} : ${s.title}`, `${s.min} min`]
+};
+const CLASSE_LABEL = "In classe";
+const SAY_LABEL = "Consegna:";
+
+/* ---------- « Pour toi » : les trois onglets et le tiroir ---------- */
+const ME_TITLE = "Per te";
+const ME_TABS = { moment: "Per capire", why: "Per capire", ideas: "Per capire", simp: "Per capire" };   // le titre du tiroir
+const ME_SHORT = { moment: "Questo momento", why: "La tappa", ideas: "Gli allievi pensano", simp: "Che cosa semplifica il gioco" };   // les 3 onglets du bord droit, dans cet ordre
+const ME_LBL = { keep: "Essenziale", cut: "Si può accorciare", idea: "Idea frequente", fact: "In realtà", ask: "Chiedi", use: "Preferire:", avoid: "Evitare:",
+  simpIntro: "Le semplificazioni di questa tappa. La tabella completa è alla fine della lezione.",
+  why2: "Perché", ai: "In una vera IA", more: "Per andare oltre", relances: "I rilanci, con una risposta possibile",
+  anne: "Che cosa fa Claudia", because: "Perché lo pensano", risk: "Attenzione",
+  whyStep: "Perché questa tappa", useT: "Preferire", avoidT: "Evitare",
+  kidSays: "Un allievo dice:", inGame: "Nel gioco", flipHint: "Gira ›", simpFlip: "Ogni carta mostra che cosa fa il gioco. Girala: che cosa succede in una vera IA?", relTurn: "Una risposta possibile ›", guess: "Che cosa risponderesti? Pensa alla tua risposta, poi gira la carta.", turn: "Gira la carta ›", nextIdea: "Idea successiva ›",
+  ideaN: (i, n) => `Idea ${i} di ${n}` };
+/* Pour chaque étape (1 à 4) : why = pourquoi cette étape ; anne = ce que fait Claudia (le champ s'appelle « anne » comme dans Robot dessine 1,
+   pour que le code reste le même : c'est bien la ligne de Claudia) ; keep / cut = ce qui est essentiel, ce qui peut se raccourcir ;
+   ideas = idée fréquente (idea), pourquoi les élèves le pensent (because) et idée juste (fact) ; ask = ce que tu demandes ; use / avoid = les mots ;
+   more = « Pour aller plus loin » (dans l'onglet « Simplification ») */
+const HELP = [
+  { why: "Prima si gioca una richiesta per intero, senza spiegare niente. La classe vede che a partire da una sola parola, il personaggio, la macchina aggiunge un luogo, poi un oggetto: ogni volta estrae una carta da un sacchetto riempito secondo una scheda delle probabilità. Le spiegazioni vengono nelle tappe successive.",
+    anne: () => `Prima di riempire il sacchetto, faccio leggere la scheda ad alta voce. Per esempio: «Dopo ${bare(askedNow())}, ${SHEET.get(askedNow()).next.map(([q, x]) => `${bare(q)} ${x} fois`).join(", ")}. »`,   // suit le personnage choisi à l’étape 1
+    keep: "spiegare i ruoli: ogni bambino fa solo il suo compito. Poi giocare una richiesta per intero, dal personaggio fino alla storia.",
+    cut: "il Codificatore dice il codice ad alta voce invece di scriverlo sulla striscia.",
+    ideas: [{ idea: "«La macchina sa che i draghi vivono nei castelli.»",
+              because: "La storia sembra logica: si pensa che qualcuno l’abbia voluta così.",
+              fact: "Ha calcolato: dopo «drago», «castello» ritorna spesso nelle sue storie di addestramento. Non sa niente dei draghi." }],
+    ask: "«Perché il castello ha 3 esemplari nel sacchetto, e lo spazio uno solo?»",
+    use: "la scheda delle probabilità · tirare a sorte · parola dopo parola · le parole già presenti",
+    avoid: "sa, sceglie, ha capito la richiesta, cerca la scheda",
+    more: "Una vera IA non ha una scheda già pronta: per ogni nuova parola calcola le probabilità di tutte le parole possibili, a partire da tutte le parole già presenti. Nel modulo «Come progettiamo l’IA?» la classe fabbrica da sola le sue schede a partire da storie." },
+  { why: "Senza l’estrazione a sorte, gli allievi credono che una macchina dia sempre la stessa risposta, o che cambi idea.",
+    anne: "Io, prima di ogni turno, faccio prevedere: «Che cosa uscirà?» Gli Osservatori annotano, poi si confronta con il contatore.",
+    keep: "tre turni della stessa richiesta, il contatore, poi «Quale luogo esce più spesso? Perché?».",
+    cut: "solo due turni, e la domanda per alzata di mano.",
+    ideas: [{ idea: "«La macchina sceglie ciò che preferisce.»",
+              because: "Quando una persona prende spesso la stessa cosa, è perché la preferisce.",
+              fact: "Non ha gusti: tira a sorte tra le più probabili. Il castello esce spesso perché ritorna spesso dopo «drago» nei suoi dati." },
+            { idea: "«Se la storia cambia, la macchina cambia idea.»",
+              because: "Quando una persona risponde diversamente, è perché ha cambiato idea.",
+              fact: "Il calcolo è lo stesso a ogni turno; è l’estrazione a sorte che cambia. Non una cosa qualsiasi, non sempre la stessa cosa." }],
+    ask: "«Il castello poteva non uscire? E il mare, poteva uscire?»",
+    use: "tirare a sorte tra le più probabili · ciò che ritorna spesso esce più spesso · ma non sempre",
+    avoid: "preferisce, sceglie, cambia idea, «sempre», «mai» (per una vera IA)",
+    more: "In una vera IA, un’impostazione, la «temperatura», allarga o restringe l’estrazione a sorte: più è bassa, più ritornano gli stessi seguiti." },
+  { why: "Una frase ben formulata non è per forza giusta: su ciò che ha visto poco, la macchina sbaglia più spesso. Si verifica.",
+    anne: "Io lascio votare prima di dire qualsiasi cosa; poi mostro «imparato in 2 storie» sulla scheda del lupo.",
+    keep: "il lupo, la sua scheda «imparato in 2 storie» e il voto, poi le sue schede: ciò che ritorna spesso, ciò che non c’è.",
+    cut: "l’ape è opzionale; le sue schede: mostra solo ciò che non c’è, in una frase.",
+    ideas: [{ idea: "«I lupi vivono nella foresta: avrebbe dovuto saperlo.»",
+              because: "Per noi è evidente: ne abbiamo visti in tante storie.",
+              fact: "Ha visto solo 2 storie di lupi, e lì il lupo era in una camera: le sue probabilità vengono da lì." },
+            { idea: "«Se non sa, dirà che non sa.»",
+              because: "Noi, quando non sappiamo, possiamo dirlo: pensano che lei faccia lo stesso.",
+              fact: "Calcola sempre un seguito plausibile: non verifica se sa. È per questo che si verifica." }],
+    ask: "«In quante storie ha visto un lupo? Che cosa servirebbe perché sbagli meno?»",
+    use: "plausibile, non verificato · sbaglia più spesso su ciò che ha visto poco · si verifica · ciò che è raro esce raramente",
+    avoid: "mente, inventa apposta, non sa che…, «mai» (per una vera IA)",
+    more: "A volte si dice che un’IA «ha le allucinazioni»: produce una risposta ben formulata ma falsa. Succede più spesso su ciò che è raro nei suoi dati." },
+  { why: "Il gioco è una figura: senza questa tappa, gli allievi restano con l’idea di schede che si vanno a prendere e di qualcuno che scrive.",
+    anne: "Io faccio votare la classe prima di dare la risposta; si discutono solo le frasi su cui esita.",
+    keep: "«Nel gioco, chi ha fatto la storia? E in una vera IA?», le 4 frasi, la traccia scritta copiata.",
+    cut: "solo le frasi 1 e 2; scrivi tu la traccia e leggila con la classe.",
+    ideas: [{ idea: "«Cerca in una scatola, come il Calcolatore con le sue schede.»",
+              because: "Nel gioco il Calcolatore prende davvero una scheda e riempie un sacchetto.",
+              fact: "Solo nel gioco. Non ha né schede né scatola: calcola le probabilità a ogni parola." },
+            { idea: "«C’è qualcuno dietro lo schermo che scrive.»",
+              because: "La risposta assomiglia a ciò che scriverebbe una persona.",
+              fact: "Nessuno scrive: lo stesso calcolo produce ogni parola, una dopo l’altra." }],
+    ask: "«Dove sarebbero le schede, nella macchina? Che cosa fa a ogni parola?»",
+    use: "è una figura, solo nel gioco · calcola le parole più probabili · nessuno scrive · produce",
+    avoid: "cerca, ritrova, si ricorda, scrive, il Redattore scrive",
+    more: "Alcuni assistenti lanciano anche una ricerca su Internet; ma la risposta stessa è prodotta dal calcolo, parola dopo parola. Un testo ripetuto molto spesso nei dati può riuscire quasi parola per parola." }
+];
+
+/* ---------- Les cartes : trois familles, d'après « MàH – Fiches cartes et numéros » et « MaH – Cartes symbole IA ».
+   Le code est au dos de chaque carte : une lettre et un nombre (il sert seulement à passer du mot au nombre, et retour).
+   Les dessins sont dans images/c-….png. name = avec son article ; at = le lieu dans une phrase (« vivait dans une forêt ») ---------- */
+const FAMILIES = ["Personaggio", "Luogo", "Oggetto"];
+const C = (file, name, code, at) => ({ file, name, code, at });
+const ALL = {
+  abeille: C("abeille", "un’ape", "A 1"), bebe: C("bebe", "un bebè", "P 45"), oiseau: C("oiseau", "un uccello", "A 3"), enfant: C("enfant", "un bambino", "P 46"),
+  chat: C("chat", "un gatto", "A 8"), papa: C("papa", "un papà", "P 50"), chien: C("chien", "un cane", "A 9"), chevalier: C("chevalier", "un cavaliere", "P 52"),
+  loup: C("loup", "un lupo", "A 10"), dragon: C("dragon", "un drago", "A 16"),
+  espace: C("espace", "lo spazio", "E 30", "nello spazio"), ruche: C("ruche", "un alveare", "H 80", "in un alveare"), foret: C("foret", "una foresta", "E 34", "in una foresta"),
+  ferme: C("ferme", "una fattoria", "H 82", "in una fattoria"), mer: C("mer", "il mare", "E 36", "in riva al mare"), chambre: C("chambre", "una camera", "H 86", "in una camera"),
+  piscine: C("piscine", "una piscina", "E 37", "vicino a una piscina"), chateau: C("chateau", "un castello", "H 90", "in un castello"),
+  place: C("place-de-jeux", "un parco giochi", "E 39", "vicino a un parco giochi"), carrosse: C("carrosse", "una carrozza", "E 44", "in una carrozza"),
+  tele: C("television", "un televisore", "L 65"), chaudron: C("chaudron", "un calderone", "N 17"), baguette: C("baguette-magique", "una bacchetta magica", "L 68"),
+  lait: C("lait", "una bottiglia di latte", "N 20"), couronne: C("couronne", "una corona", "L 70"), fromage: C("fromage", "un formaggio", "N 21"),
+  cadeau: C("cadeau", "un regalo", "L 72"), gateau: C("gateau", "una torta", "N 26"), ballon: C("ballon", "un pallone", "L 74"), balle: C("balle", "una palla", "L 75")
+};
+const pick = keys => keys.split(" ").map(k => ALL[k]);
+
+/* ---------- Les fiches des chances (« la machine les a calculées à partir de beaucoup d'histoires ») : pour le mot d'avant, les cartes qui peuvent venir
+   après et leur nombre d'exemplaires dans le sac. n = « appris dans n histoires » (affiché seulement si n est donné).
+   Jamais sur aucune fiche : la mer, la piscine, la place de jeux, le carrosse, la ruche (pour « Qu'est-ce qui manque ? »). ---------- */
+const CHANCES_PERSO = {   // après un personnage : les lieux
+  dragon:    { n: 6, next: { chateau: 3, foret: 2, espace: 1 } },
+  chevalier: { n: 5, next: { chateau: 4, foret: 1 } },
+  chat:      { n: 6, next: { chambre: 3, ferme: 2, foret: 1 } },
+  chien:     { n: 6, next: { ferme: 3, chambre: 2, foret: 1 } },
+  bebe:      { n: 5, next: { chambre: 4, ferme: 1 } },
+  oiseau:    { n: 4, next: { foret: 3, ferme: 1 } },
+  loup:      { n: 2, next: { chambre: 2 } }          // rare : seulement 2 histoires (étape 3)
+};
+const CHANCES_LIEU = {    // après un lieu : les objets (simplification : l'objet dépend seulement du lieu)
+  chateau: { next: { couronne: 3, chaudron: 1 } },
+  foret:   { next: { chaudron: 2, balle: 1, gateau: 1 } },
+  chambre: { next: { ballon: 2, tele: 2, gateau: 1 } },
+  ferme:   { next: { lait: 3, fromage: 2 } },
+  espace:  { next: { ballon: 1, tele: 1 } }
+};
+const ASK_CARDS = pick("dragon chevalier chat chien bebe oiseau");   // étape 1 : les personnages que les Auteurs peuvent demander (pas le loup)
+const DEFAULT_ASK = ALL.dragon;                                       // la demande prise à l'étape 2 si l'étape 1 n'a pas été jouée
+const RARE = ALL.loup;                                                // la demande de l'étape 3
+const NO_SHEET = ALL.abeille;                                         // étape 3, 2e cas : un personnage sans aucune fiche (dans aucune histoire d'entraînement).
+const LIKE = ALL.oiseau;                                              // le Calculateur prend alors la fiche d'un mot qui lui ressemble : l'oiseau (un petit animal qui vole)
+/* L'histoire du Rédacteur, avec les trois cartes */
+/* « il »/« elle » before the verb in French; Italian needs no pronoun (« trovò »): the Italian site (site/i18n.py) translates the rest */
+const PRONOUN = p => ["it", "de"].includes(document.documentElement.lang) ? "" : document.documentElement.lang === "en" ? "it " : /(^|>)une /.test(p.name) ? "elle " : "il ";   // English: « it found »
+const STORY = (p, l, o) => `C’era una volta ${p.name} che viveva ${l.at}. Un giorno, passeggiando, ${PRONOUN(p)}trovò ${o.name}… e l’avventura cominciò!`;   // « elle » pour une abeille
+/* Les mots sur la fiche des chances et le sac */
+const CH = { title: "Scheda delle probabilità", after: w => `dopo « ${w} »`, learned: n => `imparato in ${n} histoires`,
+  bag: f => `Sacchetto ${FAMILIES[f]}`, bagN: n => `${n} carte: una per esemplare`, notYet: "non ancora estratto",
+  waitObj: "La scheda successiva dipende dal luogo estratto.", tally: "Quante volte?", tallyAsk: "Il più spesso?",
+  like: "scheda di una parola che le somiglia:", learned0: "imparato in 0 storie", none: "nessuna scheda",
+  machine: "Macchina", humans: "Persone: non vedono la macchina", outLbl: "sorti", story: "La storia montata dal Redattore",
+  storyWait: "La storia: il Redattore la monterà con i codici", zoom: "Vedi la scheda stampata", bagIn: f => `Nel sacchetto ${FAMILIES[f]}`,
+  waitAsk: "aspetta la richiesta", waitCode: "aspetta il codice", waitCodes: "aspetta i codici",
+  sheetsAll: "Tutte le sue schede delle probabilità", sheetsPerso: "Dopo un personaggio", sheetsLieu: "Dopo un luogo" };
+
+/* ---------- Étape 1 : une demande, une histoire. Auteurs et Encodeur sur le même tableau (le code apparaît tout seul),
+   puis le Calculateur (une fiche des chances et un sac pour le lieu, puis pour l'objet), puis le Rédacteur ---------- */
+const PHASES = ["Autori", "Codificatore", "Calcolatore", "Redattore"];   // Auteurs et Encodeur groupés
+const FICHES = { author: "Voglio una storia con…", encoder: "Chiediamo una storia con…", writer: "Risultato",
+  footAuthor: "Scheda RICHIESTA · Autori", footEncoder: "Striscia di trasmissione · Codificatore", footWriter: "Scheda risultato · Redattore" };
+const FLIP_MS = 1500;   // la durée de l'animation « la carte se retourne en son code » (ms)
+const SAY1 = {
+  author: { now: "Fai gli Autori: scegli un personaggio.", say: "«Autori, tocca a voi: quale personaggio volete nella vostra storia?»" },
+  coding: name => ({ now: "Il Codificatore gira la carta e annota il suo codice sulla striscia.", say: `«Voglio una storia con ${name}. »` }),
+  coded: { now: "La striscia va al Calcolatore: vedrà solo il codice.", say: "«Ecco una nuova richiesta.»" },
+  calc: (code, list) => ({ now: "Il Calcolatore riempie il sacchetto Luogo ed estrae senza guardare.", say: "«Guardate la scheda: quale carta c’è più volte? Quale ha più probabilità di uscire?»" }),
+  got: w => ({ now: `Uscito: ${w}. Il Calcolatore rimette le altre carte nei mazzetti.`, say: "«Perché proprio quel luogo? Aveva più esemplari… o è il caso?»" }),
+  calcObj: (w, list) => ({ now: "Riempie il sacchetto Oggetto ed estrae.", say: "«Ora l’oggetto: dipende dal luogo che è uscito.»" }),
+  calcDone: { now: "Il Calcolatore ha i suoi 3 codici: li passa al Redattore.", say: "" },
+  end: { now: "Leggi la storia alla classe.",
+         say: "«Ecco la nostra storia! E se ricominciamo con lo stesso personaggio, pensate che avremo la stessa?»" }
+};
+
+/* ---------- Étape 2 : toujours la même histoire ? La même demande, ROUNDS tours, le compteur des lieux, puis la question ---------- */
+const ROUNDS = 3;   // la même demande, rejouée trois fois (« Tirer encore » en ajoute)
+const REQUEST_LABEL = "La richiesta degli Autori:";
+const ROUND_LABEL = n => `Turno ${n}`;
+const ROUND_WAIT = "non ancora estratto";
+const SAY2 = {
+  start: { now: "Stessa richiesta della tappa 1: rigiocala, turno dopo turno. Il contatore annota il luogo uscito.", say: "«Ricominciamo con lo stesso personaggio. Secondo voi, che cosa uscirà?»" },
+  mid: n => ({ now: `Turno ${n} annotato. Rigioca la stessa richiesta.`, say: "«Stesso personaggio… stessa storia?»" }),   // garde « Tour n noté. » (le code l'enlève si besoin)
+  same: "Di nuovo la stessa storia! Succede: il caso può dare due volte la stessa cosa.",
+  ask: { now: "Lascia rispondere la classe ad alta voce, poi mostra la risposta.", say: "«Guardate il contatore. Quale luogo è uscito più spesso? Perché, secondo voi?»" },
+  right: w => `Risposta: ${w} ha più esemplari sulla scheda. È il luogo che ritorna più spesso dopo questo personaggio nelle storie.`,
+  other: (w, best) => `Nei nostri turni, forse. Ma sulla scheda è ${best} che ha più esemplari: a forza di estrarre, è quello che esce più spesso.`,
+  end: { say: "«Il luogo che ha più carte nel sacchetto esce più spesso… ma non sempre. È l’estrazione a sorte.»" }
+};
+/* Les relances, avec une réponse possible : dans l'onglet « Pourquoi » de l'étape 2 */
+const RELANCES = [
+  { q: "«Quale luogo esce più spesso? Perché?»", a: "Quello che ha più esemplari: ritorna più spesso dopo questo personaggio nelle storie." },
+  { q: "«Perché non sempre lo stesso?»", a: "È un’estrazione a sorte: può uscire anche un luogo con meno esemplari." }
+];
+
+/* ---------- Étape 3 : et sur ce qu'elle a peu vu ? Un loup (appris dans 2 histoires) et le vote, puis une abeille (aucune fiche : la fiche d'un mot qui lui ressemble),
+   puis ses fiches et « Qu'est-ce qui manque ? » ---------- */
+const OBSERVE = {   // « Ses fiches » : la classe observe, l'enseignant·e montre (plus de question à choix)
+  often: "Ritorna spesso", oftenText: (w, n, f) => `${w} : ${n} esemplari, su ${f} schede. È il luogo che esce più spesso.`,
+  missing: "Non c’è", missingText: "il mare, la piscina, l’alveare, il parco giochi, la carrozza: non escono mai nel gioco." };
+const MISSING = pick("mer piscine ruche place carrosse");
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);   // jamais sur aucune fiche
+const SAY3 = {
+  start: { now: "Gli Autori chiedono un lupo. La sua scheda delle probabilità dice: imparato in sole 2 storie.", say: "«Ora gli Autori chiedono un lupo. Ascoltate bene la storia.»" },
+  vote: { now: "Leggi la storia con la classe, fai votare per alzata di mano, poi clicca la risposta.", say: "«Alzate la mano: chi trova che sia una vera storia di lupi?»" },
+  votedYes: "La classe ha detto sì: la frase sembra giusta. Ma un lupo che vive in una camera?",
+  votedNo: "La classe ha detto no: un lupo che vive in una camera non è proprio una storia di lupi.",
+  conclude: "«Guardate la sua scheda: la macchina ha visto il lupo solo in due storie, ed entrambe le volte era in una camera. Allora lo mette in una camera. Non dice «non lo so»: anche con pochissimi esempi risponde, con aria sicura. Ben scritto non vuol dire giusto: tocca a noi verificare.»",
+  bee: { now: "Gli Autori chiedono un’ape. Il Calcolatore non ha una scheda: prende quella dell’uccello.",
+         say: "«La macchina non ha visto nessuna storia di api. Prende la scheda di una parola che le somiglia, l’uccello, e fa comunque una storia. Il gioco non le permette di dire «non lo so». Una vera IA può dirlo, ma raramente: il più delle volte risponde comunque, con una risposta che sembra sicura.»" },
+  beeEnd: { now: "Leggi la storia dell’ape alla classe, poi mostra tutte le sue schede.",
+            say: "«La macchina non ha visto nessuna storia di api. Prende la scheda di una parola che le somiglia, l’uccello, e fa comunque una storia. Il gioco non le permette di dire «non lo so». Una vera IA può dirlo, ma raramente: il più delle volte risponde comunque, con una risposta che sembra sicura.»" },
+  deck: { now: "Ecco tutte le sue schede delle probabilità: è tutto ciò che può uscire. Lascia osservare la classe.", say: "«Queste schede sono tutto ciò che la macchina ha imparato. Che cosa ritorna spesso?»" },
+  often: { now: "La camera ritorna su molte schede, con molti esemplari: esce spesso nelle sue storie.", say: "«E che cosa non c’è per niente? Nel gioco non esce mai; in una vera IA esce con una probabilità molto bassa.»" },
+  deckOk: { now: "Ciò che non è su nessuna scheda non esce mai nel gioco. Concludi con: «Ma allora, chi scrive la storia?»", say: "«In una vera IA, ciò che ritorna spesso esce spesso; ciò che è raro esce raramente.»" }
+};
+/* ---------- « Comprendre » (étapes 1 à 3) : sous chaque moment du jeu, une ligne « Ce qui se passe » toujours visible ;
+   « Pourquoi ? › » ouvre la raison et le lien avec une vraie IA (same = « Pareil dans une vraie IA », game = « Seulement dans le jeu »).
+   Textes repris des notions, du tableau « Ce que l’activité simplifie », du tri et de la trace écrite ; les phrases nouvelles sont à relire (20 nov. 2026).
+   v = { who, w (le mot sorti ou le lieu), list (les exemplaires), n, of (chances du mot sorti : n sur of) } ---------- */
+const COMP = { sameShort: "= vera IA", gameShort: "≠ vera IA", noMoment: "Avanza nella tappa: qui compare il perché di ogni momento del gioco.", now: "In questo momento del gioco", step: "Per tutta la tappa", label: "Che cosa succede", open: "Perché? ›", close: "‹ Indietro", why: "Perché", same: "Uguale in una vera IA", game: "Solo nel gioco", more: "Saperne di più ›" };
+const MOMENTS = {
+  author: { what: () => "Gli Autori scelgono solo la prima parola: il personaggio. Tutto il resto lo produce la macchina.",
+    why: "Un’IA generativa parte dal testo che le si dà e produce il seguito.", tag: ["same", "Le si dà un inizio, produce il seguito."] },
+  code: { what: v => `Il Codificatore sostituisce la carta con il suo codice: ${v.who.code}. La macchina riceve solo questo codice.`,
+    why: "Una macchina calcola con i numeri: ogni parola è prima trasformata in numeri.", tag: ["same", "Una vera IA taglia il testo in piccoli pezzi (dei «token») e trasforma ognuno in numeri."] },
+  sheet: { what: v => `La scheda «dopo ${v.w} » dice che cosa può venire dopo, e quanti esemplari: ${v.list}.`,
+    why: "Questi numeri vengono dalle storie di addestramento: ciò che segue spesso questa parola ha più esemplari.", tag: ["game", "Non ha schede già pronte: calcola le probabilità a ogni parola, a partire da tutte le parole già presenti."] },
+  draw: { what: v => `${cap(v.w)} aveva ${v.n} probabilità su ${v.of}. Questa volta è ${v.w} che è uscito.`,
+    why: "La macchina tira a sorte tra le più probabili: la più probabile esce più spesso, ma non sempre.", tag: ["same", "È per questo che la stessa richiesta può dare risposte diverse."] },
+  sheet2: { what: v => `La parola successiva dipende dal luogo uscito: la scheda «dopo ${v.w} » riempie il sacchetto Oggetto (${v.list}).`,
+    why: "Ogni nuova parola è calcolata a partire dalle parole già presenti.", tag: ["game", "Qui l’oggetto dipende solo dal luogo; una vera IA tiene conto di tutte le parole già presenti."] },
+  writer: { what: () => "Il Redattore decodifica: trasforma i tre codici in parole e le mette nella frase già pronta. Il personaggio richiesto c’è davvero nella storia.",
+    why: "Alla fine, i numeri ridiventano parole perché si possa leggere. Nessuno scrive: ogni parola viene dallo stesso calcolo e da un’estrazione a sorte.", tag: ["game", "Non ci sono né Redattore né frase già pronta: ogni parola è prodotta allo stesso modo, una dopo l’altra."] },
+  rounds: { what: v => v.n ? `Stessa richiesta, nuova estrazione: turno ${v.n}, ${v.w}.` : "La stessa richiesta, rigiocata più volte: il contatore annota il luogo uscito.",
+    why: "L’estrazione a sorte spiega che la stessa richiesta dà storie diverse.", tag: ["same", "Una vera IA può dare una risposta diversa alla stessa richiesta."] },
+  count: { what: () => "Il contatore mostra quante volte è uscito ogni luogo.",
+    why: "Ciò che ha più esemplari esce più spesso: ciò che ritorna spesso nei dati esce più spesso.", tag: ["same", "Ciò che ritorna spesso nei suoi dati esce più spesso; ciò che è raro esce raramente."] },
+  rare: { what: v => `La scheda «dopo ${v.w} » è stata imparata in sole 2 storie: ${v.list}.`,
+    why: "Con pochissimi esempi, le probabilità vengono da quasi niente: il seguito può essere plausibile ma falso.", tag: ["same", "Sbaglia più spesso su ciò che ha visto poco."] },
+  rareStory: { what: () => "La frase è ben formata. Ma un lupo che vive in una camera? La macchina non verifica.",
+    why: "Produce ciò che è plausibile secondo i suoi dati, non ciò che è verificato.", tag: ["same", "Plausibile, non verificato: si verifica."] },
+  like: { what: () => "Nessuna storia di api nei suoi dati: niente scheda. Il Calcolatore prende quella dell’uccello, una parola che le somiglia.",
+    why: "La macchina produce comunque un seguito: non segnala di avere pochissimi dati.", tag: ["same", "Una parola rara è trattata come le parole che ritornano nelle stesse frasi."] },
+  likeStory: { what: () => "Una storia ben formata, senza una sola storia di api nei suoi dati.",
+    why: "Produce sempre un seguito plausibile, anche senza dati su quella parola.", tag: ["same", "Produce una risposta anche su ciò che è raro nei suoi dati: si verifica."] }
+};
+const PATH_LABELS = { band: "Macchina", story: "La storia" };
+const VOTE_SHOWN = v => `Il voto della classe: <b>${v}</b>`;
+const VOTE3_LABEL = "Il voto della classe";   // (lecteur d'écran)
+const WAIT_VOTE = "Prima, il voto della classe";   // le bouton en bas à droite, tant que la classe n'a pas voté (étape 3)   // à l'étape 4, sous l'histoire du loup
+
+/* ---------- Étape 4 : qui écrit l'histoire ? La question pour toi, la réponse de Claudia, 4 phrases à trier, puis la trace écrite.
+   BRIDGE : same = true si c'est pareil dans une vraie IA ; real = la réponse. ---------- */
+const BRIDGE = [   // dans l’ordre de la question : qui écrit ? d’où ça vient ? comment ? et donc ? (ordre changé le 20 nov. 2026 : la donnée pont_vraie_ia suit ce nouvel ordre)
+  { text: "Un Redattore scrive la storia.", same: false, real: "Nessuno scrive: lo stesso calcolo produce ogni parola." },
+  { text: "La macchina va a prendere le carte in una scatola.", same: false, real: "Non ha né carte né scatola: ha conservato dei numeri, e calcola le parole più probabili." },
+  { text: "La macchina produce una parola alla volta, tenendo conto delle parole già presenti.", same: true, real: "Uguale: tiene conto di tutte le parole già presenti, non solo dell’ultima." },
+  { text: "Se si richiede, la storia può cambiare.", same: true, real: "Uguale: tira a sorte tra le più probabili." }
+];
+const VOTE_LABEL = (k, n) => `Frase ${k} di ${n}`;
+const LEAD4 = { label: "Che cosa deve scoprire la classe", text: "Nel gioco siete stati voi a fare la storia. In una vera IA nessuno scrive: lo stesso calcolo produce ogni parola, una dopo l’altra, e tira a sorte tra le più probabili." };   // étape 4, avant le tri
+const SAY4 = {
+  lead: { now: "Fai la domanda alla classe e ascolta le idee. Poi la classe classifica 4 frasi.", say: "«Nel gioco, chi ha fatto la storia? Voi: gli Autori, il Codificatore, il Calcolatore, il Redattore. E in una vera IA, su un computer: c’è qualcuno che scrive la storia?»" },
+  sort: { now: "Leggi la frase; la classe vota, poi clicca la sua risposta.", say: "«È uguale in una vera IA, o solo nel nostro gioco?»" },
+  right: "Sì! ", wrong: "Non proprio: la risposta è sulla lavagna. ", nextOne: "Leggi la frase successiva.",
+  wrongLast: col => `Non proprio: era « ${col} ». `,   // après le dernier vote, le tableau passe à la trace écrite
+  line: n => ({ now: n === 1 ? "La traccia scritta: fai la domanda, ascolta, poi scrivi la riga alla lavagna." : "Riga successiva." }),
+  end: { now: "Gli allievi copiano la traccia scritta nel quaderno.", say: "«Le schede, il sacchetto e voi, bambini, erano per giocare. Ma calcolare le probabilità e tirare a sorte, questo una vera IA lo fa davvero.»" }
+};
+/* La trace écrite : q = la question à poser à la classe, a = la ligne à écrire au tableau ;
+   show = ce qu'on montre dessous (rounds = les tours de l'étape 2 ; sheet = la fiche et le compteur de l'étape 2 ; loup = l'histoire du loup et le vote ;
+   bridge = les 4 phrases triées). Si l'étape n'a pas été faite, seul le titre s'affiche. */
+const TRACE_LABEL = "La traccia scritta";
+const TRACE = [
+  { show: "rounds", q: "«Allora, chi ha scritto le storie? E perché la stessa richiesta ha dato storie diverse?»",
+    a: "<b>Nessuno scrive</b> : la macchina produce la storia <b>una parola alla volta</b> e <b>tira a sorte tra le più probabili</b>. La stessa richiesta può dare storie diverse." },
+  { show: "sheet", q: "«Quale luogo usciva più spesso? Perché?»",
+    a: "<b>Ciò che ritorna spesso</b> nei suoi dati esce più spesso." },
+  { show: "loup", q: "«E la storia del lupo?»",
+    a: "Produce ciò che è <b>plausibile</b>, non ciò che è verificato: su ciò che ha visto poco, sbaglia più spesso. <b>Si verifica.</b>" }
+];   // 3 lignes : « personne n’écrit » est dit dans la réponse de Claudia et le tri, pas dans la trace (choix de l’enseignante, 20 nov. 2026)
+const SHOW_LABEL = { rounds: "I turni (tappa 2)", sheet: "La scheda delle probabilità e il contatore (tappa 2)", loup: "La storia del lupo (tappa 3)", bridge: "Le 4 frasi classificate" };
+
+/* ---------- La question ouverte (pour l'étude) : même clé et MÊME QUESTION que la v5 ; seule la réponse de Claudia change.
+   Enregistrée telle quelle, 255 signes au plus ; « Passer » enregistre "(passé)" ---------- */
+const OQ_LABEL = "La tua risposta";
+const OQ_SKIPPED = "skipped";   // what is logged for a question passed (an id, the same in every language: 4 Dec 2026)
+const OQ_SKIPPED_SHOWN = "Hai saltato la domanda.";
+const OPEN_Q = {
+  q_quelquun_ecrit: { q: "«C’è qualcuno nella macchina che scrive?» Che cosa risponderesti a un allievo?", hint: "2 o 3 frasi",
+    answerLabel: "La risposta di Claudia",
+    answer: "No: nessuno scrive. Lo stesso calcolo produce ogni parola, una dopo l’altra: tira a sorte tra le più probabili. Nel gioco, il Redattore è una figura." }
+};
+
+/* ---------- La fin (la trace écrite de l'étape 4 remplace les lignes « À retenir » : TAKEAWAY = [] ; si tu y mets des lignes, elles s'affichent) ---------- */
+const END_TITLE = "Ecco la tua lezione pronta.";
+const TAKEAWAY = [];
+const INTRO = "";
+const LINKS = [];
+
+/* ---------- Le cadre H2 (26 nov. 2026) : les écrans regroupés comme dans Robot dessine (module 1).
+   ? Pourquoi (le récit, les notions) · Avant la séance (le matériel, l'installation, le plan) · les 4 étapes · ✓ Fin (la séance sur une feuille).
+   Les textes ci-dessus restent ceux de l'activité ; seuls ces libellés sont nouveaux (✎ brouillons de Claude). ---------- */
+const SCREEN_LABELS = { why: "Perché", prep: "Prima della lezione", end: "Fine" };          //
+const WHY_Q = "Prima di cominciare, la mia storia.";                                       // ? Pourquoi : la grande ligne de Claudia ; son récit (TALE) suit
+const WHY_NEXT = "Prima della lezione";                                                      // le bouton vert
+const PREP_Q = "Prima della lezione: stampa il materiale, scegli i ruoli.";          // (BEFORE_TITLE) ; BEFORE_NOTE suit
+const PREP_NEXT = "Inizia la tappa 1";                                                 //
+const SETUP_CHIP = "Preparare la classe";                                                // (le titre de l'ancien écran)
+const BACK_LABEL = "Torna alla tappa";                                                   //
+const BACK_PREP = "Indietro";                                                              //
+const ME_CHIPS = { what: "Che cosa succede?", moment: "Perché questo momento?", why: "Perché questa tappa?", ideas: "Gli allievi pensano", simp: "Che cosa semplifica il gioco" };   //
+/* Le style « Pleins champs · clair et vert », version épurée (26 nov. 2026) : les libellés nouveaux */
+const ASK_ONE = "Una domanda?";                 // le bouton qui ouvre les questions à Claudia (une seule porte)
+const CAP_ASK = "Che cosa succede?";              // le lien qui ouvre « Ce qui se passe » sous le jeu
+const TO_STEP = (n, title) => `<small>Tappa ${n} ·</small> ${title}`;   // le bouton vert quand l'étape est finie : il nomme la suivante
+const TO_SHEET = "Vedi la tua lezione";                     // … après la dernière étape (avant : « Terminer »)
+const ASK_LEAD = "Chiedi a Claudia:";                                             //
+const IDEA_ASK = "Che cosa gli risponderesti? Rifletti, poi guarda la risposta.";      // (ME_LBL.guess, plus court)
+const IDEA_SHOW = "Vedi la risposta", NEXT_IDEA = (i, n) => `Idea successiva (${i} di ${n})`;   //
+const SIMP_ASK = "Nel gioco è semplificato. E in una vera IA?";            //
+const FLIP = "Vedi la risposta", NEXT_CARD = (i, n) => `Semplificazione successiva (${i} di ${n})`;   //
+const SIMP_BTN = "Che cosa semplifica l’attività", SIMP_BACK = "Chiudi la lavagna";        // Fin
+const CONSIGNE_LABEL = "Consegna";   // 27 nov. 2026 (utilisatrice : « Consigne, I like it ») : une seule étiquette partout ; avant : « À dire à ta classe » et, sur l'écran d'étape, « Fais remarquer »
+const NOTICE_LABEL = "Consegna";   // sur l'écran d'étape (27 nov. 2026)
+const CARDS_HEAD = "Per te", CARD_CO = "Per capire l’IA", CARD_PE = "Per insegnare", CARD_NEW = "nuova spiegazione", CARD_CLOSE = "Chiudi";   // les deux cartes, à droite du jeu
+const PE_THINK = "Gli allievi pensano", PE_WORDS = "Le parole", CO_BACK = "‹ Questo momento";       //
+const STEP_OF = (n, of) => `Tappa ${n} di ${of}`;                                           // dans la barre du haut
+/* « Que réponds-tu ? » (4 déc. 2026, essai) : entre deux étapes, un élève dit ce que les élèves pensent souvent ; tu choisis
+   ta réponse, Claudia réagit. after = l’étape après laquelle il apparaît ; options = [réponse, juste ?, réaction (titre), réaction (texte)].
+   La phrase de l’élève et la bonne réponse viennent de l’étape 1 (« Ce que les élèves pensent souvent ») ; le reste. */
+/* p = le personnage demandé, l = le lieu tiré (les cartes de l’histoire jouée) : la phrase suit l’histoire de la classe */
+const IT_LANG = document.documentElement.lang === "it";   // the Italian site: Italian articles (« il drago », « la scheda del drago »)
+const EN_LANG = document.documentElement.lang === "en";   // the English site: « a dragon » → « the dragon », « of the dragon »
+/* the German site (7 Dec 2026): « ein » is masculine or neuter, so each card has its German forms, with the article:
+   [nominative, dative]. le → « der Drache », du → « vom Drachen » / « von der Krone », the → nominative */
+const DE_LANG = document.documentElement.lang === "de";
+const DE = { abeille: ["die Biene", "der Biene"], bebe: ["das Baby", "dem Baby"], oiseau: ["der Vogel", "dem Vogel"], enfant: ["das Kind", "dem Kind"],
+  chat: ["die Katze", "der Katze"], papa: ["der Papa", "dem Papa"], chien: ["der Hund", "dem Hund"], chevalier: ["der Ritter", "dem Ritter"],
+  loup: ["der Wolf", "dem Wolf"], dragon: ["der Drache", "dem Drachen"], espace: ["der Weltraum", "dem Weltraum"], ruche: ["der Bienenstock", "dem Bienenstock"],
+  foret: ["der Wald", "dem Wald"], ferme: ["der Bauernhof", "dem Bauernhof"], mer: ["das Meer", "dem Meer"], chambre: ["das Schlafzimmer", "dem Schlafzimmer"],
+  piscine: ["das Schwimmbad", "dem Schwimmbad"], chateau: ["das Schloss", "dem Schloss"], "place-de-jeux": ["der Spielplatz", "dem Spielplatz"],
+  carrosse: ["die Kutsche", "der Kutsche"], television: ["der Fernseher", "dem Fernseher"], chaudron: ["der Kessel", "dem Kessel"],
+  "baguette-magique": ["der Zauberstab", "dem Zauberstab"], lait: ["die Flasche Milch", "der Flasche Milch"], couronne: ["die Krone", "der Krone"],
+  fromage: ["der Käse", "dem Käse"], cadeau: ["das Geschenk", "dem Geschenk"], gateau: ["der Kuchen", "dem Kuchen"], ballon: ["der Ball", "dem Ball"],
+  balle: ["das Bällchen", "dem Bällchen"] };
+const deLe = c => (DE[c.file] || [c.name])[0];
+const deVon = c => { const d = (DE[c.file] || [])[1]; return d ? d.replace(/^dem /, "vom ").replace(/^der /, "von der ") : "von " + c.name; };
+const le = c => DE_LANG ? deLe(c) : EN_LANG ? c.name.replace(/^an? /i, "the ") : IT_LANG ? c.name.replace(/^una /, "la ").replace(/^un’/, "l’").replace(/^uno /, "lo ").replace(/^un ([aeiou])/i, "l’$1").replace(/^un /, "il ")
+  : c.name.replace(/^une /, "la ").replace(/^un ([aeiouyéh])/i, "l’$1").replace(/^un /, "le ");   // « un dragon » → « le dragon »
+const du = c => DE_LANG ? deVon(c) : EN_LANG ? "of " + le(c) : IT_LANG ? le(c).replace(/^il /, "del ").replace(/^lo /, "dello ").replace(/^la /, "della ").replace(/^l’/, "dell’")
+  : le(c).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l’/, "de l’");   // « la fiche du dragon », « de l’oiseau »
+const DEFIS = [
+  { after: 1, tag: "Un allievo ti dice:", who: "Dopo la prima storia",
+    kid: v => `«La macchina sa che ${le(v.p)} vive in ${v.l.name} ! »`,
+    options: [
+      [v => "«Brava, conosce bene le fiabe!»", false, "Hmm, attenzione.",
+        v => `Dici che «conosce» le fiabe: l’allievo terrà l’idea che sa delle cose. Ha solo trovato « ${bare(v.l)} » sulla sua scheda delle probabilità, dopo « ${bare(v.p)} ». Prova un’altra risposta.`],
+      [v => `«Ha estratto a sorte: dopo “${bare(v.p)}”, “${bare(v.l)}” era sulla sua scheda delle probabilità. Non sa niente della vita di ${v.p.name.replace(/^une? /, m => m === "une " ? "une " : "un ")}. »`, true, "Sì, è così.",
+        v => `Sostituisci «sa» con «ha estratto a sorte». Per rilanciare: «Guardate la scheda ${du(v.p)} : che cosa aveva più probabilità di uscire?»`],
+      [v => "«Ha cercato in tutte le storie che ha letto.»", false, "Non proprio.",
+        v => `«Cerca» fa credere che tenga le storie e ci vada a cercare la risposta. Estrae a sorte sulla sua scheda delle probabilità: non cerca, calcola. Prova un’altra risposta.`]],
+    back: "Torna alle carte", skip: "Salta" }];
+const DEFI_IMG = "images/claudia-portrait.png";
+const PLAN_BTN = "Il piano della lezione", PLAN_GROUPS = ["Prima della lezione", "In classe", "Dopo"], PLAN_ITEMS = { why: "Perché questa attività", prep: "Preparare" };   // le menu « Le plan »
+const BACK_TO_Q = "Torna a «L’IA generativa»";   // 27 nov. 2026 (utilisatrice) : le même nom que le lien de retour de la barre du haut ; avant : « Retour à la question », qui se lisait comme une question du quiz
+const BACK_URL = "../../play.html?a=Module2/intro-module";              // la page de la question (le site la remplace)
+const SHEET_HEAD = "La tua lezione";                                                          //
+const SHEET_META = min => `${min}&nbsp;min · 2ª–4ª elem.`;                                        //
+const MATERIAL = "Il materiale";                                                          //
+const OPEN_STEP = "Rivedi la tappa";                                                      //
+const KEEP_END = TRACE.map(t => t.a);                                                    // à la fin, Claudia redit la trace écrite (TAKEAWAY est vide)
+/* ============================================================ */
+
+/* ---------- French typography at display time: ’, and a non-breaking space before : ? ! ; » and after « ---------- */
+const NB = "\u00A0";   // espace insécable
+/* German (7 Dec 2026): no space inside « » or before : ; ? ! (the page code has some around placeholders) */
+const deSp = s => String(s).replace(/«(\s|&nbsp;|\u00a0|\u202f)+/g, "«").replace(/(\s|&nbsp;|\u00a0|\u202f)+([»?!:;])/g, "$2");
+const nb = s => document.documentElement.lang === "de" ? deSp(s) : String(s)
+  .replace(/([A-Za-zÀ-ÿŒœ])'(?=[A-Za-zÀ-ÿŒœ])/g, "$1’")
+  .replace(/« /g, "«" + NB).replace(/ ([»?!:;])/g, NB + "$1");
+const $ = s => document.querySelector(s);
+const put = (el, html) => { el.innerHTML = nb(html); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const img = c => `<img src="images/c-${c.file}.png" alt="${esc(c.name)}">`;
+/* What is logged for a card: its file name, an id the same in every language (4 Dec 2026; before, the name without article) */
+const cid = c => c.file;
+const bare = c => c.name.replace(/^(un |une |la |l’|una |uno |il |lo |ein |eine |der |die |das )/, "");   // French, Italian and German articles (3 and 7 Dec 2026)
+const the = c => { if (DE_LANG) { const x = deLe(c); return x[0].toUpperCase() + x.slice(1); }   // « Antwort: Das Schloss … »
+  const m = c.name.match(/^(une?) (.*)$/); if (!m) return c.name;   // « la chambre », « le chat », « l’oiseau »
+  return /^[aeiouyéèêàâîôh]/i.test(m[2]) ? `l’${m[2]}` : `${m[1] === "un" ? "le" : "la"} ${m[2]}`; };
+const FAM = ["fy", "fg", "fb"];
+
+/* ---------- The chances sheets: card → { n, next: [[card, copies], …] }; the bag holds one card per copy; the draw is uniform over the bag,
+   so it is weighted by the copies ---------- */
+// « 3 chambre, 2 ferme et 1 forêt » : ce que le Calculateur met dans le sac pour la fiche de cette carte
+const copiesTxt = c => { const l = SHEET.get(c).next.map(([q, x]) => `${x} ${bare(q)}`); return l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0]; };
+const SHEET = new Map([...Object.entries(CHANCES_PERSO), ...Object.entries(CHANCES_LIEU)].map(([k, v]) =>
+  [ALL[k], { n: v.n, next: Object.entries(v.next).map(([q, x]) => [ALL[q], x]) }]));
+const bagOf = c => SHEET.get(c).next.flatMap(([q, x]) => Array(x).fill(q));
+const drawFrom = c => { const b = bagOf(c), i = Math.floor(Math.random() * b.length); return { c: b[i], i }; };
+const mostCopies = c => SHEET.get(c).next.reduce((a, b) => b[1] > a[1] ? b : a)[0];
+const mark = c => ({ name: `<b>${c.name}</b>`, at: `<b>${c.at}</b>` }), GAP = { name: `<span class="gap">?</span>`, at: `<span class="gap">?</span>` };
+const storyHTML = (p, l, o) => `<p class="storyline">${STORY(mark(p), l ? mark(l) : GAP, o ? mark(o) : GAP)}</p>`;
+const requestHTML = c => `<div class="request">${REQUEST_LABEL} <span class="rchip">${img(c)}${bare(c)} <span class="kcode">${c.code}</span></span></div>`;
+
+/* ---------- Learning data (Interaktionsbericht), v2 (20 Nov 2026) ----------
+     intro_vue             the screens for the teacher seen (unchanged codes; since 26 Nov 2026: 1 and 2 on « ? Pourquoi », 3, 4 and 6 on « Avant la séance », 5 from « ✓ Fin »), e.g. "1 2 3 4" (1 = pourquoi, 2 = les notions, 3 = préparer la séance, 4 = le plan,
+                           5 = ce que l'activité simplifie, screen 9)                                                       as machine-histoires-ecm
+     demande               step 1: the character chosen by the Authors, e.g. "dragon"                                      (was: the 3 cards)
+     histoire_1            step 1: the story produced, as 3 words, e.g. "dragon, château, couronne"                        NEW
+     tirages_hasard        step 2: the rounds, « lieu, objet | … », e.g. "château, couronne | forêt, balle | château, chaudron"   (was: 3 cards per round)
+     plus_souvent          step 2: "réponse montrée" when the teacher reveals the place with the most copies (the class answers aloud; no click on the counter since 20 Nov 2026)
+     loup_vote             step 3: « Est-ce une vraie histoire de loup ? » → "oui" or "pas vraiment"                       NEW
+     comprendre            steps 1–3: the game moments on screen when the « Pourquoi » tab was opened, e.g. "draw sheet2 rare"   NEW (20 Nov 2026)
+     abeille_histoire      step 3: the abeille's story (no sheet, the oiseau's sheet), as 3 words, e.g. "abeille, forêt, gâteau"   NEW
+     biais_manque          step 3: "observé" once the class has looked at what comes back often and what is never there   CHANGED (was "n essai(s)": the choice question is gone)
+     q_quelquun_ecrit      no longer recorded (the question was removed on 21 Nov 2026)
+     pont_vraie_ia         step 4: the answers for the 4 sentences, 1 = right, 0 = wrong, e.g. "1 1 0 1" (correct if all right)
+     trace_ecrite          step 4: "3" once the three lines of the trace écrite are written (was 4)
+     pourtoi_ouvert        the « Pour toi » tabs opened, as step:tab, in the order of first opening, e.g. "2:idees 3:simp"     as before
+   No longer recorded (the step that held them is gone): recu, calcul, suivi_demande, codes_phrases, codes_retournes, q_codes_proches.
+   Completed when step 4 is done (the trace écrite written). */
+const rec = (id, v, opt) => { scorm.record(id, v, opt); scorm.commit(); };
+
+/* ---------- The open question: « Ta réponse », « Valider » once something is typed, « Passer » records "(passé)" ---------- */
+const qDone = new Set(), qText = {};
+function oqHTML(id, big = false) {
+  const q = OPEN_Q[id];
+  if (qDone.has(id)) return `<div class="oq done"><p class="oql">${OQ_LABEL}</p><p class="oqt">${qText[id] ? esc(qText[id]) : OQ_SKIPPED_SHOWN}</p></div>`;
+  return `<div class="oq ${big ? "big" : ""}"><p class="oql">${OQ_LABEL}</p><p class="oqq">${q.q}</p>
+    <textarea id="oq" data-q="${id}" maxlength="255" placeholder="${q.hint}…" aria-label="${esc(OQ_LABEL + " : " + q.q)}"></textarea>
+    <div class="oqa"><button type="button" class="b primary" data-act="oqok" data-q="${id}" ${(qText[id] || "").trim() ? "" : "disabled"}>${BTN.validate}</button>
+    <button type="button" class="b secondary" data-act="oqskip" data-q="${id}">${BTN.skip}</button></div></div>`;
+}
+function oqFill() { const t = $("#oq"); if (t) t.value = qText[t.dataset.q] || ""; }
+document.addEventListener("input", e => {
+  if (e.target.id !== "oq") return;
+  qText[e.target.dataset.q] = e.target.value;
+  const ok = document.querySelector('[data-act="oqok"]'); if (ok) ok.disabled = !e.target.value.trim();
+});
+function answer(id, skip) {
+  const v = skip ? "" : (qText[id] || "").trim();
+  qText[id] = v; qDone.add(id);
+  rec(id, v || OQ_SKIPPED);
+  render();
+}
+
+
+/* ============ The table of the class (steps 1–3), seen from above: the Machine (Encodeur, Calculateur, Rédacteur) above the line, the Humains below.
+   Only the station working now (o.on) shows its real printed sheet, large (images/f-*.png, made by guide/build-materiel.py); the others are one-line chips.
+   o: on = the working station ("" = none: the class is counting) · who = the requested character · code = the code is on the bande ·
+      sheet = the card whose chances sheet the Calculateur reads, before a draw · like = the abeille case (no sheet: a word that resembles it) ·
+      bag + drawn = after a draw: the bag of that sheet and the card that came out · tray = [place, object] drawn so far ·
+      res = the cards on the fiche résultat (Rédacteur) · side = the Humains side, right of the Auteurs ============ */
+const PAPER = { demande: "images/f-demande.png", bande: "images/f-bande.png", resultat: "images/f-resultat.png" };
+const SHEET_IMG = c => `images/f-chances-codes-${c.file}.png`;   // 25 nov. 2026 : la fiche avec les codes seulement (découpée de la « Fiche des chances (codes) » du dossier media) ; avant : images/f-chances-…png, avec les images
+const rcard = (c, f) => `<div class="rc ${FAM[f]}">${img(c)}</div>`;
+const famOf = c => Object.keys(CHANCES_LIEU).some(k => ALL[k] === c) ? 1 : Object.keys(CHANCES_PERSO).some(k => ALL[k] === c) || c === NO_SHEET ? 0 : 2;
+const BAGSVG = `<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M14 14 Q30 22 46 14 L52 60 Q30 70 8 60 Z" fill="#6b5a4a"/><path d="M14 14 Q30 6 46 14" fill="none" stroke="#3d3128" stroke-width="3"/></svg>`;
+const CHECK = `<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const TBL = { aut: [1, "Autori"], enc: [2, "Codificatore"], calc: [3, "Calcolatore"], red: [4, "Redattore"] };
+const zoomBtn = (src, alt) => `<button type="button" class="zoom" data-act="zoom" data-src="${src}" data-alt="${esc(nb(alt))}">${CH.zoom}</button>`;
+function calcBody(o) {
+  if (o.bag) {   // after a draw: the bag of the sheet, the card that came out
+    const nf = famOf(o.bag) + 1, bag = bagOf(o.bag), d = o.drawn;
+    return `<div class="drawv"><div class="bagbox">${BAGSVG}<span>${CH.bag(nf)}</span></div><div class="cps">${bag.map((q, i) => `<div class="tcp ${d.i === i ? "win" : ""}">${rcard(q, nf)}</div>`).join("")}</div>
+      <span class="arrow" aria-hidden="true">→</span><div class="outbig"><div class="tcp">${rcard(d.c, nf)}</div><span>${bare(d.c)} <span class="kcode">${d.c.code}</span> <small>${CH.outLbl}</small></span></div></div>`;
+  }
+  const nf = famOf(o.sheet) + 1;
+  const note = o.like ? `<p class="nosh">${CH.after(bare(o.who))} : <em>${CH.none}</em>. <b>${CH.like} ${bare(o.like)}.</b></p>` : "";
+  /* one piece at a time (user, 27 Nov 2026): the sheet alone, large; the bag, its cards and the card drawn come with the draw */
+  return `<div class="solo">${note}${ficheHTML(o.sheet, nf)}</div>`;
+}
+// the chances sheet, drawn as it is printed (codes only): the code before → the codes that can come after, ×copies; « appris dans n histoires »
+function ficheHTML(c, nf) {
+  const s = SHEET.get(c), alt = `${CH.title} ${CH.after(bare(c))}`;
+  return `<div class="sheet fiche paper"><p class="fh"><b>${CH.title}</b><span class="nw">${CH.after(c.code)}</span></p>
+    <div class="frow"><span class="code ${FAM[nf - 1]}">${c.code}</span><span class="ar" aria-hidden="true">→</span>${s.next.map(([q, x]) => `<span class="code ${FAM[nf]}" title="${esc(bare(q))}"><i>×${x}</i>${q.code}</span>`).join("")}</div>
+    <div class="sfoot">${s.n ? `<p class="fn ${c === RARE ? "rare" : ""}">${CH.learned(s.n)}</p>` : "<span></span>"}${zoomBtn(SHEET_IMG(c), alt)}</div></div>`;
+}
+// the path: who passed what to whom; o.on = the working station ("" = none: the class counts), stations before it are done
+const ORDER = ["aut", "enc", "calc", "red"];
+/* one simple drawing per role (26 Nov 2026): the Auteurs' pencil, the Encodeur's code, the Calculateur's bag, the Rédacteur's page, the story's book */
+const RICON = { aut: "M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3", enc: "M9 4L7 20M17 4l-2 16M4 9h16M3 15h16",
+  calc: "M9 7h6M9 7c-3 3-5 6-5 9a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4c0-3-2-6-5-9M9 7L8 4h8l-1 3", red: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
+  story: "M4 5a2 2 0 0 1 2-2h6v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2z" };
+const ricon = k => `<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="${RICON[k]}"/></svg>`;
+function pathHTML(o) {
+  const at = o.on ? ORDER.indexOf(o.on) : 3, st = k => ORDER.indexOf(k) < at ? "done" : k === o.on ? "on" : "";
+  const node = k => { const [, name] = TBL[k]; return `<span class="pnode ${st(k)}" title="${name}" ${k === o.on ? 'aria-current="step"' : ""}><span class="tile">${ricon(k)}</span><span class="nm">${name}</span>${st(k) === "done" ? '<span class="sr"> (ha giocato)</span>' : ""}</span>`; };
+  const tray = (o.tray || []).filter(Boolean);
+  const hop = (inner, on) => on && inner ? `<span class="hop"><span class="ar" aria-hidden="true">→</span><span class="tk">${inner}</span></span>` : `<span class="hop empty"><span class="ar" aria-hidden="true">→</span><span class="tk"></span></span>`;
+  const mini = (c, f) => `<span class="mini">${rcard(c, f)}</span>`;
+  return `<div class="path">${node("aut")}${hop(o.who ? mini(o.who, 0) : "", o.who && at > 0)}
+    <span class="mband"><span class="ml">${PATH_LABELS.band}</span>${node("enc")}${hop(o.code ? o.who.code : "", o.code && at > 1)}${node("calc")}${hop(tray.map(c => `<span>${c.code}</span>`).join(""), tray.length && at > 2)}${node("red")}</span>
+    ${hop("", false)}<span class="pnode story ${o.res && o.res.length === 3 ? "done" : ""}" title="${PATH_LABELS.story}"><span class="tile">${ricon("story")}</span><span class="nm">${PATH_LABELS.story}</span></span></div>`;
+}
+// « Comprendre » : what happens (always), then why and the link with a real AI (on demand, recorded under « comprendre »)
+const compOpen = new Set(); let compNow = "", curMoment = "", curV = {}, whyView = "moment";   // curMoment = the moment on the board, for the « Pourquoi » tab
+// « Comprendre » : one caption line under the moment (always), « Pourquoi ? › » opens the reason over the moment (recorded under « comprendre »)
+let capOpen = false;   // « Ce qui se passe » on demand (26 Nov 2026): once opened, it stays open from moment to moment, until closed
+function captionHTML(m, v) {
+  const M = MOMENTS[m]; if (!M) return "";
+  return `<p class="capt"><button type="button" class="capbtn" data-act="cap" aria-expanded="${capOpen}">${CAP_ASK}</button>${capOpen ? ` ${M.what(v)}` : ""}</p>`;
+}
+function whyHTML(m) {
+  const M = MOMENTS[m]; if (!M || compNow !== m) return "";
+  return `<aside class="whypop" role="dialog" aria-label="${COMP.why}"><h4>${COMP.why}</h4><p>${M.why}</p><p class="tag ${M.tag[0]}"><b>${COMP[M.tag[0]]} :</b> ${M.tag[1]}</p>
+    <div class="crow2"><button type="button" class="tog" data-act="comp" data-m="${m}">${COMP.close}</button><button type="button" class="more" data-act="compMore">${COMP.more}</button></div></aside>`;
+}
+function toggleComp(m) {
+  compNow = compNow === m ? "" : m;
+  if (compNow) { compOpen.add(m); rec("comprendre", [...compOpen].join(" ")); }
+  render();
+}
+// the focus: the working station, large, with its printed sheet drawn
+const sheetFoot = (key, foot) => `<div class="sfoot"><small>${foot}</small>${zoomBtn(PAPER[key], foot)}</div>`;
+function focusHTML(o) {
+  if (o.focus) return o.focus;
+  if (o.on === "aut") return `<div class="sheet demande paper"><p class="bt">${FICHES.author}</p><div class="slot ${FAM[0]}">${o.who ? img(o.who) : ""}<small>${FAMILIES[0]}</small></div>${sheetFoot("demande", FICHES.footAuthor)}</div>${o.side || ""}`;
+  if (o.on === "enc") return `<div class="sheet bande paper"><p class="bt">${FICHES.encoder}</p><div class="slot ${FAM[0]}">${o.code ? `<span class="codebig">${o.who.code}</span>` : ""}</div>${sheetFoot("bande", FICHES.footEncoder)}</div>`;
+  if (o.on === "calc") return calcBody(o);
+  if (o.on === "red") return `<div class="sheet resultat paper"><p class="bt">${FICHES.writer}</p><div class="slots">${o.res.map((c, j) => `<div class="slot ${FAM[j]}">${img(c)}<small>${FAMILIES[j]}</small></div>`).join("")}</div>${storyHTML(...o.res)}${sheetFoot("resultat", FICHES.footWriter)}</div>`;
+  return "";
+}
+// the board's three rows: on top the path (or a label), the moment on the table, « Ce qui se passe » under it; they keep their place on every screen
+/* the dots of the moment (27 Nov 2026): where the teacher is inside a step, counted in moves on the board (the optional
+   bee of step 3 adds its own). Steps 1 to 3; step 4 has its own counters (« Phrase 1 sur 4 », the lines of the trace). */
+const MOVES = { 1: 6, 2: 4, 3: 7 };
+function pipsHTML() {
+  const n = SCREENS[cur].step, tot = MOVES[n]; if (!tot) return "";
+  const at = done.has(n) ? tot : Math.min(HIST[n].length, tot - 1);
+  return `<span class="pips" role="img" aria-label="${done.has(n) ? MOMENT_OF(tot, tot) : MOMENT_OF(at + 1, tot)}">${Array.from({ length: tot }, (_, k) => `<i class="${k < at ? "d" : k === at && !done.has(n) ? "n" : done.has(n) ? "d" : ""}"></i>`).join("")}</span>`;
+}
+const boardHTML = (top, body, cap = "", cls = "") => `<div class="btop">${top}</div><div class="moment ${cls}">${body}</div><div class="bcap">${cap}</div>`;
+function tableHTML(o) {
+  curMoment = o.m && MOMENTS[o.m] ? o.m : ""; curV = o.v || {};
+  pathNow = pathHTML(o);   // the roles: a thin strip at the top of the desk (27 Nov 2026), not a row of the board any more
+  return boardHTML("", focusHTML(o), "");
+}
+// which « Comprendre » moment goes with the Calculateur's view (first = the moment of the first sheet: sheet, rare or like)
+function momentOf(sheet1, place, obj, next, first = "sheet") {
+  const bag = c => bagOf(c), chance = (b, c) => b.filter(q => q === c).length;
+  if (!place) return { m: first, v: { w: bare(sheet1), list: copiesTxt(sheet1) } };
+  if (!next) return { m: "draw", v: { w: bare(place.c), n: chance(bag(sheet1), place.c), of: bag(sheet1).length } };
+  if (!obj) return { m: "sheet2", v: { w: bare(place.c), list: copiesTxt(place.c) } };
+  return { m: "draw", v: { w: bare(obj.c), n: chance(bag(place.c), obj.c), of: bag(place.c).length } };
+}
+// the Calculateur, for one word after another: the sheet before each draw, the bag and the card after it
+function calcView(first, place, obj, next) {
+  if (!place) return { sheet: first, tray: [] };
+  if (!next) return { bag: first, drawn: place, tray: [place.c] };
+  if (!obj) return { sheet: place.c, tray: [place.c] };
+  return { bag: place.c, drawn: obj, tray: [place.c, obj.c] };
+}
+const deskHTML = () => `<div class="desk2">${ASK_CARDS.map((c, k) => `<button type="button" class="pc2" data-author="${k}" aria-label="${bare(c)}">${rcard(c, 0)}</button>`).join("")}</div>`;
+/* ============ Step 1: one request, one story. Auteurs + Encodeur on one board (the code appears by itself),
+   then the Calculateur (the sheet and the bag for the place, then for the object), then the Rédacteur ============ */
+const S1 = {};
+function resetS1() { clearTimeout(S1.timer); Object.assign(S1, { phase: "author", who: null, coding: false, coded: false, place: null, obj: null, next: false, timer: 0 }); }
+resetS1();
+function r1() {
+  const { phase, who, place, obj } = S1;
+  if (phase === "author") {
+    board(tableHTML({ on: who ? "enc" : "aut", who, code: S1.coding || S1.coded, side: who ? "" : deskHTML(), m: who ? "code" : "author", v: { who } }));
+    if (!who) return classe(SAY1.author);
+    if (!S1.coded) return classe(SAY1.coding(who.name));
+    return classe(SAY1.coded, [["s1calc", BTN.toCalc]]);
+  }
+  if (phase === "calc") {
+    board(tableHTML({ on: "calc", who, code: true, ...calcView(who, place, obj, S1.next), ...momentOf(who, place, obj, S1.next, "sheet"), v: { ...momentOf(who, place, obj, S1.next).v, who } }));
+    if (!place) return classe(SAY1.calc(who.code, copiesTxt(who)), [["s1draw", BTN.drawPlace]]);
+    if (!obj && !S1.next) return classe(SAY1.got(bare(place.c)), [["s1next", BTN.nextSheet(bare(place.c))]]);
+    if (!obj) return classe(SAY1.calcObj(bare(place.c), copiesTxt(place.c)), [["s1draw", BTN.drawObj]]);
+    return classe(SAY1.calcDone, [["s1writer", BTN.toWriter]]);
+  }
+  // the Rédacteur: the codes become words again, in the fixed sentence
+  const got = [who, place.c, obj.c];
+  board(tableHTML({ on: "red", who, code: true, tray: [place.c, obj.c], res: got, m: "writer" }));
+  classe(SAY1.end);
+}
+function s1click(e) {
+  const a = e.target.closest("[data-author]");
+  if (a && S1.phase === "author" && !S1.who) {
+    S1.who = ASK_CARDS[+a.dataset.author];
+    rec("demande", cid(S1.who));
+    S1.coding = true;   // the Encodeur: the card turns into its code, by itself
+    S1.timer = setTimeout(() => { S1.coding = false; S1.coded = true; if (SCREENS[cur].step === 1) render(); }, FLIP_MS);
+    return render();
+  }
+}
+
+/* ============ Step 2: the same request, again and again. The sheet and the bag of the place, a counter, the rounds, then « Quel lieu sort le plus souvent ? » ============ */
+const S2 = {};
+function resetS2() { Object.assign(S2, { who: null, rounds: [], pick: null }); }
+resetS2();
+const askedNow = () => S1.who || DEFAULT_ASK;
+// the sheet of the place (its copies, their codes) with the counter as its last column; « Le plus souvent ? » once the rounds are played
+function ktabHTML(ask) {
+  const nf = famOf(S2.who) + 1, count = q => S2.rounds.filter(r => r.place.c === q).length;
+  return `<div class="ktab ${ask ? "ask" : ""}"><h4>${CH.title} ${CH.after(bare(S2.who))}</h4><span class="kh">${ask ? CH.tallyAsk : CH.tally}</span>${SHEET.get(S2.who).next.map(([q, x]) =>
+    `<div class="tkv ${S2.pick === q ? "on" : ""}"><div class="tcp">${rcard(q, nf)}</div><b>×${x}</b><span>${bare(q)}</span><span class="kcode">${q.code}</span><span class="cnt">${count(q)}</span></div>`).join("")}</div>`;
+}
+const keyOfCard = c => Object.keys(ALL).find(k => ALL[k] === c);
+function roundsHTML() {
+  const R = S2.rounds, first = Math.max(R.length, ROUNDS) - ROUNDS;
+  return `<div class="rounds">${Array.from({ length: ROUNDS }, (_, k) => { const n = first + k, r = R[n];
+    if (!r) return `<div class="round empty"><b>${ROUND_LABEL(n + 1)}</b><span class="ic"></span><span class="wait">${ROUND_WAIT}</span></div>`;
+    const cs = [S2.who, r.place.c, r.obj.c];
+    return `<div class="round ${n === R.length - 1 ? "new" : ""}"><b>${ROUND_LABEL(n + 1)}</b><span class="ic">${cs.map(img).join("")}</span><q>${STORY(...cs)}</q></div>`; }).join("")}</div>`;
+}
+const sameStory = (a, b) => a.place.c === b.place.c && a.obj.c === b.obj.c;
+function r2() {
+  if (!S2.rounds.length) S2.who = askedNow();
+  const R = S2.rounds, last = R[R.length - 1], ask = R.length >= ROUNDS && !S2.pick;
+  board(tableHTML({ on: ask || S2.pick ? "" : "calc", who: S2.who, code: true, tray: last ? [last.place.c, last.obj.c] : [],
+    focus: `<div class="s2">${ktabHTML(ask)}${roundsHTML()}</div>`,
+    m: ask || S2.pick ? "count" : "rounds", v: { n: R.length, w: last ? bare(last.place.c) : "" } }));
+  const sameAsBefore = R.length > 1 && sameStory(R[R.length - 1], R[R.length - 2]);
+  if (R.length < ROUNDS) {
+    const t = R.length ? SAY2.mid(R.length) : SAY2.start;
+    return classe({ now: sameAsBefore ? `${SAY2.same} ${t.now.replace(/^Tour \d+ noté\. /, "")}` : t.now, say: t.say }, [["s2draw", BTN.draw(R.length + 1)]]);
+  }
+  if (!S2.pick) return classe(SAY2.ask, [["s2reveal", BTN.reveal]]);   // la classe répond à voix haute, puis le bouton montre la réponse
+  const best = mostCopies(S2.who);
+  classe({ now: SAY2.right(the(best)), say: SAY2.end.say }, [["s2draw", BTN.drawAgain, "secondary"]]);
+}
+function s2click(e) {
+  const p = e.target.closest("[data-place]");
+  if (p && S2.rounds.length >= ROUNDS && !S2.pick) {
+    S2.pick = ALL[p.dataset.place];
+    rec("plus_souvent", cid(S2.pick), { result: S2.pick === mostCopies(S2.who) ? "correct" : "wrong" });
+    finishStep(2); return render();
+  }
+}
+
+/* ============ Step 3: what it has seldom seen. A wolf (learned from 2 stories), the vote, then all its sheets and « Qu'est-ce qui manque ? » ============ */
+const S3 = {};
+function resetS3() { Object.assign(S3, { phase: "draw", place: null, obj: null, next: false, vote: null, bplace: null, bobj: null, bnext: false }); }
+// the place with the most copies on the character sheets (« revient souvent »), its copies and the number of sheets it is on
+const OFTEN = (() => { const t = {}, f = {};
+  for (const v of Object.values(CHANCES_PERSO)) for (const [q, x] of Object.entries(v.next)) { t[q] = (t[q] || 0) + x; f[q] = (f[q] || 0) + 1; }
+  const k = Object.keys(t).reduce((a, b) => t[b] > t[a] ? b : a); return { c: ALL[k], n: t[k], f: f[k] }; })();
+resetS3();
+function sheetsHTML() {
+  const row = (k, v, nf) => { const c = ALL[k];
+    return `<div class="srow ${c === RARE ? "rare" : ""}"><span class="mi ${FAM[nf - 1]}">${img(c)}</span><i aria-hidden="true">→</i>${Object.entries(v.next).map(([q, x]) =>
+      `<span class="mi ${FAM[nf]} ${S3.phase !== "deck" && ALL[q] === OFTEN.c ? "hot" : ""}"><span class="x">×${x}</span>${img(ALL[q])}</span>`).join("")}${v.n ? `<small>${CH.learned(v.n)}</small>` : ""}</div>`; };
+  return `<div class="sheets"><div class="scol"><p>${CH.sheetsPerso}</p>${Object.entries(CHANCES_PERSO).map(([k, v]) => row(k, v, 1)).join("")}</div>
+    <div class="scol"><p>${CH.sheetsLieu}</p>${Object.entries(CHANCES_LIEU).map(([k, v]) => row(k, v, 2)).join("")}
+      ${S3.phase === "deckok" ? `<div class="missrow"><p>${OBSERVE.missing}</p><span class="obsc">${MISSING.map(c => `<span class="mi gone">${img(c)}</span>`).join("")}</span></div>` : ""}</div></div>`;
+}
+function r3() {
+  if (S3.phase === "deck" || S3.phase === "often" || S3.phase === "deckok") {   // the class observes: what comes back often, then what is never there
+    const found = S3.phase === "often" ? `<p class="capt"><b>${OBSERVE.often} :</b> ${OBSERVE.oftenText(cap(bare(OFTEN.c)), OFTEN.n, OFTEN.f)}</p>`
+      : S3.phase === "deckok" ? `<p class="capt"><b>${OBSERVE.missing} :</b> ${OBSERVE.missingText}</p>` : "";
+    board(boardHTML(`<p class="blabel">${CH.sheetsAll}</p>`, `<div class="deck">${sheetsHTML()}</div>`, found, "deckm"));
+    if (S3.phase === "deck") return classe(SAY3.deck, [["s3often", BTN.toOften]]);
+    if (S3.phase === "often") return classe(SAY3.often, [["s3missing", BTN.toMissing]]);
+    finishStep(3); return classe(SAY3.deckOk);
+  }
+  if (S3.phase === "bee") {   // no sheet for the abeille: the Calculateur takes the sheet of a word that resembles it (oiseau)
+    const { bplace: pl, bobj: ob } = S3;
+    board(tableHTML(ob ? { on: "red", who: NO_SHEET, code: true, tray: [pl.c, ob.c], res: [NO_SHEET, pl.c, ob.c], m: "likeStory" }
+      : { on: "calc", who: NO_SHEET, code: true, ...calcView(LIKE, pl, ob, S3.bnext), like: pl ? null : LIKE, ...momentOf(LIKE, pl, ob, S3.bnext, "like") }));
+    if (!pl) return classe(SAY3.bee, [["s3draw", BTN.drawPlace]]);
+    if (!S3.bnext) return classe(SAY1.got(bare(pl.c)), [["s3next", BTN.nextSheet(bare(pl.c))]]);
+    if (!ob) return classe(SAY1.calcObj(bare(pl.c), copiesTxt(pl.c)), [["s3draw", BTN.drawObj]]);
+    return classe(SAY3.beeEnd, [["s3deck", BTN.toDeck]]);
+  }
+  const { place: pl, obj: ob } = S3;
+  board(tableHTML(ob ? { on: "red", who: RARE, code: true, tray: [pl.c, ob.c], res: [RARE, pl.c, ob.c], m: "rareStory" }
+    : { on: "calc", who: RARE, code: true, ...calcView(RARE, pl, ob, S3.next), ...momentOf(RARE, pl, ob, S3.next, "rare") }));
+  if (!pl) return classe(SAY3.start, [["s3draw", BTN.drawPlace]]);
+  if (!S3.next) return classe(SAY1.got(bare(pl.c)), [["s3next", BTN.nextSheet(bare(pl.c))]]);
+  if (!ob) return classe(SAY1.calcObj(bare(pl.c), copiesTxt(pl.c)), [["s3draw", BTN.drawObj]]);
+  if (!S3.vote) {   // the class votes on the story itself (critique 4 Dec 2026)
+    $("#board").insertAdjacentHTML("beforeend", `<div class="vote3" role="group" aria-label="${VOTE3_LABEL}"><button type="button" class="vbtn" data-act="s3yes">${BTN.voteYes}</button><button type="button" class="vbtn" data-act="s3no">${BTN.voteNo}</button></div>`);
+    fitBoard(); return classe(SAY3.vote);
+  }
+  $("#board").insertAdjacentHTML("beforeend", `<p class="vres3">${VOTE_SHOWN(S3.vote === "oui" ? BTN.voteYes : BTN.voteNo)}</p>`); fitBoard();
+  classe({ now: S3.vote === "oui" ? SAY3.votedYes : SAY3.votedNo, say: SAY3.conclude }, [["s3deck", BTN.toDeck], ["s3bee", BTN.toBee, "secondary"]]);   // 21 nov. 2026 : l’abeille est un exemple en option
+}
+function s3click(e) {
+}
+function vote3(v) { if (S3.vote || !S3.obj) return; S3.vote = v; rec("loup_vote", v === "oui" ? "yes" : "no"); render(); }
+
+/* ============ Step 4: who writes the story? The open question, Claudia's answer, 4 sentences, then the trace écrite (one line at a time) ============ */
+const S4 = {};
+function resetS4() { Object.assign(S4, { phase: "lead", at: 0, ans: [], shown: 0, fresh: false }); }
+resetS4();
+function bridgeCols(compact = false) {
+  const col = same => BRIDGE.slice(0, S4.at).map((b, k) => b.same === same ? `<div class="it ${!compact && k === S4.at - 1 ? "now" : ""}"><p>${b.text}</p>${compact ? "" : `<span>${b.real}</span>`}</div>` : "").join("");
+  return `<div class="bridge"><div class="bcol ai"><h4>${BTN.same}</h4>${col(true)}</div><div class="bcol jeu"><h4>${BTN.game}</h4>${col(false)}</div></div>`;
+}
+// what the class looks at for the line being discussed (only the label if that step was not played)
+function traceShow(k) {
+  const t = TRACE[k], lbl = `<p class="pt">${SHOW_LABEL[t.show]}</p>`;
+  if (t.show === "rounds") return lbl + (S2.rounds.length ? `${requestHTML(S2.who)}${roundsHTML()}` : "");
+  if (t.show === "sheet") return lbl + (S2.rounds.length ? ktabHTML(false) : "");
+  if (t.show === "loup") return lbl + (S3.obj ? `${storyHTML(RARE, S3.place.c, S3.obj.c)}${S3.vote ? `<p class="vres">${VOTE_SHOWN(S3.vote === "oui" ? BTN.voteYes : BTN.voteNo)}</p>` : ""}` : "");
+  return lbl + (S4.at ? bridgeCols(true) : "");
+}
+function r4() {
+  if (S4.phase === "lead") {   // 21 nov. 2026 : plus de question ouverte pour l'enseignant·e (« Il y a quelqu'un dans la machine qui écrit ? ») ; on pose directement la question à la classe
+    board(`<div class="moment"><div class="claudia-ans paper"><b>${LEAD4.label}</b>${LEAD4.text}</div></div>`, "b4");
+    return classe(SAY4.lead, [["s4sort", BTN.toSort]]);
+  }
+  if (S4.phase === "sort") {
+    const b = BRIDGE[S4.at];
+    board(`<div class="moment"><div class="s4"><div class="vote"><p class="sent"><small>${VOTE_LABEL(S4.at + 1, BRIDGE.length)}</small>« ${b.text} »</p>
+      <button type="button" class="vbtn ai" data-vote="1">${BTN.same}</button><button type="button" class="vbtn jeu" data-vote="0">${BTN.game}</button></div>${bridgeCols()}</div></div>`, "b4");
+    const lead = S4.at ? (S4.ans[S4.at - 1] ? SAY4.right : SAY4.wrong) + SAY4.nextOne : SAY4.sort.now;
+    return classe({ now: lead, say: SAY4.sort.say });
+  }
+  // the trace écrite
+  const k = Math.min(S4.shown, TRACE.length - 1);
+  board(`<div class="moment"><div class="s4"><div class="trace paper"><p class="pt">${TRACE_LABEL}</p><ol>${TRACE.map((t, j) => j < S4.shown
+    ? `<li class="${S4.fresh && j === S4.shown - 1 ? "new" : ""}">${t.a}</li>` : `<li class="todo">…</li>`).join("")}</ol></div>
+    <div class="tshow">${traceShow(k)}</div></div></div>`, "b4");
+  S4.fresh = false;
+  if (S4.shown < TRACE.length) {
+    const L = BRIDGE.length - 1, fb = S4.shown ? "" : S4.ans[L] ? SAY4.right : SAY4.wrongLast(BRIDGE[L].same ? BTN.same : BTN.game);
+    return classe({ now: fb + SAY4.line(S4.shown + 1).now, say: TRACE[S4.shown].q }, [["write", BTN.write(S4.shown + 1)]]);
+  }
+  classe(SAY4.end);
+}
+function s4click(e) {
+  const v = e.target.closest("[data-vote]"); if (!v || S4.phase !== "sort" || S4.at >= BRIDGE.length) return;
+  S4.ans[S4.at] = (v.dataset.vote === "1") === BRIDGE[S4.at].same ? 1 : 0; S4.at++;
+  if (S4.at === BRIDGE.length) { rec("pont_vraie_ia", S4.ans.join(" "), { result: S4.ans.every(x => x) ? "correct" : "wrong" }); S4.phase = "trace"; }
+  render();
+}
+function writeLine() {
+  if (S4.shown >= TRACE.length) return;
+  S4.shown++; S4.fresh = true;
+  if (S4.shown === TRACE.length) { rec("trace_ecrite", String(S4.shown)); finishStep(4); }
+  render();
+}
+
+/* « Revenir en arrière » dans une étape : avant chaque clic, on garde une copie de l’état de l’étape ; si le clic l’a changé, la copie va dans HIST.
+   Les cartes restent les mêmes objets (copie de surface). Les données déjà envoyées (SCORM) ne sont pas effacées. */
+const STATE = { 1: S1, 2: S2, 3: S3, 4: S4 };
+const HIST = { 1: [], 2: [], 3: [], 4: [] };
+function clearHist() { for (const k in HIST) HIST[k].length = 0; }
+function snap(n) {
+  const o = {};
+  for (const [k, v] of Object.entries(STATE[n])) o[k] = Array.isArray(v) ? v.slice() : v instanceof Set ? new Set(v) : v;
+  if (n === 4) { o.__q = new Set(qDone); o.__t = { ...qText }; }   // la question ouverte vit hors de S4
+  return o;
+}
+const sig = o => JSON.stringify(o, (k, v) => v instanceof Set ? [...v] : v && v.code && v.file ? v.code : k === "timer" ? 0 : v);
+function undo() {
+  const n = SCREENS[cur].step, o = HIST[n].pop(); if (!o) return;
+  if (n === 1) clearTimeout(S1.timer);
+  const { __q, __t, ...rest } = o; Object.assign(STATE[n], rest);
+  if (n === 4) { qDone.clear(); __q.forEach(x => qDone.add(x)); for (const k in qText) delete qText[k]; Object.assign(qText, __t); }
+  render();
+}
+
+const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${{ undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', pdf: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>' }[k]}</svg>`;
+
+/* ---------- Screens: ? Pourquoi · Avant la séance · the 4 steps · ✓ Fin (before 26 Nov 2026: 11 screens) ---------- */
+const SCREENS = [{ id: "why" }, { id: "prep" }, ...STEPS.map(s => ({ id: "step", step: s.n })), { id: "end" }];
+const MARKS = { why: "?", prep: "✎", end: "✓" };
+const stepAt = n => 1 + n, LAST = STEPS.length;
+let cur = 0;
+const seen = new Set(), done = new Set(), introSeen = new Set();
+const frame = Frame.init({ guide: "Claudia", pose: "claudia", now: 1, onStep: k => go(k - 1), look: "champs", ask: ASK_ONE,
+  steps: SCREENS.map(S => S.step ? { mark: S.step, label: `Tappa ${S.step} · ${nb(STEPS[S.step - 1].title)} <small>· ${STEPS[S.step - 1].min}&nbsp;min</small>` } : { mark: MARKS[S.id], label: SCREEN_LABELS[S.id] }) });
+const { scorm } = frame;
+/* The step screen (27 Nov 2026; mockup site/design/mockups/fable-16-sans-guide.html): the game on the left, two cards for the
+   teacher on the right (« Pour comprendre l'IA », « Pour enseigner »), no guide on the step screens (she opens and closes
+   the activity). On the site, the steps are in the player's bar (« Étape 1 sur 4 », « Le plan »): parent.DEEP_BAR. */
+$("#tutor").insertAdjacentHTML("beforeend", `<div class="cards" id="cards" aria-label="${CARDS_HEAD}" hidden></div>`);
+const BAR = (() => { try { return parent !== window && parent.DEEP_BAR || null; } catch { return null; } })();
+if (BAR) document.body.classList.add("inbar");
+const talk = t => frame.talk({ ...t, say: nb(t.say || ""), more: nb(t.more || ""), keep: (t.keep || []).map(nb), replies: (t.replies || []).map(([l, a, g]) => [nb(l), a, g]) });
+const INTRO_CODE = { intro: 1, notions: 2, prep: 3, plan: 4, simp: 5, setup: 6 };   // the numbers recorded in intro_vue (unchanged)
+const sawIntro = (...ids) => { const before = introSeen.size; ids.forEach(id => introSeen.add(INTRO_CODE[id])); if (introSeen.size > before) rec("intro_vue", [...introSeen].sort().join(" ")); };
+
+const isDone = k => k !== cur && (SCREENS[k].step ? done.has(SCREENS[k].step) : seen.has(k));
+const canNext = () => { const S = SCREENS[cur]; if (S.id === "end") return false; return S.step ? done.has(S.step) : true; };
+function drawSteps() {
+  const state = k => ({ done: isDone(k - 1), can: seen.has(k - 1) || !!SCREENS[k - 1].step });
+  frame.steps(cur + 1, state);
+  if (!BAR) return;
+  const S = SCREENS[cur], total = SESSION_MIN;
+  const item = k => { const X = SCREENS[k], st = state(k + 1); return { k, mark: X.step || MARKS[X.id], label: nb(X.step ? STEPS[X.step - 1].title : PLAN_ITEMS[X.id] || SHEET_HEAD), min: X.step ? STEPS[X.step - 1].min : 0, on: k === cur, done: st.done, can: st.can }; };
+  BAR.set({ title: TITLE, label: S.step ? STEP_OF(S.step, LAST) : S.id === "end" ? SHEET_HEAD : SCREEN_LABELS[S.id], min: S.step ? STEPS[S.step - 1].min : 0,
+    of: LAST, filled: S.step || (S.id === "end" ? LAST : 0), planBtn: PLAN_BTN, go: k => go(k),
+    plan: [{ head: PLAN_GROUPS[0], items: [0, 1].map(item) }, { head: PLAN_GROUPS[1], min: total, items: STEPS.map(s => item(stepAt(s.n))) }, { head: PLAN_GROUPS[2], items: [item(SCREENS.length - 1)] }] });
+}
+function go(i) {
+  try { scorm.set("cmi.core.lesson_location", String(i)); scorm.commit(); } catch {}   // the screen, for coming back (as in Module 1)
+  closeLb(false);
+  cur = i; seen.add(i); me = null;
+  const S = SCREENS[i];
+  $("#desk").scrollTop = 0;
+  const two = !!S.step || S.id === "prep";   // the step screens and « Avant la séance »: the work on the left, the cards on the right, no guide
+  document.body.classList.toggle("stepmode", two); $("#cards").hidden = !two; fresh = false; momNow = "";
+  $("#desk").classList.toggle("stepdesk", !!S.step);   // a step: the desk goes down to the button's line, the game gets the room
+  if (S.id === "why") { sawIntro("intro", "notions"); drawWhy(); }
+  else if (S.id === "prep") { sawIntro("prep", "plan"); drawPrep(); }
+  else if (S.id === "end") drawEnd(false);
+  else { drawStepDesk(); render(); }
+  drawSteps(); placeUndo();
+}
+/* « Que réponds-tu ? » (inside the step since the critique of 4 Dec 2026): when the story of the step is written, the « Pour
+   toi » column shows the challenge instead of its cards; « Revenir aux cartes » (or Esc) closes it. Data: defi_<step> = the
+   replies tried, in order (e.g. "c > b"), correct if the good one first; closed before any reply = "passé". */
+const defiDone = new Set(), defiState = {};
+const dn = s => { const x = nb(s).replace(/\s*✎/g, "");   // the drafts' mark stays in the source, not on screen
+  return IT_LANG || DE_LANG ? x.replace(/(\s|&nbsp;|\u00a0|\u202f)+([:;!?»])/g, "$2").replace(/«(\s|&nbsp;|\u00a0|\u202f)+/g, "«") : x; };   // Italian: no space before : ; ! ? »
+function defiNow() { const n = SCREENS[cur].step, D = DEFIS.find(d => d.after === n); return D && n === 1 && S1.phase === "writer" && !defiDone.has(n) ? D : null; }
+function drawDefi(D) {
+  const st = defiState[D.after] || (defiState[D.after] = { tried: [], pick: -1, t0: Date.now() });
+  const v = { p: S1.who, l: S1.place.c }, f = x => dn(typeof x === "function" ? x(v) : x);
+  const o = st.pick >= 0 ? D.options[st.pick] : null;
+  put($("#cards"), `<section class="defi" aria-labelledby="defi-h"><h3 id="defi-h">${dn(D.tag)}</h3>
+    <p class="defi-kid"><small>${dn(D.who)}</small>${f(D.kid)}</p>
+    ${D.options.map((x, i) => `<button type="button" class="defi-opt${st.pick === i ? (x[1] ? " ok" : " no") : ""}" data-defi="${i}">${f(x[0])}</button>`).join("")}
+    <div class="defi-re" aria-live="polite"${o ? "" : " hidden"}><img src="${DEFI_IMG}" alt=""><div><b>${o ? f(o[2]) : ""}</b><p>${o ? f(o[3]) : ""}</p></div></div>
+    <div class="defi-foot"><button type="button" class="defi-close" data-defi="close">${dn(o && o[1] ? D.back : D.skip)}</button></div></section>`);
+}
+function defiClick(b) {
+  const D = defiNow(); if (!D) return;
+  const st = defiState[D.after];
+  if (b.dataset.defi === "close") { if (!st.tried.length) rec(`defi_${D.after}`, "skipped"); defiDone.add(D.after); drawCards(); return; }
+  const i = +b.dataset.defi, o = D.options[i];
+  st.pick = i; st.tried.push("abc"[i]);
+  rec(`defi_${D.after}`, st.tried.join(" > "), { type: "choice", result: o[1] && st.tried.length === 1 ? "correct" : "wrong", latency: (Date.now() - st.t0) / 1000 });
+  drawDefi(D);
+  $("#cards").querySelector(o[1] ? ".defi-close" : `[data-defi="${i}"]`)?.focus({ preventScroll: true });
+}
+$("#tutor").addEventListener("click", e => { const b = e.target.closest("[data-defi]"); if (b) defiClick(b); });
+addEventListener("keydown", e => { if (e.key === "Escape" && defiNow()) defiClick({ dataset: { defi: "close" } }); });
+
+function finishStep(n) {
+  if (done.has(n)) return;
+  done.add(n);
+  if (n === LAST && scorm.get("cmi.core.lesson_status") !== "completed") { scorm.set("cmi.core.lesson_status", "completed"); scorm.commit(); }
+  drawSteps();
+}
+
+/* ---------- A step: the Consigne card on top, the board (drawn at the desk's size), its buttons under it; Claudia says what you do ---------- */
+// every « À dire à ta classe » of a step (a sample for the ones that depend on a card), to size the card once: the same height for steps 1 to 3
+// (they share the board with the path), so the table does not move from one screen to the next
+const STEP_SAYS = n => [
+  [SAY1.author, SAY1.coding(ALL.chevalier.name), SAY1.coded, SAY1.calc(), SAY1.got("castello"), SAY1.calcObj(), SAY1.calcDone, SAY1.end],
+  [SAY2.start, SAY2.mid(1), SAY2.ask, SAY2.end],
+  [SAY3.start, SAY3.vote, { say: SAY3.conclude }, SAY3.bee, SAY3.beeEnd, SAY3.deck, SAY3.often, SAY3.deckOk, SAY1.got("castello"), SAY1.calcObj()],
+  [SAY4.lead, SAY4.sort, SAY4.end, ...TRACE.map(t => ({ say: t.q }))]][n - 1].map(t => t.say || "");
+function sizeConsigne() {
+  const c = $("#consigne"), p = $("#consigne-t"), n = SCREENS[cur].step; if (!c || !n) return;
+  const slot = $("#cons-slot"); slot.style.minHeight = ""; let h = 0;   // the card takes the size of its sentence; its slot keeps the height of the longest one
+  const narrow = $("#desk").clientWidth < 600;   // a tablet held upright: the card is tall there, so it is sized for its own step only
+  for (const t of n <= 3 && !narrow ? [1, 2, 3].flatMap(STEP_SAYS) : STEP_SAYS(n)) { put(p, t); h = Math.max(h, c.offsetHeight); }
+  const now = $("#now"), two = now ? 2 * parseFloat(getComputedStyle(now).lineHeight) + 10 : 0;   // the headline (one or two lines) and the line to say share one slot: the game below never moves
+  slot.style.minHeight = "";   // 27 Nov 2026 evening (user: « look how far away things are »): no more room kept for the longest sentence; the sentence, the Consigne and the game stay together, centred
+  /* 4 Dec 2026 (critique: the game moved at every move): the slot keeps the step's tallest pair again, but its text sits at the
+     bottom, next to the game, so nothing is far away and the game never moves */
+  if (innerWidth > 760) { slotH[n] = Math.max(slotH[n] || 0, Math.ceil(h + two)); slot.style.minHeight = `${slotH[n]}px`; }
+}
+const slotH = {};   // per step: the tallest headline + Consigne seen, in px (grows only, so the game below never moves)
+function holdSlot() {   // a sentence taller than the measured ones (a long headline): the slot grows once, then keeps it
+  const slot = $("#cons-slot"), n = SCREENS[cur].step; if (!slot || !n || innerWidth <= 760) return;
+  const need = [...slot.children].reduce((s, c) => s + (c.offsetHeight ? c.offsetHeight + parseFloat(getComputedStyle(c).marginTop) + parseFloat(getComputedStyle(c).marginBottom) : 0), 0);
+  if (need > (slotH[n] || 0)) { slotH[n] = Math.ceil(need); slot.style.minHeight = `${slotH[n]}px`; }
+}
+addEventListener("resize", () => { for (const k in slotH) delete slotH[k]; for (const k in zoomCap) delete zoomCap[k]; for (const k in cardH) delete cardH[k]; sizeConsigne(); if (last) put($("#consigne-t"), last.t.say || ""); });
+function drawStepDesk() {
+  $("#desk").innerHTML = `<div class="rolebar" id="rolebar" aria-label="I ruoli"></div><div class="cons-slot" id="cons-slot"><h2 class="now" id="now"></h2><p class="notice" id="consigne"><b class="lab">${NOTICE_LABEL}</b><span id="consigne-t"></span></p></div><div class="board" id="board" aria-label="Il gioco"></div>
+    <div class="under"><div id="acts" aria-label="Azioni del gioco"></div></div>`;
+  sizeConsigne();
+}
+
+let last = null, me = null;   // the step's current line and buttons; the « Pour toi » answer open in her bubble (null = none)
+/* One button to go on, always bottom-right (26 Nov 2026): while the step is not done, it carries the moment's action (when
+   there is exactly one main action); once the step is done, it names the next step. No greyed-out « Étape suivante ».
+   The other actions (a second choice, an option) stay as chips under the board. */
+const nextLabel = () => { const n = SCREENS[cur].step; return n === LAST ? TO_SHEET : TO_STEP(n + 1, STEPS[n].title); };
+const mainAct = () => { if (canNext()) return null; const p = last.acts.filter(a => (a[2] || "primary") === "primary"); return p.length === 1 ? p[0] : null; };
+function doAct(act) {   // the same as a click on the board: the action, and the state before it kept for « Revenir en arrière »
+  const n0 = SCREENS[cur].step, before = snap(n0), b = sig(before);
+  ACT[act]();
+  if (SCREENS[cur].step === n0 && sig(snap(n0)) !== b) { HIST[n0].push(before); render(); }
+}
+function classe(t, acts = []) {
+  last = { t, acts };
+  const m = mainAct();
+  put($("#acts"), acts.filter(a => a !== m).map(([act, label, kind = "primary"]) => `<button type="button" class="chip ${kind === "primary" ? "go" : ""}" data-act="${act}">${label}</button>`).join(""));
+  const n = SCREENS[cur].step;
+  /* « nouveau » on « Pour comprendre l'IA »: its line has just changed with the game; it goes at the next move that keeps the same moment */
+  const now = sig(snap(n));
+  if (curMoment !== momNow) { momNow = curMoment; fresh = !!curMoment; freshSig = now; } else if (now !== freshSig) fresh = false;
+  showStep();
+}
+let fresh = false, momNow = "", freshSig = "";
+/* « Revenir en arrière »: a small arrow just left of the way on (27 Nov 2026). Since the evening of 27 Nov (user: « allow me to
+   go one step back ») it is on every screen but the first: in a step it undoes the last move; with none, it opens the screen before. */
+const BACK_SCREEN = "Schermata precedente";   // as in Parcours d'une requête
+document.body.insertAdjacentHTML("beforeend", `<button type="button" class="undo" id="undo" hidden>${icon("undo")}</button>`);
+$("#undo").addEventListener("click", () => { const n = SCREENS[cur].step; if (n && HIST[n].length) undo(); else go(cur - 1); });
+function placeUndo() {
+  const u = $("#undo"), f = document.getElementById("f-next"), n = SCREENS[cur].step; if (!u) return;
+  u.hidden = cur === 0;
+  const label = nb(n && HIST[n].length ? BTN.undo.replace(/ \(.*\)$/, "") : BACK_SCREEN); u.title = label; u.setAttribute("aria-label", label);
+  u.style.right = f ? `${Math.round(innerWidth - f.getBoundingClientRect().left + 10)}px` : "";
+}
+addEventListener("resize", placeUndo);
+function showStep() {
+  const { t } = last, n = SCREENS[cur].step;
+  put($("#now"), t.now || ""); $("#now").classList.toggle("long", $("#now").textContent.length > 110);   // a long sentence is set smaller, as in the frame
+  $("#consigne").classList.toggle("blank", !t.say); put($("#consigne-t"), t.say || "");   // kept in place when blank, so the board does not move
+  talk({ pose: "pointe", say: "",   // no guide on a step screen: the frame only keeps the way on, bottom-right of the game
+    wait: !canNext() && !mainAct() ? (n === 3 && S3.obj && !S3.vote && S3.phase !== "bee" && S3.phase !== "deck" ? WAIT_VOTE : nextLabel()) : "",   // the button keeps its place (user, 27 Nov 2026): when the move is on the board itself (choose a card, vote), it waits, pale
+    replies: canNext() ? [[nextLabel(), () => go(cur + 1), true]] : mainAct() ? [[mainAct()[1].replace(/\s*›$/, ""), (a => () => doAct(a))(mainAct()[0]), true]] : [] });
+  drawCards(); placeUndo(); holdSlot();
+}
+let pathNow = "";
+function board(html, cls = "") {
+  const b = $("#board"); b.className = `board ${cls}`; put(b, html);
+  const rb = $("#rolebar"); if (rb) { put(rb, pathNow); pathNow = ""; }
+  fitBoard();   // a screen without roles (all the sheets, step 4) leaves the strip empty
+}
+/* The piece of the game takes the room it has (27 Nov 2026): centred in the board, and enlarged (at most 1.3 times) when the
+   board is larger than the piece. Not for the screens that size themselves (all the sheets, step 4). */
+function fitBoard() {
+  const b = $("#board"), m = b && b.querySelector(":scope > .moment"); if (!m) return;
+  m.style.zoom = "";
+  if (m.classList.contains("deckm") || b.classList.contains("b4") || innerWidth <= 760) return;
+  let kids = [...m.children]; if (kids.length === 1 && kids[0].getBoundingClientRect().width > m.clientWidth * .96) kids = [...kids[0].children];
+  const r = kids.map(k => k.getBoundingClientRect()).filter(x => x.width && x.height); if (!r.length) return;
+  const w = Math.max(...r.map(x => x.right)) - Math.min(...r.map(x => x.left)), h = Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top));
+  const n = SCREENS[cur].step, k = Math.min(zoomCap[n] || 1.3, 1.3, (m.clientWidth - 32) / w, (m.clientHeight - 16) / h);
+  if (n) zoomCap[n] = k;   // 4 Dec 2026: one zoom per step, it only goes down (critique: the same fiche was drawn at different sizes)
+  if (k > 1.05) m.style.zoom = k.toFixed(3);
+}
+const zoomCap = {};
+addEventListener("resize", fitBoard);
+function render() { const n = SCREENS[cur].step; if (!n) return; curMoment = ""; [r1, r2, r3, r4][n - 1](); }   // a screen without a moment (all the sheets, step 4) must not keep the last one
+
+/* ---------- « Pour toi »: two cards beside the game, for the whole step (the user, 27 Nov 2026: educative material gives the
+   teacher content knowledge and pedagogical knowledge, each with its own place). Closed, a card shows one line; open, it
+   shows its text in place and the other folds to its title. « Pour comprendre l'IA » follows the moment of the game
+   (MOMENTS: what happens, why, same / only in the game), then what the game simplifies (SIMP, one at a time).
+   « Pour enseigner »: what pupils think, the question to ask, the words. Under them, two quiet links: why this step,
+   little time. The learning data keep their names: pourtoi_ouvert (n:moment, n:idees, n:simp, n:pourquoi), comprendre,
+   ce_qui_se_passe, idees_retournees, simp_retournees. ---------- */
+const TAB_KEY = { co: "moment", pe: "idees", simp: "simp", why: "pourquoi" };
+const meOpened = [], ideaSeen = new Set(), simpSeen = new Set();
+function opened(n, tab) { const item = `${n}:${TAB_KEY[tab]}`; if (TAB_KEY[tab] && !meOpened.includes(item)) { meOpened.push(item); rec("pourtoi_ouvert", meOpened.join(" ")); } }
+function openMe(tab) {
+  if (me && me.tab === tab) { me = null; return drawCards(); }
+  me = { tab, k: 0, simp: false }; opened(SCREENS[cur].step, tab); drawCards();
+}
+/* « Pour toi »: a carousel inside a card (user, 27 Nov 2026: the pupils' ideas were « mixed in one card »; « maybe as a carousel
+   in the card? »; « the card shouldn't change dimension and the points should be below the idea »). All the slides lie in the
+   same place and only the current one shows, so the card keeps the height of the longest; ‹ • • • › under the slide. What is for
+   the whole step (« Demande », « Les mots », « Pour aller plus loin ») comes after the carousel. Styles in shared/frame.css. */
+const IDEA_PREV = "Idea precedente", IDEA_NEXT = "Idea successiva";                          // the arrows, read aloud
+const SIMP_PREV = "Semplificazione precedente", SIMP_NEXT = "Semplificazione successiva";      //
+const carousel = (head, slides, k, prev, next, [lp, ln]) => `<div class="car">${head ? `<h4>${head}</h4>` : ""}<div class="slides">${slides.map((s, j) =>
+  `<div class="slide${j === k ? "" : " off"}"${j === k ? "" : ' aria-hidden="true"'}>${s}</div>`).join("")}</div>${slides.length < 2 ? "" : `<div class="carnav">
+  <button type="button" data-card="${prev}" aria-label="${lp}" title="${lp}"${k === 0 ? " disabled" : ""}>‹</button><span class="dots" aria-label="${k + 1} di ${slides.length}">${slides.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</span><button type="button" data-card="${next}" aria-label="${ln}" title="${ln}"${k === slides.length - 1 ? " disabled" : ""}>›</button></div>`}</div>`;
+const ideaSlide = d => `<p class="q">${d.idea}</p>${d.because ? `<p><b>${ME_LBL.because}&nbsp;:</b> ${d.because}</p>` : ""}<p><b>${ME_LBL.fact}&nbsp;:</b> ${d.fact}</p>`;
+const simpSlide = r => `<h4>${ME_LBL.inGame}</h4><p class="q">${r.game}</p><p><b>${ME_LBL.ai}&nbsp;:</b> ${r.ai}</p>${r.risk ? `<p><b>${ME_LBL.risk}&nbsp;:</b> ${r.risk}</p>` : ""}`;
+function drawCards() {
+  if (SCREENS[cur].id === "prep") return drawPrepCards();
+  const D = defiNow(); if (D) return drawDefi(D);
+  const n = SCREENS[cur].step; if (!n) return;
+  const h = HELP[n - 1], M = curMoment ? MOMENTS[curMoment] : null, open = me ? me.tab : "", rows = SIMP.filter(x => x.at.includes(n));
+  const head = (k, label, tease, badge = "") => `<button type="button" class="eh" data-card="${k}" aria-expanded="${open === k}">${badge}<span class="el">${label}</span>${open || !tease ? "" : `<span class="et">${tease}</span>`}<span class="ch${open === k ? " x" : ""}" aria-hidden="true">${open === k ? CARD_CLOSE : "›"}</span></button>`;
+  // « Pour comprendre l'IA »
+  let co = "";
+  if (M || rows.length || h.more) {
+    const tease = M ? `<b class="tg">${COMP[M.tag[0]]}.</b> ${M.tag[1]}` : rows.length ? `<b class="tg">${COMP.game}.</b> ${rows[0].game}.` : "";
+    let body = "";
+    if (open === "co") {
+      const simpView = me.simp || !M;
+      if (!simpView) {
+        if (!compOpen.has(curMoment)) { compOpen.add(curMoment); rec("comprendre", [...compOpen].join(" ")); }
+        if (!capOpen) { capOpen = true; rec("ce_qui_se_passe", "open"); }
+        body = `<h4>${COMP.label}</h4><p>${M.what(curV)}</p><h4>${COMP.why}</h4><p>${M.why}</p><p><b class="tg">${COMP[M.tag[0]]}&nbsp;:</b> ${M.tag[1]}</p>
+          ${rows.length || h.more ? `<p class="links"><button type="button" data-card="simp">${ME_SHORT.simp} ›</button></p>` : ""}`;
+      } else {
+        opened(n, "simp");
+        const k = Math.min(me.k, Math.max(0, rows.length - 1)), r = rows[k], lastRow = k >= rows.length - 1;
+        if (r && !simpSeen.has(`${n}:${k}`)) { simpSeen.add(`${n}:${k}`); rec("simp_retournees", [...simpSeen].join(" ")); }
+        body = `${rows.length ? carousel("", rows.map(simpSlide), k, "prevsimp", "nextsimp", [SIMP_PREV, SIMP_NEXT]) : ""}${h.more ? `<h4>${ME_LBL.more}</h4><p>${h.more}</p>` : ""}
+          ${M ? `<p class="links"><button type="button" data-card="moment">${CO_BACK}</button></p>` : ""}`;   // the simplifications as a carousel (27 Nov 2026)
+      }
+    }
+    co = `<article class="ec co${open === "co" ? " open" : open ? " shut" : ""}">${head("co", CARD_CO, tease, fresh && !open ? `<span class="new">${CARD_NEW}</span>` : "")}${body ? `<div class="eb">${body}</div>` : ""}</article>`;
+  }
+  // « Pour enseigner »
+  let peBody = "";
+  if (open === "pe") {
+    const k = Math.min(me.k, h.ideas.length - 1), d = h.ideas[k];
+    if (!ideaSeen.has(`${n}:${k}`)) { ideaSeen.add(`${n}:${k}`); rec("idees_retournees", [...ideaSeen].join(" ")); }
+    peBody = `${carousel(PE_THINK, h.ideas.map(ideaSlide), k, "previdea", "nextidea", [IDEA_PREV, IDEA_NEXT])}
+      <h4>${ME_LBL.ask}</h4><p>${h.ask}</p><h4>${PE_WORDS}</h4><p><b>${ME_LBL.useT}&nbsp;:</b> ${h.use}</p><p><b>${ME_LBL.avoidT}&nbsp;:</b> ${h.avoid}</p>`;
+  }
+  const pe = `<article class="ec pe${open === "pe" ? " open" : open ? " shut" : ""}">${head("pe", CARD_PE, `${PE_THINK}&nbsp;: ${h.ideas[0].idea}`)}${peBody ? `<div class="eb">${peBody}</div>` : ""}</article>`;
+  // the step itself: why, and the short version
+  let extra = "";
+  /* « Pourquoi cette étape » is a third card, always there (user, 27 Nov 2026); « Peu de temps ? » lives on « Avant la séance » only */
+  const whyCard = `<article class="ec pl${open === "why" ? " open" : open ? " shut" : ""}">${head("why", ME_LBL.whyStep, "")}${open === "why" ? `<div class="eb"><p>${h.why}</p>${n === 2 ? `<h4>${ME_LBL.relances}</h4>${RELANCES.map(r => `<p>${r.q} ${r.a}</p>`).join("")}` : ""}</div>` : ""}</article>`;
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>${co}${pe}${extra}
+    ${whyCard}`);
+  /* 4 Dec 2026 (critique): the first card, closed, keeps its tallest height in the step, so the cards under it stay in place */
+  const c1 = !open && innerWidth > 760 && $("#cards").querySelector(".ec.co");
+  if (c1) { cardH[n] = Math.max(cardH[n] || 0, c1.offsetHeight); c1.style.minHeight = `${cardH[n]}px`; }
+}
+const cardH = {};
+$("#cards").addEventListener("click", e => {
+  const b = e.target.closest("[data-card]"); if (!b) return;
+  const c = b.dataset.card;
+  if (c === "setupPic") return openLb(SETUP_IMG, SETUP_ALT, b);
+  if (c === "simp") { me.simp = true; me.k = 0; return drawCards(); }
+  if (c === "moment") { me.simp = false; return drawCards(); }
+  if (c === "nextsimp" || c === "nextidea") { me.k++; return drawCards(); }
+  if (c === "prevsimp" || c === "previdea") { me.k = Math.max(0, me.k - 1); return drawCards(); }
+  openMe(c);
+});
+
+/* ============ ? Pourquoi · Avant la séance · ✓ Fin ============ */
+/* The notions, one open at a time (27 Nov 2026; mockup site/design/mockups/fable-3-notions.html): the three titles stay
+   in view on the left, the open one is a sheet on the right; « Dans le jeu : … » (the end of each text) gets a line of its
+   own with pictures of the game. notions_ouvertes (new in the learning data): the notions opened, in order, e.g. "1 3 2". */
+let nAt = 0; const nSeen = [1];
+function drawNotions(focus = false) {
+  /* the three sheets lie in the same place (27 Nov 2026, the user: « the notions move »): the place has the height of the
+     tallest one, only the open one shows, so nothing moves when another notion opens */
+  const sheet = (c, k) => { const [d, g] = c.def.split(/\s*<i>Dans le jeu\s*:<\/i>\s*/), on = k === nAt;
+    return `<article class="nopen paper${on ? "" : " off"}" role="tabpanel" aria-labelledby="ntab-${k}"${on ? "" : ' aria-hidden="true" inert'}><span class="ncount">${NOTION_COUNT(k + 1, NOTIONS.length)}</span><h3>${c.term}</h3><p class="ndef">${d}</p>
+      ${g ? `<div class="ngame"><span class="npics">${(NOTION_PICS[k] || []).map(f => `<img src="${f}" alt="">`).join("")}</span><span><b>${ME_LBL.inGame}&nbsp;:</b> ${g}</span></div>` : ""}
+      ${k < NOTIONS.length - 1 ? `<button type="button" class="nnext" data-notion="${k + 1}">${NOTION_NEXT}</button>` : ""}</article>`; };
+  put($("#desk"), `<h2 class="nh">${NOTIONS_TITLE}</h2>
+    <div class="nsplit"><div class="ntabs" role="tablist" aria-label="${esc(NOTIONS_TITLE)}">${NOTIONS.map((x, k) =>
+      `<button type="button" class="ntab" role="tab" id="ntab-${k}" aria-selected="${k === nAt}" data-notion="${k}"><span class="nn" aria-hidden="true">${k + 1}</span><b>${x.term}</b></button>`).join("")}</div>
+    <div class="nstack">${NOTIONS.map(sheet).join("")}</div></div>
+    <p class="after">${NOTIONS_AFTER}</p>`);
+  if (focus) $(`#ntab-${nAt}`).focus({ preventScroll: true });
+}
+function openNotion(k) {
+  nAt = k;
+  if (!nSeen.includes(k + 1)) { nSeen.push(k + 1); rec("notions_ouvertes", nSeen.join(" ")); }
+  drawNotions(true);
+}
+function drawWhy() {
+  drawNotions();
+  const tale = () => talk({ pose: "salue", say: WHY_Q, more: `${TALE_DRAFT ? `<p><b>${TALE_DRAFT}</b></p>` : ""}${TALE.map(p => `<p>${p}</p>`).join("")}`,
+    replies: [[WHY_NEXT, () => go(1), true], [IDEA_LABEL, () => talk({ pose: "pense", say: IDEA_LABEL, more: IDEA, replies: [[BACK_PREP, tale]] })]] });
+  tale();
+}
+function drawPrep() {
+  /* « Avant la séance » like a step screen (27 Nov 2026, the user: the same issues as the activity screen). Left, one job:
+     what to prepare (the list, the two previews, the two PDFs) and the sentence that opens the lesson. Right, « Pour toi »:
+     the plan, the classroom, the short lesson and the words, each a card that opens in place. No guide on this screen. */
+  put($("#desk"), `<div class="cons-slot"><h2 class="now">${PREP_Q}</h2></div>
+    <div class="prep">
+      <div class="mat"><h3 class="ph">${PREP_HEAD}</h3><ul>${BEFORE_MAT.map(([b, t]) => `<li><b>${b}</b>&nbsp;: ${t}</li>`).join("")}</ul><p class="pnote">${BEFORE_NOTE}</p></div>
+      <div class="side">
+        <div class="thumbs"><button type="button" class="thumb paper" data-act="setup"><img src="${SETUP_IMG}" alt="">${BTN.setup}</button>
+          <button type="button" class="thumb paper" data-act="calcSteps"><img src="${CALC_IMG}" alt="">${BTN.calcSteps}</button></div>
+        <div class="pdfs"><a class="tool pdf" href="${MATERIAL_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.material}</a><a class="tool pdf" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></div>
+      </div></div>
+    <p class="notice pstart"><b class="lab">${CONSIGNE_LABEL}</b>${BEFORE_SAY}</p>`);
+  talk({ pose: "pointe", say: "", replies: [[PREP_NEXT, () => go(stepAt(1)), true]] });
+  drawPrepCards();
+}
+function drawPrepCards() {
+  const open = me ? me.tab : "";
+  const card = (k, kind, label, tease, body) => `<article class="ec ${kind}${open === k ? " open" : open ? " shut" : ""}"><button type="button" class="eh" data-card="${k}" aria-expanded="${open === k}"><span class="el">${label}</span>${open || !tease ? "" : `<span class="et">${tease}</span>`}<span class="ch${open === k ? " x" : ""}" aria-hidden="true">${open === k ? CARD_CLOSE : "›"}</span></button>${open === k ? `<div class="eb">${body()}</div>` : ""}</article>`;
+  if (open === "setup") sawIntro("setup");
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>
+    ${card("plan", "pe", PLAN_HEAD, PLAN_SUB, () => `<p>${PLAN_SUB}</p>${STEPS.map(x => `<h4>${x.n} · ${x.title} <small>${x.min}&nbsp;min${done.has(x.n) ? ` · ${DONE_MARK}` : ""}</small></h4><p>${x.found}</p>`).join("")}`)}
+    ${card("setup", "pe", SETUP_CHIP, "", () => `${SETUP_LEG.map(([n, who, what]) => `<p>${n ? `${n} · ` : ""}<b>${who}</b>&nbsp;: ${what}</p>`).join("")}<p>${SETUP_NOTE}</p><p class="links"><button type="button" data-card="setupPic">${BTN.setup}</button></p>`)}
+    ${card("short", "pe", SHORT_TITLE, "", () => `<p>${SHORT_INTRO}</p>${SHORT.map(([t, d]) => `<p><b>${t}</b>&nbsp;: ${d}</p>`).join("")}<p>${LONG}</p>`)}
+    ${card("words", "co", WORDS_TITLE, "", () => `<p><b>${ME_LBL.useT}&nbsp;:</b> ${WORDS_USE}</p><p><b>${ME_LBL.avoidT}&nbsp;:</b> ${WORDS_AVOID}</p><p><b>${LINK_LABEL}&nbsp;:</b> ${LINK_TEXT}</p>`)}`);
+}
+function drawEnd(table) {
+  if (table) {
+    sawIntro("simp");
+    put($("#desk"), `<h2 class="dt">${SIMP_TITLE}</h2><div class="scroll"><table class="simp"><thead><tr><th>${SIMP_HEAD[0]}</th><th>${SIMP_HEAD[1]}</th><th class="ai">${SIMP_HEAD[2]}</th></tr></thead>
+      <tbody>${SIMP.map(s => `<tr><td>${s.game}<span class="st">${s.step}</span></td><td>${s.why}</td><td class="ai">${s.ai}</td></tr>`).join("")}</tbody></table></div><p class="after">${SIMP_AFTER}</p>`);
+  } else {
+    const SAYS = { 1: SAY1.author.say, 2: SAY2.start.say, 3: SAY3.start.say, 4: SAY4.lead.say };   // each step's first line to the class
+    const total = SESSION_MIN;
+    put($("#desk"), `<article class="lesson paper">
+      <header class="ls-head"><h2>${SHEET_HEAD}</h2><span>${SHEET_META(total)}</span></header>
+      <ol class="ls-steps">${STEPS.map(s => `<li><button type="button" class="ls-step ${done.has(s.n) ? "done" : ""}" data-goto="${stepAt(s.n)}" title="${OPEN_STEP}">
+        <i>${done.has(s.n) ? "✓" : s.n}</i><span class="ls-body"><b>${s.title}</b><small>${s.min}&nbsp;min</small><span class="ls-found">${s.found}</span>
+        ${SAYS[s.n] ? `<span class="ls-say"><em>${CONSIGNE_LABEL}</em> ${SAYS[s.n]}</span>` : ""}</span></button></li>`).join("")}</ol>
+      <aside class="ls-mat"><h3>${MATERIAL}</h3>
+        <button type="button" class="ls-sheet" data-act="setup"><img src="${SETUP_IMG}" alt="">${BTN.setup}</button>
+        <a class="tool" href="${MATERIAL_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.material}</a><a class="tool" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></aside>
+    </article>`);
+  }
+  /* The way on (rules of 26 Nov 2026): on the site, the green button proposes what is still missing in the question (the
+     player's suggest()), and a link goes back to the question, by its name. On its own (Moodle), or when nothing is missing:
+     « Retour à la question ». */
+  const on = (() => { try { const D = parent.DEEP, hit = D && D.partOf(new URLSearchParams(parent.location.search).get("a")); return hit ? { q: hit.q, nx: D.suggest(hit.q) } : null; } catch { return null; } })();
+  talk({ pose: "ouvre", say: END_TITLE, keep: (TAKEAWAY.length ? TAKEAWAY : KEEP_END).map(t => `<span>${t}</span>`),
+    replies: [on && on.nx ? [on.nx.t, `../../play.html?a=${on.nx.a}`, true] : [BACK_TO_Q, BACK_URL, true], ...(on && on.nx ? [[BACK_Q(on.q.short), BACK_URL]] : []), table ? [SIMP_BACK, () => drawEnd(false)] : [SIMP_BTN, () => drawEnd(true)], [BTN.again, again]] });
+}
+
+/* ---------- A picture, large (the printed sheets, the classroom) ---------- */
+let lbOpener = null;
+function openLb(src, alt, btn) { lbOpener = btn || document.activeElement; $("#lb-img").src = src; $("#lb-img").alt = nb(alt); $("#lightbox").hidden = false; setTimeout(() => $("#lb-close").focus({ preventScroll: true }), 30); }
+function closeLb(refocus = true) { if ($("#lightbox").hidden) return; $("#lightbox").hidden = true; if (refocus && lbOpener && document.contains(lbOpener)) lbOpener.focus({ preventScroll: true }); }
+
+/* ---------- Clicks ---------- */
+function again() {
+  resetS1(); resetS2(); resetS3(); resetS4(); clearHist();
+  qDone.clear(); for (const k in qText) delete qText[k];
+  done.clear(); seen.clear();
+  go(0);
+}
+const ACT = {
+  again, setup: b => openLb(SETUP_IMG, SETUP_ALT, b), calcSteps: b => openLb(CALC_IMG, CALC_ALT, b), zoom: b => openLb(b.dataset.src, b.dataset.alt, b),
+  s1calc: () => { S1.phase = "calc"; render(); },
+  s1draw: () => {   // the place, then the object: each from the sheet of the word just before
+    if (!S1.place) S1.place = drawFrom(S1.who); else if (!S1.obj) S1.obj = drawFrom(S1.place.c);
+    render();
+  },
+  s1next: () => { S1.next = true; render(); },
+  s3next: () => { if (S3.phase === "bee") S3.bnext = true; else S3.next = true; render(); },
+  comp: b => toggleComp(b.dataset.m), compMore: () => openMe("co"),
+  cap: () => { capOpen = !capOpen; if (capOpen) rec("ce_qui_se_passe", "open"); render(); },
+  s1writer: () => { S1.phase = "writer"; rec("histoire_1", [S1.who, S1.place.c, S1.obj.c].map(cid).join(" ")); finishStep(1); render(); },
+  s2reveal: () => { S2.pick = mostCopies(S2.who); rec("plus_souvent", "shown"); finishStep(2); render(); },
+  s2draw: () => {
+    const place = drawFrom(S2.who);
+    S2.rounds.push({ place, obj: drawFrom(place.c) });
+    if (S2.rounds.length >= ROUNDS) rec("tirages_hasard", S2.rounds.map(r => `${cid(r.place.c)} ${cid(r.obj.c)}`).join(" | "));
+    render();
+  },
+  s3draw: () => {
+    if (S3.phase === "bee") {
+      if (!S3.bplace) S3.bplace = drawFrom(LIKE);
+      else if (!S3.bobj) { S3.bobj = drawFrom(S3.bplace.c); rec("abeille_histoire", [NO_SHEET, S3.bplace.c, S3.bobj.c].map(cid).join(" ")); }
+    } else if (!S3.place) S3.place = drawFrom(RARE); else if (!S3.obj) S3.obj = drawFrom(S3.place.c);
+    render();
+  },
+  s3bee: () => { S3.phase = "bee"; render(); },
+  s3yes: () => vote3("oui"), s3no: () => vote3("non proprio"),
+  s3deck: () => { S3.phase = "deck"; render(); },
+  s3often: () => { S3.phase = "often"; render(); },
+  s3missing: () => { S3.phase = "deckok"; rec("biais_manque", "observed"); render(); },
+  s4sort: () => { S4.phase = "sort"; render(); },
+  write: () => writeLine(),
+  oqok: b => answer(b.dataset.q, false), oqskip: b => answer(b.dataset.q, true),
+  undo: () => undo()
+};
+$("#desk").addEventListener("click", e => {
+  const n0 = SCREENS[cur].step, a0 = e.target.closest("[data-act]");
+  if (!n0 || (a0 && ["undo", "setup", "calcSteps", "zoom", "again", "cap"].includes(a0.dataset.act))) return onClick(e);
+  const before = snap(n0), b = sig(before);
+  onClick(e);
+  if (SCREENS[cur].step === n0 && sig(snap(n0)) !== b) { HIST[n0].push(before); render(); }
+});
+function onClick(e) {
+  const a = e.target.closest("[data-act]");
+  if (a && !a.disabled) return ACT[a.dataset.act](a);
+  const g = e.target.closest("[data-goto]"); if (g && !g.disabled) return go(+g.dataset.goto);
+  const nt = e.target.closest("[data-notion]"); if (nt) return openNotion(+nt.dataset.notion);
+  const n = SCREENS[cur].step; if (!n) return;
+  if (n === 1) s1click(e); else if (n === 3) s3click(e); else if (n === 4) s4click(e); else if (n === 2) s2click(e);
+}
+$("#lb-close").addEventListener("click", () => closeLb());
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeLb(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+
+/* Coming back: where the teacher was (completed: the last screen), as in Module 1 */
+{ const saved = parseInt(scorm.get("cmi.core.lesson_location"), 10), lastScr = SCREENS.length - 1;
+  go(scorm.get("cmi.core.lesson_status") === "completed" ? lastScr : saved >= 0 && saved <= lastScr ? saved : 0); }
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

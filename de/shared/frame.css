@@ -1,0 +1,328 @@
+/* DEEP IA · the page frame (H2, approved 26 Nov 2026), shared by every page that opens in the player (play.html).
+   Left, the guide's column: the steps of the question, one speech bubble, reply buttons, the guide below with no background.
+   Right, the desk: what the teacher works on (a video, a slide, a sheet, cards…), with paper objects in a soft shadow.
+   Video, slides, frise and quiz: the guide gives the instruction, steps aside on the first move (body.aside), comes back
+   at the end. Classroom activities: the guide stays. Look: DESIGN.md (« Activity Step Screen »). Code: shared/frame.js. */
+@import url("../fonts/fonts.css");
+:root {
+  --g-deep: #0B514D; --g-main: #77E5B6; --g-tint: #E9FCF4; --g-hell: #BBF2DB;
+  --lilac: #E4CCFF; --lilac-tint: #F4EBFF; --violet: #600FBD;
+  --ink: #1F1F1F; --soft: #4A4A4A; --hair: #E6E6E6; --page: #FBFBF9;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --paper-shadow: 0 6px 18px rgba(11, 81, 77, .12);
+  /* one text unit for the frame and every activity (brief 26 Nov 2026): 15 × --u is the body text, about 17–18 px on a
+     laptop and 21–22 px on a large monitor; the height caps it too, so a screen never needs to scroll */
+  --u: clamp(1.15px, min(calc(.6px + .04vw), calc(.2px + .11vh)), 1.9px);   /* 7 Dec 2026: was 1.42px, the sizes stopped growing at ~2000 px wide; she prefers the page to keep filling the screen */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 calc(16 * var(--u))/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; overflow: auto; }   /* auto, not hidden (4 Dec 2026): at 200 % zoom nothing is cut */
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, p { margin: 0; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the two halves */
+.stage { position: relative; height: 100%; display: grid; grid-template-columns: minmax(400px, 32%) 1fr; grid-template-rows: minmax(0, 1fr); transition: grid-template-columns .45s var(--ease); }
+body.narrow .stage { grid-template-columns: minmax(280px, 27%) 1fr; }   /* video and slides: the content is the big thing */
+body.aside .stage { grid-template-columns: 0 1fr; }
+body.aside .tutor { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+
+/* the guide's column */
+.tutor { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: clamp(14px, 2.4vh, 26px) clamp(18px, 2.4vw, 32px) 0; }
+.stepline { position: relative; display: flex; align-items: center; flex-wrap: wrap; margin-bottom: calc(18 * var(--u)); }
+/* the current step's name sits under the dots, so the dots stay on one line in the narrower column (layout brief, 26 Nov 2026) */
+.stepline .on > span:not(.sr) { position: absolute; left: 2px; top: calc(100% - 4px); white-space: nowrap; }
+.stepline > button { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+.stepline > button:hover i { border-color: var(--violet); }
+.stepline > span, .stepline > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: calc(14 * var(--u)); font-weight: 600; color: var(--g-deep); text-decoration: none; }
+.stepline i { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: calc(15 * var(--u)); color: var(--g-deep); border: 2px dashed var(--g-deep); background: var(--page); }
+.stepline .on i { background: var(--g-main); border-style: solid; }
+.stepline .done i { background: var(--g-deep); color: #fff; border-style: solid; }
+.stepline b { width: 8px; height: 2px; background: var(--g-deep); opacity: .3; margin: 0 3px; }
+body.narrow .stepline .on span { display: none; }
+.stepline.many i { width: 28px; height: 28px; font-size: calc(13 * var(--u)); }   /* more than 7 screens: still one line */
+.stepline.many b { width: 6px; margin: 0 3px; }
+.bubble { position: relative; z-index: 2; margin-top: clamp(10px, 1.8vh, 18px); padding: 16px 20px 14px; border-radius: 18px; background: var(--lilac-tint); }
+.bubble::after { content: ""; position: absolute; left: 46%; bottom: -12px; width: 24px; height: 24px; background: inherit; transform: rotate(45deg); border-radius: 4px; }
+.bubble .who { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--violet); }
+.bubble .say { margin-top: 4px; font-weight: 800; font-size: calc(21 * var(--u)); line-height: 1.2; letter-spacing: -.015em; color: var(--g-deep); text-wrap: balance; }
+body.narrow .bubble .say { font-size: calc(18 * var(--u)); }
+.bubble .say em { font-style: normal; color: var(--violet); }
+.bubble .say u { text-decoration: underline 3px var(--violet); text-underline-offset: .18em; }
+.bubble .more { margin-top: 10px; font-size: calc(15 * var(--u)); line-height: 1.4; }
+.bubble .more:empty, .bubble .keep:empty { display: none; }
+.bubble .more p + p { margin-top: 8px; }
+.bubble .more h4 { margin: 10px 0 2px; font-size: calc(15 * var(--u)); color: var(--violet); }
+.bubble .keep { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.bubble .keep li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: calc(15 * var(--u)); line-height: 1.35; }
+.bubble .keep li::before { content: "✓"; width: 22px; height: 22px; border-radius: 50%; background: var(--g-main); color: var(--g-deep); font-weight: 800; font-size: calc(13 * var(--u)); display: grid; place-items: center; }
+.anim { animation: rise .35s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .anim { animation: none; } }
+.replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.replies:empty { display: none; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--violet); background: #fff; color: var(--violet); font: 600 calc(15 * var(--u)) Inter, sans-serif; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.chip:hover { background: var(--violet); color: #fff; }
+.chip.go { border-color: var(--g-main); background: var(--g-main); color: var(--g-deep); font-weight: 800; }
+.chip.go:hover { background: var(--g-deep); border-color: var(--g-deep); color: #fff; }
+/* what you can say to the guide: a quiet row of chips under her text (the way on is the mint button on the desk) */
+.replies { align-items: center; }
+.replies .lead { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--violet); margin-right: 2px; }
+.replies .chip { min-height: 36px; padding: 0 12px; font-size: calc(14 * var(--u)); border-color: #C9A3FF; }
+.replies .chip:hover { border-color: var(--violet); }
+/* the way on: one mint button, always bottom-right of the desk */
+.f-next { position: absolute; right: clamp(18px, 3vw, 40px); bottom: 16px; z-index: 5; min-height: 52px; padding: 0 20px; border-radius: 10px; border: 0;
+          background: var(--g-main); color: var(--g-deep); font: 800 calc(17 * var(--u)) Inter, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+.f-next:hover { background: var(--g-deep); color: #fff; }
+.f-next:disabled { background: var(--hair); color: var(--soft); cursor: default; }
+body.aside .f-next { display: none; }
+/* the way back to the page before (second page of a pair, 30 Nov 2026): the activities' arrow, left of the mint button */
+.f-prev { position: absolute; z-index: 5; right: clamp(18px, 3vw, 40px); bottom: 16px; width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid rgba(11, 81, 77, .65);
+          color: var(--g-deep); display: grid; place-items: center; text-decoration: none; }
+.f-prev:hover { border-color: var(--g-deep); background: rgba(255, 255, 255, .6); }
+.f-prev svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+body.aside .f-prev { display: none; }
+.stepline > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: calc(14 * var(--u)); font-weight: 600; color: var(--g-deep); text-decoration: none; }
+.stepline > a:hover i { border-color: var(--violet); box-shadow: 0 0 0 3px #E4CCFF; }
+/* The guide stays in place whatever the pose or the bubble's length (UI review, 26 Nov 2026; user: « guides stay in place »):
+   the figure has a fixed height (not width: the poses have different widths), its top is pinned in the column (not under
+   the bubble, which grows), and it is placed so the body's centre line (--c, measured per pose in frame.js) is the column's middle.
+   A long bubble passes over the figure (the bubble is above it). */
+.guide { position: absolute; left: 0; right: 0; top: 44%; bottom: 0; overflow: hidden; pointer-events: none; }
+.guide img { --h: min(88vh, 760px); position: absolute; top: 6px; height: var(--h); width: auto; max-width: none; left: calc(50% - var(--c, .25) * var(--h)); }
+body.narrow .guide img { --h: min(66vh, 580px); }
+
+/* the desk */
+.desk { position: relative; min-width: 0; min-height: 0; background: #fff; border-left: 1px solid var(--hair); padding: clamp(16px, 2.6vh, 28px) clamp(18px, 3vw, 40px) 76px; }
+.paper { background: #fff; border-radius: 6px; box-shadow: var(--paper-shadow); }
+.card-consigne { padding: 12px 16px 14px; border-radius: 6px; background: var(--g-tint); box-shadow: var(--paper-shadow); rotate: 1.4deg; }
+.card-consigne .lab { font-size: calc(12 * var(--u)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--g-deep); }
+.card-consigne p { margin-top: 6px; font-size: calc(15 * var(--u)); line-height: 1.4; font-style: italic; }
+.tool { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--hair); background: #fff; color: var(--g-deep); font: 600 calc(15 * var(--u)) Inter, sans-serif;
+        display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; }
+.tool:hover { border-color: var(--g-deep); }
+.tool:disabled { opacity: .45; cursor: default; }
+.feedback { font-size: calc(16 * var(--u)); line-height: 1.4; }
+.feedback b { color: var(--g-deep); } .feedback.no b { color: var(--violet); }
+
+/* ---------- « Pleins champs · clair et vert » (26 Nov 2026; mockups site/design/mockups/fable-9-activite.html and
+   fable-10-activite-ecrans.html). Opt-in: Frame.init({ look: "champs" }) puts « champs » on <body>; pages that do not ask
+   for it keep the H2 look above. Left, the teacher's side on the light ground: the guide's sentence is the headline (no
+   bubble), the guide stands on a lilac field of her own. Right, the class: one pale mint field; white paper for what gets
+   printed; the way on is one deep green button (mint does not show on pale mint). Asides to the guide: plain links, or one
+   « Une question ? » button that opens them (Frame.init({ ask: "…" })). ---------- */
+body.champs .tutor { background: var(--page); }
+body.champs .bubble { margin-top: clamp(10px, 2vh, 20px); padding: 0; border-radius: 0; background: none; }
+body.champs .bubble::after { display: none; }
+body.champs .bubble .who { font-size: calc(15 * var(--u)); font-weight: 800; }
+body.champs .bubble .say { margin-top: 2px; font-size: calc(30 * var(--u)); line-height: 1.06; letter-spacing: -.03em; }
+body.champs .bubble .more { margin-top: 10px; font-size: calc(14.5 * var(--u)); }
+body.champs .replies { gap: 6px 20px; margin-top: 16px; }
+body.champs .replies .lead { display: none; }
+body.champs .replies .chip { min-height: 36px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--violet); font-size: calc(15 * var(--u));
+  text-decoration: underline 2px #C9A3FF; text-underline-offset: 5px; }
+body.champs .replies .chip:hover { background: none; color: var(--violet); text-decoration-color: var(--violet); }
+body.champs .replies .askbtn { min-height: 44px; padding: 0 16px; border: 1.5px solid #C9A3FF; border-radius: 10px; background: #fff; color: var(--violet);
+  font: 600 calc(15 * var(--u)) Inter, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+body.champs .replies .askbtn:hover { border-color: var(--violet); }
+body.champs .replies .askbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s var(--ease); }
+body.champs .replies .askbtn[aria-expanded="true"] svg { rotate: 180deg; }
+body.champs .replies .asklist { flex: 1 1 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 16px; border: 1.5px solid #C9A3FF; border-radius: 10px; background: #fff; width: fit-content; }
+body.champs .replies .asklist[hidden] { display: none; }
+/* the guide in one fixed place, whatever the text's length (user, 27 Nov 2026); a long text (an answer to « Une question ? »)
+   passes in front of her on the page's ground, so it stays readable */
+body.champs .guide { top: 68%; }   /* under the longest text of the frame (the guide's story on « ? Pourquoi ») */
+body.champs .guide img { --h: min(72vh, 620px); }
+/* a long text on a short screen (30 Nov 2026): the guide leaves the column for that screen and sits small beside her name */
+.bubble .who .mini { display: none; }
+body.champs.crowded .guide { visibility: hidden; }
+body.champs.crowded .bubble .who { display: flex; align-items: center; gap: 10px; }
+body.champs.crowded .bubble .who .mini { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 4%; background: var(--lilac); }   /* a smaller figure, so the place shows her from head to waist */
+body.champs .guide::before { height: 78%; }
+body.champs .bubble { background: var(--page); padding-bottom: 12px; }
+/* what you can ask the guide keeps one place too (user, 27 Nov 2026): at the foot of the text's area, just above her, whatever
+   the sentence's length; « Une question ? » opens its list upwards. A long sentence is set smaller (frame.js, « long »). */
+body.champs .bubble { display: flex; flex-direction: column; min-height: calc(68% - clamp(96px, 13vh, 124px)); }
+body.champs .bubble .say.long { font-size: calc(22 * var(--u)); line-height: 1.12; letter-spacing: -.02em; }
+body.champs .replies { margin-top: auto; padding-top: 14px; }
+body.champs .replies.door { flex-direction: column-reverse; flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+body.champs .replies.door { position: relative; }
+body.champs .replies.door .asklist { position: absolute; left: 0; bottom: calc(100% - 8px); z-index: 4; box-shadow: 0 8px 22px rgba(96, 15, 189, .14); }   /* a menu over the text: the button does not move */
+body.champs .guide::before { content: ""; position: absolute; right: 0; bottom: 0; width: 70%; height: 62%; border-radius: 16px 0 0 0; background: var(--lilac); }
+body.champs .desk { background: var(--g-tint); border-left: 0; }
+body.champs .card-consigne { background: #fff; box-shadow: 0 8px 22px rgba(11, 81, 77, .16); rotate: .8deg; }
+body.champs .paper { box-shadow: 0 8px 22px rgba(11, 81, 77, .16); }
+body.champs .f-next { min-height: 56px; padding: 0 26px; background: var(--g-deep); color: #fff; font-size: calc(18 * var(--u)); }
+body.champs .f-next:hover { background: #093F3C; }
+body.champs .f-next:disabled { background: rgba(11, 81, 77, .14); color: var(--g-deep); }
+body.champs .f-next small { font-size: .78em; font-weight: 600; opacity: .85; }
+body.champs .tool { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 5px; }
+body.champs .tool:hover { text-decoration-thickness: 2px; }
+@media (max-width: 1400px) { body.champs .f-next small { display: none; } }
+/* a short laptop screen: the guide's place is lower and the long texts smaller, so her story still ends above her.
+   690 px inside the player (4 Dec 2026, UI review 1; before: 760, which a 1280×800 window already was) */
+@media (max-height: 690px) and (min-width: 761px) {
+  body.champs .guide { top: 76%; }
+  body.champs .bubble { min-height: calc(76% - 96px); }
+  body.champs .bubble .say { font-size: calc(26 * var(--u)); }
+  body.champs .bubble .more { font-size: max(15px, calc(13.5 * var(--u))); line-height: 1.36; } body.champs .bubble .more p + p { margin-top: 6px; }
+}   /* a laptop: the next step's name alone */
+@media (max-width: 760px) { body.champs .desk { border-top: 0; } body.champs .bubble { min-height: 0; } }
+
+/* ---------- « Pour toi » (27 Nov 2026; mockup site/design/mockups/fable-11-video-quiz.html; the user: « pale lilac »):
+   look "champs toi". What is for the teacher (a video, slides, cards, a quiz) sits on pale lilac, where the class side of
+   the activities is pale mint. Same rules as before: the guide gives the instruction, steps aside, comes back at the end. ---------- */
+body.toi .desk { background: var(--lilac-tint); }
+body.toi .paper, body.toi .card-consigne { box-shadow: 0 10px 26px rgba(96, 15, 189, .12); }
+body.toi.narrow .bubble .say { font-size: calc(26 * var(--u)); }
+body.toi.narrow .guide img { --h: min(66vh, 580px); }
+/* a quiz on its sheet (mockup 11): one question, large; the answers as rows between hairlines */
+body.toi .qsheet { width: min(100%, 980px); padding: clamp(20px, 3.8vh, 34px) clamp(20px, 3.2vw, 44px); }
+/* big screens (7 Dec 2026, layout check: a quiz used 17 % of a 2560 px screen): the sheet grows as a whole, its text with it */
+@media (min-width: 1500px) and (min-height: 850px) { body.toi .qsheet { zoom: 1.1; } }
+@media (min-width: 1900px) and (min-height: 1000px) { body.toi .qsheet { zoom: 1.25; } }
+@media (min-width: 2300px) and (min-height: 1300px) { body.toi .qsheet { zoom: 1.5; } }
+body.toi .qsheet h2 { font-size: calc(27 * var(--u)); line-height: 1.14; font-weight: 800; letter-spacing: -.025em; }
+body.toi .qsheet .answers:not(.scale) { gap: 0; border-top: 1.5px solid var(--hair); }
+body.toi .qsheet .answers:not(.scale) .ans { min-height: 60px; padding: 8px 14px 8px 8px; border: 0; border-bottom: 1.5px solid var(--hair); border-radius: 0; font-size: calc(17 * var(--u)); font-weight: 400; }
+body.toi .qsheet .answers:not(.scale) .ans b { background: none; border: 2px solid var(--g-deep); }
+body.toi .qsheet .answers:not(.scale) .ans:hover:not(:disabled) { background: var(--g-tint); }
+body.toi .qsheet .answers:not(.scale) .ans.right, body.toi .qsheet .answers:not(.scale) .ans.chosen { background: var(--g-tint); font-weight: 600; color: var(--g-deep); }
+body.toi .qsheet .answers:not(.scale) .ans.right b, body.toi .qsheet .answers:not(.scale) .ans.chosen b { background: var(--g-deep); color: #fff; }
+body.toi .qsheet .answers.scale .ans { min-height: 76px; }
+
+/* phones, and very low windows (200 % zoom: 4 Dec 2026): one column, the guide's bubble above the desk, no figure */
+@media (max-width: 760px), (max-height: 520px) {
+  :root { --u: 1px; }   /* phones keep the sizes they had: the big text is for laptops and monitors */
+  body { overflow: auto; }
+  .stage, body.narrow .stage, body.aside .stage { height: auto; grid-template-columns: 1fr; }
+  body.aside .tutor { display: none; }
+  .guide { display: none; }
+  .tutor { padding-bottom: 14px; }
+  .desk { border-left: 0; border-top: 1px solid var(--hair); padding-bottom: 24px; }
+  .f-next { position: sticky; bottom: 12px; margin: 0 16px 16px auto; display: flex; width: fit-content; }
+  .f-prev { position: fixed; right: auto !important; left: 16px; bottom: 12px; background: #fff; }
+}
+
+/* tablets held upright (4 Dec 2026, tablet check): two side-by-side columns left the game 370 px wide.
+   - classroom steps: the game takes the whole width, the « Pour toi » cards go under it (scrolling there if needed);
+   - the guide's own screens in the activities, and the teacher's pages: a narrower guide column.
+   « html » in the selectors: these must win over each activity's own two-column rules, loaded after this file. */
+@media (orientation: portrait) and (min-width: 761px) and (max-width: 1100px) {
+  html body.stepmode .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  html body.stepmode .desk { grid-column: 1; grid-row: 1; }
+  html body.stepmode .tutor { grid-column: 1; grid-row: 2; height: 30vh; overflow: auto; justify-content: flex-start; border-left: 0; border-top: 1px solid var(--hair); padding-top: 14px; }
+  html body.stepmode .f-next { right: clamp(18px, 3vw, 40px); bottom: calc(30vh + 14px); }
+  html body.stepmode .undo { bottom: calc(30vh + 14px); }   /* the activities' back arrow, beside the green button, above the cards */
+  html body.stepmode .desk > * { max-width: 100%; min-width: 0; }   /* nothing wider than the screen (layout check, 7 Dec 2026) */
+  html body.stepmode .rolebar { flex-wrap: wrap; row-gap: 6px; }    /* the roles' path on two lines when needed (it was 896 px wide) */
+  html body.champs:not(.stepmode):not(.toi) { --gw: 300px; }
+  html body.toi:not(.aside) .stage { grid-template-columns: minmax(250px, 34%) minmax(0, 1fr); }
+}
+/* « Avant la séance » on a tablet or a small laptop (7 Dec 2026, layout check: it scrolled by about 100 px at 1024×768): the list
+   gets the whole width, the picture and the PDF buttons go in a row above it ( « html » to win over each activity's rules) */
+@media (max-width: 1100px) and (min-width: 761px) {
+  html body.champs .desk .prep { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html body.champs .desk .prep > .side { order: -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 0; padding-bottom: 0; }
+  html body.champs .desk .prep > .side .thumbs { flex-direction: row; }
+  html body.champs .desk .prep > .side .thumbs { flex-wrap: nowrap; }
+  html body.champs .desk .prep > .side .thumb { padding: 4px 10px 4px 4px; rotate: none; font-size: calc(13.5 * var(--u)); }
+  html body.champs .desk .prep > .side .thumb img { width: 48px; }   /* smaller previews: the row stays on one or two lines */
+  html body.champs .desk .prep > .side .rgrid { grid-template-columns: repeat(4, 84px); max-width: none; width: auto; }   /* Parcours: the four role cards on one line, small */
+  html body.champs .desk .prep > .side:has(.rgrid) { flex-wrap: nowrap; align-items: center; }
+  html body.champs .desk .prep > .side:has(.rgrid) .pdfs { flex-direction: column; align-items: flex-start; }   /* its two PDF buttons beside the cards */
+}
+@media (max-width: 1100px) and (min-width: 761px) and (max-height: 800px) {   /* and short: the list and the Consigne a little tighter */
+  html body.champs .desk .prep .mat ul { font-size: calc(14 * var(--u)); line-height: 1.32; }
+  html body.champs .desk .prep .mat li { padding-block: 3px; }
+  html body.champs .desk.prepdesk > .notice, html body.champs .desk > .notice { font-size: calc(14.5 * var(--u)); }
+}
+
+/* tablets, both ways (4 Dec 2026, tablet check): on the guide's own screens in the activities (« Pourquoi », « Ta séance »),
+   room under the content, so nothing stays under the green button (the step screens have it already: their row of tools) */
+@media (min-width: 761px) and (max-width: 1100px) {
+  html body.champs:not(.toi):not(.stepmode) .desk { padding-bottom: 84px; }
+  html body.champs:not(.toi):not(.stepmode) .desk > * { flex-shrink: 0; }   /* a block too tall makes the desk scroll, instead of spilling over what follows */
+}
+
+/* touch screens (UI review, 26 Nov 2026): the reply chips and small tools at least 44 px */
+@media (pointer: coarse) { .replies .chip, .chip, .tool { min-height: 44px; } }
+
+/* ---------- The step screen of the classroom activities, layout « B » (user, 27 Nov 2026 evening: « the top text seems
+   small… that panel can have a better layout… things feel a bit disconnected », then « I like B »): the sentence larger, and
+   the sentence, the Consigne and the roles' path centred above the game. The robots also centre the whole group in the height
+   (in their own pages); the games that fill the height (La Machine à Histoires, Parcours, Identif'IA) keep it. ---------- */
+body.champs .desk.stepdesk > .cons-slot { text-align: center; }
+body.champs .desk.stepdesk > .rolebar { justify-content: safe center; }   /* safe: on a narrow window the path starts at the left edge instead of being cut */
+body.champs .desk.stepdesk .cons-slot > .now { margin-inline: auto; max-width: 30em; font-size: calc(36 * var(--u)); line-height: 1.08; text-wrap: balance; }
+body.champs .desk.stepdesk .cons-slot > .now.long { max-width: 34em; font-size: calc(30 * var(--u)); }
+body.champs .desk.stepdesk .notice { margin-inline: auto; max-width: 60em; font-size: calc(19 * var(--u)); text-wrap: balance; }
+body.champs .desk.stepdesk .notice .lab { font-size: calc(14 * var(--u)); }
+@media (max-height: 800px) and (min-height: 691px) and (min-width: 761px) {   /* laptops (4 Dec 2026): the sentence a little larger than on short screens, the Consigne as there, so the game keeps its room */
+  body.champs .desk.stepdesk .cons-slot > .now { font-size: calc(27 * var(--u)); } body.champs .desk.stepdesk .cons-slot > .now.long { font-size: calc(23 * var(--u)); }
+  body.champs .desk.stepdesk .notice { font-size: calc(15.5 * var(--u)); } body.champs .desk.stepdesk .notice .lab { font-size: calc(13 * var(--u)); }
+}
+@media (max-height: 800px) and (max-width: 1100px) and (min-width: 761px) {   /* a tablet held sideways (7 Dec 2026, layout check): the sentence as on short screens, the game keeps its room */
+  html body.champs .desk.stepdesk .cons-slot > .now { font-size: calc(24 * var(--u)); } html body.champs .desk.stepdesk .cons-slot > .now.long { font-size: calc(20 * var(--u)); }
+  html body.champs .desk.stepdesk .notice { font-size: calc(15 * var(--u)); } html body.champs .desk.stepdesk .notice .lab { font-size: calc(13 * var(--u)); }
+  html body.champs .desk.stepdesk .pgm li { font-size: calc(13.5 * var(--u)); line-height: 1.3; padding-block: 2px; }   /* Robot dessine 2's program: one line per instruction */
+}
+@media (max-height: 690px) and (min-width: 761px) {   /* short laptop screens: no room for a larger sentence, it keeps its size of before */
+  body.champs .desk.stepdesk .cons-slot > .now { font-size: calc(25 * var(--u)); } body.champs .desk.stepdesk .cons-slot > .now.long { font-size: calc(20 * var(--u)); }
+  body.champs .desk.stepdesk .notice { font-size: calc(15.5 * var(--u)); } body.champs .desk.stepdesk .notice .lab { font-size: calc(13 * var(--u)); }
+}
+
+/* « Pour toi » cards: a carousel inside the card (user, 27 Nov 2026: « maybe as a carousel in the card? », « the card shouldn't
+   change dimension and the points should be below the idea »). The slides lie in one grid cell, only the current one visible, so
+   the card keeps the height of the longest; ‹ • • • › centred under it. No box, no line. The open card may use the column's height. */
+body.champs .eb { max-height: calc(100vh - 250px); }
+.eb .slides { display: grid; } .eb .slide { grid-area: 1 / 1; } .eb .slide.off { visibility: hidden; }
+.eb .carnav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.eb .carnav button { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(11, 81, 77, .4); background: #fff; color: var(--g-deep); font: 700 18px/1 Inter, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.eb .carnav button:hover:not(:disabled) { border-color: var(--g-deep); }
+.eb .carnav button:disabled { opacity: .3; cursor: default; }
+.ec.co .eb .carnav button { border-color: rgba(96, 15, 189, .4); color: var(--violet); }
+.eb .dots { display: flex; gap: 5px; } .eb .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(11, 81, 77, .25); } .eb .dots i.on { background: var(--g-deep); }
+.ec.co .eb .dots i { background: rgba(96, 15, 189, .22); } .ec.co .eb .dots i.on { background: var(--violet); }
+@media (pointer: coarse) { .eb .carnav button { width: 44px; height: 44px; } }
+@media (max-height: 760px) and (min-width: 761px) {   /* short laptop screens: the open card a size smaller, so it is read without scrolling */
+  body.champs .eb { max-height: calc(100vh - 170px); padding-bottom: 10px; font-size: calc(13.5 * var(--u)); line-height: 1.34; }
+  body.champs .eb h4 { margin-top: 6px; font-size: calc(12.5 * var(--u)); } body.champs .eb .q { font-size: calc(15.5 * var(--u)); } body.champs .eb p + p { margin-top: 3px; }
+  .eb .carnav { margin-top: 4px; } .eb .carnav button { width: 28px; height: 28px; }
+  body.champs .eh { padding-top: 9px; padding-bottom: 9px; } body.champs .et { font-size: calc(14 * var(--u)); } body.champs .cards { gap: 5px; }
+  body.champs.stepmode .tutor { padding-top: 8px; padding-bottom: 8px; }
+}
+/* the open card takes all the height the « Pour toi » column has left (27 Nov 2026, with the carousel: a card keeps the height
+   of its longest slide); only what is still longer scrolls inside the card */
+@media (min-width: 761px) {
+  body.champs.stepmode #cards { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+  body.champs.stepmode #cards > .chead, body.champs.stepmode #cards > .ec:not(.open) { flex: none; }
+  body.champs.stepmode #cards > .ec.open { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.champs.stepmode #cards > .ec.open > .eh { flex: none; }
+  body.champs.stepmode #cards > .ec.open > .eb { flex: 0 1 auto; min-height: 0; max-height: none; }
+}
+
+/* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-*.md; her « yes, all eight »):
+   « Pour toi » starts at the top of its column, about level with the sentence on the left, instead of floating in the middle
+   (it jumped ~160 px when a card opened); outside the player the step dots keep their own room above it.
+   The outlines of the back arrow, the outlined buttons and the carousel arrows reach 3:1 (they were about 2:1). */
+@media (min-width: 761px) {
+  body.champs.stepmode .tutor { justify-content: flex-start; padding-top: clamp(40px, 8vh, 96px); }
+  body.champs.stepmode:not(.inbar) .tutor { padding-top: max(96px, clamp(40px, 8vh, 96px)); }
+}
+@media (max-height: 760px) and (min-width: 761px) { body.champs.stepmode.inbar .tutor { padding-top: 24px; } }
+@media (min-width: 761px) { body.champs.stepmode .tutor:has(#cards .ec.open) { padding-top: 16px; } body.champs.stepmode:not(.inbar) .tutor:has(#cards .ec.open) { padding-top: 96px; } }   /* a card open: the column starts near the top, so a long card has the room (it moves up ~50 px, not the 160 px of before) */
+body.champs .undo, body.champs .desk .side .tool, .eb .carnav button { border-color: rgba(11, 81, 77, .65); }
+.ec.co .eb .carnav button { border-color: rgba(96, 15, 189, .6); }
+@media (max-height: 760px) and (min-width: 761px) { body.champs.stepmode .tutor:has(#cards .ec.open) { padding-top: 6px; } }   /* short laptop screens: every pixel for the open card */
+/* tablets held sideways (UI review, 27 Nov 2026: at 1024×768 the sentence was 41 px and the game had no room): a smaller
+   sentence and Consigne up to 1180 px wide */
+@media (max-width: 1180px) and (min-width: 761px) {
+  body.champs .desk.stepdesk .cons-slot > .now { font-size: calc(26 * var(--u)); }
+  body.champs .desk.stepdesk .cons-slot > .now.long { font-size: calc(22 * var(--u)); }
+  body.champs .desk.stepdesk .notice { font-size: calc(16 * var(--u)); }
+}
+@media (max-width: 1100px) and (min-width: 901px) { body.champs .desk .prep { grid-template-columns: minmax(0, 1fr) minmax(200px, 260px); } }   /* « Avant la séance » on a tablet held sideways: two columns kept, not one long list */

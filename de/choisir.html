@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP IA · Wähle deine Fragen</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="choisir.css">
+</head>
+<body class="choose-page">
+
+<a class="skip" href="#contenu">Zum Inhalt springen</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="DEEP IA, Startseite">DEEP <span>IA</span></a>
+    <nav aria-label="Website">
+      <a href="./#projet">Das Projekt</a>
+      <a href="connexion.html">Anmelden</a>
+    </nav>
+  </div>
+</header>
+<div class="first-bar"><div class="wrap"><nav class="first" id="first" aria-label="Erste Schritte" hidden></nav></div></div>
+
+<main id="contenu" class="choose">
+  <div class="wrap">
+    <div class="hello" id="hello" hidden><img src="images/claudia-salue.png" alt=""><img src="images/leo-ouvre.png" alt="">
+      <p><b>Claudia und Léo, Lehrpersonen</b> Willkommen bei DEEP IA! Jede Frage hat ihre Begleitperson, eine Lehrperson wie du. Wähle zuerst deine Fragen.</p></div>
+    <h1 class="choose-title">Wähle mindestens drei Fragen</h1>
+    <p class="choose-lead">Klicke auf eine Frage, um zu sehen, was sie enthält, und füge sie hinzu. Die Nummer auf der Karte ist ihr Platz auf deinem Weg.</p>
+    <ul class="facts" id="facts"></ul>
+
+    <ul class="qgrid" id="questions" aria-describedby="count"></ul>
+  </div>
+</main>
+
+<aside class="tray" aria-label="Dein Weg">
+  <div class="wrap tray-in">
+    <div class="tray-path">
+      <p class="tray-title"><b>Dein Weg</b> <span id="count" aria-live="polite">Wähle 3 Fragen zum Starten</span></p>
+      <ol class="tray-list" id="path"></ol>
+    </div>
+    <button type="button" class="btn" id="go" aria-disabled="true">Meinen Weg ansehen
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</aside>
+
+<dialog class="ov" id="ov" aria-labelledby="ov-t"><div class="ov-in" id="ov-in"></div></dialog>
+
+<script src="parcours.js"></script>
+<script src="choisir.js"></script>
+<script src="config.js" defer></script>
+<script src="relecture.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test your knowledge: the foundations of AI</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* « Teste tes connaissances » in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html), like the text's quiz:
+     Anne introduces it, steps aside while the teacher answers (the feedback is on the sheet), comes back at the end.
+     Three kinds of questions: self-assessment (1 to 5), opinion (no right answer), and questions with a right answer. */
+  .desk { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+  .qsheet { width: min(100%, 780px); padding: clamp(18px, 3vh, 28px) clamp(18px, 3vw, 30px); rotate: -.4deg; }
+  .qsheet .n { font-size: 14px; font-weight: 700; color: var(--soft); }
+  .qsheet h2 { margin: 6px 0 clamp(14px, 2.4vh, 22px); font-size: clamp(1.15rem, 2.9vh, 1.5rem); line-height: 1.25; color: var(--g-deep); text-wrap: balance; }
+  .answers { display: grid; gap: 10px; }
+  .ans { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--hair);
+         background: #fff; font: 600 16px/1.3 Inter, sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
+  .ans b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--g-tint); color: var(--g-deep); font-weight: 800; }
+  .ans:hover:not(:disabled) { border-color: var(--g-deep); }
+  .ans:disabled { cursor: default; }
+  .ans.wrong { color: var(--soft); border-style: dashed; text-decoration: line-through; }
+  .ans.wrong b { background: var(--hair); color: var(--soft); }
+  .ans.right, .ans.chosen { background: var(--g-main); border-color: var(--g-main); color: var(--g-deep); }
+  .ans.right b, .ans.chosen b { background: #fff; }
+  /* self-assessment: five points in a row, the two ends written under them */
+  .answers.scale { grid-template-columns: repeat(5, 1fr); }
+  .answers.scale .ans { grid-template-columns: 1fr; justify-items: center; min-height: 64px; padding: 10px; }
+  .answers.scale .ans b { width: 40px; height: 40px; font-size: 18px; }
+  .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); }
+  .comment { display: block; margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--g-deep); }
+  .comment[hidden] { display: none; }
+  .comment textarea { display: block; box-sizing: border-box; width: 100%; height: 72px; margin-top: 6px; padding: 10px 12px; border: 1.5px solid var(--hair); border-radius: 10px;
+                      font: 400 15px/1.4 Inter, sans-serif; color: var(--ink); resize: none; }
+  .fb { display: flex; align-items: center; gap: 14px; margin-top: 14px; min-height: 48px; }
+  .fb[hidden] { display: none; }
+  .fb p { flex: 1; }
+  .dots { display: flex; gap: 8px; align-items: center; }
+  #dots { display: inline-flex; gap: 6px; align-items: center; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--g-deep); }
+  .dots i.ok { background: var(--g-deep); } .dots i.on { background: var(--g-main); width: 15px; height: 15px; }
+  .dots .prev { margin-right: 10px; }
+  .seen { margin-left: 10px; font-size: 14px; font-weight: 700; color: var(--g-deep); }
+  /* « Voir le bilan » (4 Dec 2026, Emilie: « rien ne se passe »): Claudia's summary appeared in her column only, the sheet
+     stayed as it was. Now the sheet gives way to the summary: the score at the first try, and the ways on. */
+  .bilan { text-align: center; padding: clamp(28px, 5vh, 56px) clamp(24px, 4vw, 56px); }
+  .bilan h2 { margin: 0; font-size: calc(30 * var(--u, 1px)); font-weight: 800; color: var(--g-deep); }
+  .bilan .score { margin: 14px 0 4px; font-size: calc(56 * var(--u, 1px)); font-weight: 800; letter-spacing: -.03em; color: var(--g-deep); line-height: 1; }
+  .bilan p { margin: 6px 0 0; font-size: calc(18 * var(--u, 1px)); }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" aria-label="Test your knowledge">
+    <div class="qsheet paper bilan" id="bilan" hidden><h2>Your summary</h2><p class="score" id="bilan-score"></p><p id="bilan-text"></p></div>
+    <div class="qsheet paper" id="sheet">
+      <span class="n" id="count"></span><h2 id="question"></h2>
+      <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
+      <label class="comment" id="comment" hidden><span id="comment-label"></span><textarea id="comment-text" maxlength="250"></textarea></label>
+      <div class="fb feedback" id="fb" hidden><p id="fb-text"></p><button type="button" class="chip go" id="next"></button></div>
+    </div>
+    <div class="dots"><button type="button" class="tool prev" id="prev" aria-label="Previous question"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id="dots" aria-hidden="true"></span><span class="seen" id="seen" hidden>Finished ✓</span></div>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifie seulement cette partie.
+   answers : les quatre réponses (A, B, C, D) ; right : la lettre de la bonne réponse
+   good    : le message quand c'est juste ; bad : le message quand c'est faux
+   (pour un message propre à une mauvaise réponse : badFor: { B: "…" })
+   Auto-évaluation sur 5 points (pas comptée dans le score) : id = le numéro du questionnaire, statement = l'affirmation, scale = les deux extrémités
+   Question d'opinion (pas de bonne réponse, pas comptée dans le score) : survey: true, good = le message après le choix,
+   comment: "…" = une case de commentaire libre sous les réponses, avec ce titre
+   ============================================================ */
+const QUESTIONS = [
+  { id: "Q4", statement: "I can explain how rule-based systems differ from machine learning systems.", scale: ["Strongly disagree", "Strongly agree"] },
+  { id: "Q5", statement: "The different AIs rely on one single technology.", scale: ["Strongly disagree", "Strongly agree"] },
+  { id: "Q6", statement: "Rule-based systems are an example of how computers can reason.", scale: ["Strongly disagree", "Strongly agree"] },
+
+  { question: "What is the main subject of computer science?",
+    answers: ["The making and design of computers.",
+              "The automatic processing of information by machines.",
+              "Programming, and programming alone.",
+              "The imitation of human intelligence by machines."],
+    right: "B",
+    good: "Right! Computer science processes information automatically; hardware and networks are only its supports.",
+    bad: "Not quite. Computers and programming are tools: computer science is mostly about what we do with information. You can try again!" },
+
+  { question: "Why is an algorithm especially suited to a machine?",
+    answers: ["Because it lets the machine choose the best way to do things.",
+              "Because the machine understands the goal.",
+              "Because it is a series of precise instructions that the machine carries out without needing to understand them.",
+              "Because it adapts by itself to each new situation."],
+    right: "C",
+    good: "Right! Like a recipe, an algorithm is a series of precise instructions. The machine carries them out very fast, without understanding them.",
+    bad: "Not quite. A machine decides nothing and does not understand the goal: it carries out exactly what is written. You can try again!" },
+
+  { question: "Algorithms are everywhere. Which of these statements about algorithms is true?",
+    answers: ["They only concern recent AIs like chatbots.",
+              "They are found in many everyday tools: GPS, news feeds, face unlock.",
+              "They only work when you are connected to the Internet.",
+              "They are only used by scientists and engineers."],
+    right: "B",
+    good: "Right! Route planning, news feeds, unlocking your phone: algorithms are at work in many everyday actions.",
+    bad: "Not quite. Think of everyday actions: finding a route, unlocking your phone… You can try again!" },
+
+  { question: "One program sorts emails with the instruction “if the message contains the word ‘free’, then it is spam”. Another learnt to recognise spam from thousands of emails already sorted by humans. Which sentence best describes the difference?",
+    answers: ["The first follows rules written in advance by a human; the second found its own rules from examples.",
+              "Both work the same way; only the number of emails changes.",
+              "The first is an AI, the second is not.",
+              "The second understands the meaning of emails, the first does not."],
+    right: "A",
+    good: "Right! A rule-based system applies “if… then…” rules written by humans. A machine learning system infers patterns from labelled examples. Neither of them really “understands” the content.",
+    bad: "Not quite. Look at who wrote the rules in each case: a human, or nobody, because they come from the examples. You can try again!" },
+
+  { question: "True or false? “All AIs rely on one and the same technology.”",
+    answers: ["True",
+              "False"],
+    right: "B",
+    good: "Right! The slides present three families of AI: symbolic AI (rules written by humans), statistical AI (probabilities learnt from examples, like spam filters) and connectionist AI (neural networks, deep learning). Each has its strengths and limits.",
+    bad: "Not quite. The slides present several families of AI, which work differently. You can try again!" },
+
+  { question: "In the 1980s, “expert systems” showed one way to make a computer “reason”. Which one?",
+    answers: ["By generating the most probable answer from millions of texts.",
+              "By learning by themselves from large amounts of data.",
+              "By applying, step by step, “if… then…” rules written by specialists.",
+              "By imitating how the neurons of the human brain work."],
+    right: "C",
+    good: "Right! An expert system “reasons” by chaining logical rules written by experts. For example: if the patient has a fever and a cough, then consider a respiratory infection. It is real rule-based reasoning, but it stays mechanical and limited to the cases foreseen.",
+    bad: "Not quite. In the 1980s, machines did not yet learn from massive data: the rules came from specialists. You can try again!" },
+
+  { question: "In class, all the pupils follow the same program to draw a robot. They all get the same drawing, and it is wrong. Where does the error come from?",
+    answers: ["The pupils did not follow the instructions properly.",
+              "The robot made a mistake.",
+              "From an instruction in the program: you find it, rewrite it, then test again.",
+              "The robot wanted to make another drawing."],
+    right: "C",
+    good: "Right! Everyone has the same wrong drawing: so it is the program that produces it. A machine carries out exactly what is written. Finding the faulty instruction, rewriting it and testing again is debugging (Robot Draws).",
+    bad: "Not quite. If everyone gets exactly the same drawing, it is not a mistake in following: look at what is written. You can try again!" },
+
+  { question: "What is an “AI winter”?",
+    answers: ["A period when AI was banned for ethical reasons.",
+              "A phase of stagnating research and falling funding, after promises that were not kept.",
+              "A deliberate pause in research to leave time to regulate AI.",
+              "A period when AI worked well, but the general public was not interested."],
+    right: "B",
+    good: "Right! The first winter comes in the 1970s (Lighthill report, 1973): AI does not keep its promises and funding falls. A second winter follows the end of expert systems, towards the end of the 1980s.",
+    bad: "Not quite. Think of the word “winter”: a period when everything slows down, after great hopes. You can try again!" },
+
+  { question: "During its training, a machine has only seen drawings of grey robots. What is most likely?",
+    answers: ["It will draw robots of every colour, since it knows what a robot is.",
+              "It will rarely draw a robot of another colour: what is missing from the examples rarely comes out.",
+              "It will refuse to draw a robot.",
+              "It will ask for more examples before drawing."],
+    right: "B",
+    good: "Right! The machine finds patterns in the examples it is given. What is not in them rarely comes out. Humans choose the examples, and they are responsible for them (Robot Learns to Draw).",
+    bad: "Not quite. The machine only knows what is in its examples. What was missing from its examples? You can try again!" }
+];
+
+/* Ce que dit Anne avant le quiz, et à la fin */
+const START_Q = "The end-of-module quiz!";
+const START_TEXT = "First, three statements: say how much you agree. Then nine questions to take stock of this module. Don’t worry: if you get it wrong, you can try again.";
+const START_LABEL = "Let’s go";
+const END_Q = "Well done, you have finished the quiz!";
+const END_TEXT = "Rules written by humans or patterns learnt from data: either way, AI calculates; it does not understand the way we do.";
+const NEXT_LABEL = "Back to “The foundations”";   // 27 nov. 2026 : le nom court de la question, comme le lien de la barre du haut ; avant : « Retour à la question »
+const NEXT_URL = "../../play.html?a=Module1/intro-module";
+const AGAIN_LABEL = "Review the quiz";
+
+/* Sur la feuille */
+const SELF = "Self-assessment";
+const NUM = n => `Question ${n}`;
+const NEXT_Q = "Next question";
+const LAST_Q = "See the summary";
+const THANKS = "Thank you for your answer!";
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const LETTERS = ["A", "B", "C", "D"];
+const frame = Frame.init({ guide: "Anne", pose: "anne", look: "champs toi" });
+const { scorm } = frame;
+const bold = t => t.replace(/^(.+?[!.])\s/, "<b>$1</b> ");   // « Exact ! … » → the first words in bold
+
+/* ---------- Progress (unchanged): the letters tried for each question and the comments, kept in suspend_data ----------
+   Learning data: question_1 … = the letters tried, e.g. "B > C"; correct if right the first time.
+   Self-assessment: one line per statement, named by its questionnaire id (e.g. Q4), with the point chosen (1–5).
+   Survey questions: the answer chosen, and question_N_commentaire = the free comment. Score (cmi.core.score.raw) = % of the
+   scored questions right the first time (self-assessment and survey questions don't count). */
+const KEY = QUESTIONS.map(Q => Q.id || Q.right || "s").join("");   // which questions, in which order
+let tried = [], comments = {};
+try {
+  const data = JSON.parse(scorm.get("cmi.suspend_data") || "[]");
+  if (!Array.isArray(data) && data.key === KEY) { tried = data.tried || []; comments = data.comments || {}; }
+} catch {}
+const save = () => scorm.set("cmi.suspend_data", JSON.stringify({ key: KEY, tried, comments }));
+QUESTIONS.forEach((_, i) => { if (!Array.isArray(tried[i])) tried[i] = []; });
+let done = scorm.get("cmi.core.lesson_status") === "completed";
+QUESTIONS.forEach(Q => { if (Q.scale) { Q.survey = true; Q.good = Q.good || THANKS; } });
+const solved = i => QUESTIONS[i].survey ? tried[i].length > 0 : tried[i].includes(QUESTIONS[i].right);
+const SCORED = QUESTIONS.filter(Q => !Q.survey);
+let q = Math.max(0, tried.findIndex((_, i) => !solved(i)));
+if (QUESTIONS.every((_, i) => solved(i))) q = 0;
+let shownAt = Date.now();
+
+/* ---------- Anne ---------- */
+const start = () => frame.talk({ pose: "salue", say: START_Q, more: START_TEXT,
+  replies: [[START_LABEL, () => { frame.aside(true); shownAt = Date.now(); $(".ans")?.focus({ preventScroll: true }); }, true]] });
+
+/* ---------- « Voir le bilan »: the summary on the sheet (4 Dec 2026) ---------- */
+const BILAN_SCORE = (n, of) => `${n}&nbsp;/&nbsp;${of}`;                                           //
+const BILAN_TEXT = (n, of) => n === of ? "All questions right first time!"         //
+  : `${n > 1 ? "questions right" : "question right"} right first time. You can review the quiz whenever you like.`;
+function bilan(on) {
+  const scored = QUESTIONS.map((Q, i) => [Q, i]).filter(([Q]) => Q.right && !Q.survey);
+  const n = scored.filter(([Q, i]) => (tried[i] || [])[0] === Q.right).length;
+  document.getElementById("bilan-score").innerHTML = BILAN_SCORE(n, scored.length);
+  document.getElementById("bilan-text").innerHTML = BILAN_TEXT(n, scored.length);
+  document.getElementById("bilan").hidden = !on; document.getElementById("sheet").hidden = !!on;
+  document.querySelector(".dots").hidden = !!on;
+}
+const end = () => (bilan(true), frame.talk({ pose: "debout", say: END_Q, more: END_TEXT,
+  replies: [...(NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []), [AGAIN_LABEL, () => { show(0); frame.aside(true); }]] }));
+
+/* ---------- The sheet ---------- */
+const drawDots = () => { $("#dots").innerHTML = QUESTIONS.map((_, i) => `<i class="${i === q ? "on" : solved(i) ? "ok" : ""}"></i>`).join(""); };
+function show(n) {
+  bilan(false);
+  q = n;
+  const Q = QUESTIONS[q];
+  const num = QUESTIONS.slice(0, q + 1).filter(x => !x.scale).length;
+  $("#count").textContent = Q.scale ? SELF : NUM(num);
+  $("#question").innerHTML = Q.scale ? Q.statement : Q.question;
+  $("#answers").classList.toggle("scale", !!Q.scale);
+  $("#answers").innerHTML = Q.scale
+    ? [1, 2, 3, 4, 5].map(k => `<button type="button" class="ans" data-letter="${k}" aria-label="${k} of 5"><b>${k}</b></button>`).join("")
+      + `<div class="ends" aria-hidden="true"><span>1 = ${Q.scale[0]}</span><span>5 = ${Q.scale[1]}</span></div>`
+    : Q.answers.map((a, k) => `<button type="button" class="ans" data-letter="${LETTERS[k]}"><b>${LETTERS[k]}</b><span>${a}</span></button>`).join("");
+  tried[q].forEach(l => mark(l));
+  if (solved(q)) feedback(Q.good, true); else $("#fb").hidden = true;
+  $("#comment").hidden = !Q.comment;
+  if (Q.comment) { $("#comment-label").textContent = Q.comment; $("#comment-text").value = comments[q] || ""; }
+  drawDots();
+  $("#prev").disabled = q === 0;
+  $("#seen").hidden = !done;
+  shownAt = Date.now();
+}
+function mark(letter) {
+  const Q = QUESTIONS[q], b = $(`.ans[data-letter="${letter}"]`), right = Q.survey || letter === Q.right;
+  if (!b) return;
+  b.classList.add(Q.survey ? "chosen" : right ? "right" : "wrong"); b.disabled = true;
+  if (right) document.querySelectorAll(".ans").forEach(x => x.disabled = true);
+}
+function feedback(text, good) {
+  const last = q === QUESTIONS.length - 1;
+  $("#fb").hidden = false; $("#fb").classList.toggle("no", !good);
+  $("#fb-text").innerHTML = QUESTIONS[q].survey ? text : bold(text);
+  frame.status($("#fb-text").textContent);   // read aloud (4 Dec 2026, accessibility review S8: the box appears, so it was often not read)
+  $("#next").hidden = !good;
+  $("#next").innerHTML = `${last ? LAST_Q : NEXT_Q}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+}
+
+$("#answers").addEventListener("click", e => {
+  const b = e.target.closest(".ans"); if (!b || b.disabled) return;
+  frame.aside(true);
+  const Q = QUESTIONS[q], letter = b.dataset.letter, right = Q.survey || letter === Q.right;
+  tried[q].push(letter);
+  mark(letter);
+  feedback(right ? Q.good : (Q.badFor?.[letter] || Q.bad), right);
+  if (Q.scale) scorm.record(Q.id, letter, { type: "likert", latency: (Date.now() - shownAt) / 1000 });
+  else if (Q.survey) scorm.record(`question_${q + 1}`, letter, { type: "likert", latency: (Date.now() - shownAt) / 1000 });
+  else scorm.record(`question_${q + 1}`, tried[q].join(" > "), {
+    type: "choice", result: right ? (tried[q].length === 1 ? "correct" : "wrong") : "wrong",
+    latency: (Date.now() - shownAt) / 1000 });
+  save();
+  const firstTry = SCORED.filter(Qi => tried[QUESTIONS.indexOf(Qi)][0] === Qi.right).length;
+  scorm.set("cmi.core.score.min", "0"); scorm.set("cmi.core.score.max", "100");
+  scorm.set("cmi.core.score.raw", String(Math.round(firstTry / SCORED.length * 100)));
+  if (!done && QUESTIONS.every((_, i) => solved(i))) { done = true; scorm.set("cmi.core.lesson_status", "completed"); }
+  scorm.commit();
+  drawDots();
+  $("#seen").hidden = !done;
+  if (right) $("#next").focus({ preventScroll: true });
+});
+// Free comment of a survey question: saved when the teacher leaves the box
+$("#comment-text").addEventListener("change", e => {
+  comments[q] = e.target.value.trim();
+  scorm.record(`question_${q + 1}_commentaire`, comments[q] || "—");
+  save(); scorm.commit();
+});
+$("#prev").addEventListener("click", () => q > 0 && show(q - 1));
+$("#next").addEventListener("click", () => { if (q === QUESTIONS.length - 1) { end(); frame.aside(false); } else show(q + 1); });
+
+/* First visit: Anne introduces; coming back in the middle: straight to the question; already done: her summary */
+show(q);
+if (done) end();
+else { start(); if (tried.some(t => t.length)) frame.aside(true); }
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

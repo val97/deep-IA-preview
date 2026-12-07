@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Draws 2</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* Robot dessine 2 in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html). Anne stays beside the work and
+     reacts to every move. 8 screens: ? Pourquoi (her story, the notions) · Avant la séance (the plan, the program card,
+     the two roles) · the 5 steps · ✓ Fin (the takeaways; « Ce que l'activité simplifie » from a button).
+     The games and the data are the same as before; « Pour toi » is answered in Anne's bubble. */
+  .desk { display: flex; flex-direction: column; gap: 14px; overflow: auto; --sh: clamp(220px, calc(100vh - 360px), calc(380 * var(--u))); }
+  .desk h2.dt { font-size: calc(15 * var(--u)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--violet); }
+  .pt { font-size: calc(13 * var(--u)); font-weight: 700; color: var(--soft); margin-bottom: 6px; }
+  .card-consigne { align-self: flex-start; max-width: 560px; }
+  .board { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }   /* few items: centred in the desk (layout brief, 26 Nov 2026) */
+  .duo { display: flex; gap: clamp(14px, 2vw, 24px); align-items: flex-start; justify-content: center; }
+  .duo > * { min-width: 0; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1 1 300px; max-width: calc(400 * var(--u)); }
+  .ask { font-weight: 700; color: var(--g-deep); }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--g-deep); background: #fff; color: var(--g-deep); font: 600 calc(15 * var(--u))/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
+  .opt:hover { background: var(--g-tint); }
+  .opt.no { border-style: dashed; color: var(--soft); border-color: var(--soft); text-decoration: line-through; cursor: default; }
+  /* the program card */
+  .pgm { list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 4px; }
+  .pgm li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: calc(14.5 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .pgm code { font: 800 calc(13 * var(--u)) Inter, sans-serif; color: var(--g-deep); }
+  .pgm li.done { color: var(--ink); }
+  .pgm li.now { color: var(--g-deep); font-weight: 700; background: var(--g-tint); outline: 2px solid var(--violet); }
+  .pgm li.diff { background: #FFF4C2; color: var(--ink); }
+  .pgm li.pick { cursor: pointer; } .pgm li.pick:hover, .pgm li.pick:focus-visible { outline: 2px solid var(--violet); }
+  .pgm li.no { text-decoration: line-through; color: var(--soft); background: none; }
+  .pgm li.chosen { outline: 2.5px solid var(--violet); }
+  .pgm li.fixed { background: var(--g-tint); color: var(--g-deep); font-weight: 700; }
+  .pgm.small li { font-size: calc(13.5 * var(--u)); padding: 4px 8px; }
+  /* steps 2 and 4 (27 Nov 2026): the answers in two columns beside each other, so the program card, the question and the
+     answers stay on one screen under the sentence and the Consigne */
+  .col { max-width: calc(480 * var(--u)); }
+  .col .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* short laptop screens (27 Nov 2026): with the sentence and the Consigne above the game, the program card and its answers
+     are packed tighter so steps 2 and 4 keep one screen (up to 920 px high since layout « B » made the sentence larger) */
+  @media (max-height: 920px) and (min-width: 761px) {
+    .pgm { gap: 1px; padding: 6px 10px; } .pgm li, .pgm.small li { padding: 2px 8px; }
+    .col { gap: 8px; } .opts { gap: 6px; } .opt { min-height: 40px; padding: 4px 12px; }
+  }
+  /* the drawings */
+  .sheet { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; }
+  .sheet > b { font-size: calc(13 * var(--u)); color: var(--soft); }
+  .sheet .paper { padding: 8px; display: grid; place-items: center; }
+  .sheet svg, .sheet img { display: block; height: var(--sh); width: auto; max-width: 100%; }
+  .sheet.mid svg, .sheet.mid img { height: calc(var(--sh) * .78); }
+  .sheet.model .paper { rotate: -.6deg; }
+  .sheets { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  /* a tablet held sideways or a small laptop (7 Dec 2026, layout check: steps 3–5 scrolled by up to 135 px at 1024×768): the
+     program gets more width so its lines stop wrapping, the robot's drawing a little less */
+  @media (max-width: 1100px) and (min-width: 761px) { .duo > .col { flex: 1 1 400px; max-width: none; } .duo > .sheets { flex: 0 1 220px; } }
+  @media (min-width: 761px) { .sheets { flex-wrap: nowrap; } .sheets > * { min-width: 0; } }   /* the model and the drawing stay side by side and shrink, never a second row (layout brief, 26 Nov 2026) */
+  .sheethint { width: calc(var(--sh) * .88); height: var(--sh); display: grid; place-items: center; text-align: center; color: var(--soft); padding: 20px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* step 1: the discussion */
+  .drops { display: grid; gap: 10px; max-width: 720px; }
+  .drop { border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; }
+  .drop.seen { border-color: var(--g-main); }
+  .drop > button { width: 100%; display: grid; grid-template-columns: 1fr 24px; align-items: center; gap: 4px 10px; padding: 12px 16px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+  .drop > button small { grid-column: 1; font-size: calc(13 * var(--u)); font-weight: 700; color: var(--soft); }
+  .drop > button b { grid-column: 1; font-size: calc(17 * var(--u)); color: var(--g-deep); }
+  .drop > button .chev { grid-column: 2; grid-row: 1 / span 2; width: 22px; height: 22px; color: var(--g-deep); transition: transform .2s; }
+  .drop.open > button .chev { transform: rotate(180deg); }
+  .drop .dbody { display: none; padding: 0 16px 14px; }
+  .drop.open .dbody { display: grid; gap: 8px; }
+  .drop .dbody .ask { font-style: italic; font-weight: 600; }
+  .drop .dbody .ans { padding: 8px 12px; border-radius: 8px; background: var(--g-tint); font-size: calc(15 * var(--u)); line-height: 1.45; }
+  .drop .dbody .ans b { display: block; font-size: calc(12 * var(--u)); text-transform: uppercase; letter-spacing: .03em; color: var(--g-deep); }
+  /* step 5: the trace écrite */
+  .trace { padding: 14px 18px; flex: 1; min-width: 280px; }
+  .trace ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: calc(16 * var(--u)); line-height: 1.45; }
+  .trace li.todo { color: var(--soft); }
+  .trace li.new { animation: rise .45s var(--ease) both; }
+  .tshow { padding: 12px 14px; }
+  .tshow img { max-height: calc(var(--sh) * .8); width: auto; max-width: 100%; }
+  .tfix { display: grid; gap: 6px; justify-items: start; font-size: calc(16 * var(--u)); } .tfix del { color: var(--soft); } .tfix b { color: var(--g-deep); }
+  .tfix svg { width: 22px; height: 22px; color: var(--g-deep); }
+  .tpair { display: flex; gap: 12px; } .tpair figure { margin: 0; text-align: center; } .tpair figcaption { font-size: calc(13 * var(--u)); color: var(--soft); }
+  .tpair svg, .tpair img { height: calc(var(--sh) * .5); width: auto; }
+  /* ? Pourquoi: the notions */
+  .notions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .ncard { padding: 18px 20px; } .ncard:nth-child(2) { rotate: .6deg; }
+  .ncard h3 { font-size: calc(21 * var(--u)); color: var(--g-deep); margin-bottom: 6px; } .ncard p { font-size: calc(17 * var(--u)); line-height: 1.45; }
+  .exs { display: grid; gap: 6px; margin-top: 10px; } .ex { padding: 6px 10px; border-radius: 8px; font-size: calc(16 * var(--u)); line-height: 1.4; background: var(--g-tint); }
+  .ex.no { background: var(--lilac-tint); } .ex b { display: block; font-size: calc(12 * var(--u)); text-transform: uppercase; letter-spacing: .03em; color: var(--g-deep); }
+  .ex.no b { color: var(--violet); }
+  .after { font-size: calc(15 * var(--u)); color: var(--soft); }
+  /* Avant la séance */
+  /* the last screen: the lesson as a sheet (26 Nov 2026) */
+  .lesson { --u: clamp(1px, calc(.08px + .1vh), 1.9px);   /* 7 Dec 2026: was 1.35px at most, the sheet stayed laptop-sized on big screens */ display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px); grid-template-rows: auto 1fr; gap: 6px clamp(20px, 2.6vw, 36px); align-self: start; padding: clamp(18px, 3vh, 28px) clamp(20px, 2.6vw, 32px); rotate: -.3deg; }
+  .ls-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--g-tint); }
+  .ls-head h2 { font-size: clamp(1.3rem, 3vh, 1.7rem); color: var(--g-deep); }
+  .ls-head span { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .ls-steps::before { content: ""; position: absolute; left: 17px; top: 24px; bottom: 24px; width: 2px; background: var(--g-hell); }
+  .ls-step { position: relative; width: 100%; display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 8px 10px 8px 0; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .ls-step:hover { background: var(--g-tint); }
+  .ls-step i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); background: #fff; border: 2px solid var(--g-deep); }
+  .ls-step.done i { background: var(--g-deep); color: #fff; }
+  .ls-body { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .ls-body b { font-size: clamp(16px, 2.2vh, 18px); color: var(--g-deep); }
+  .ls-body small { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-found { grid-column: 1 / -1; font-size: calc(15 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .ls-say { grid-column: 1 / -1; margin-top: 4px; padding: 6px 10px; border-radius: 8px; background: var(--g-tint); font-size: calc(15 * var(--u)); line-height: 1.35; color: var(--g-deep); }
+  .ls-say em { display: block; font-style: normal; font-size: calc(12 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .ls-mat { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; gap: 10px; padding-left: clamp(16px, 2vw, 28px); border-left: 2px dashed var(--hair); }
+  .ls-mat h3 { font-size: calc(13 * var(--u)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--violet); }
+  .ls-sheet { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; border: 1.5px solid var(--hair); background: #fff; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); cursor: pointer; }
+  .ls-sheet:hover { border-color: var(--g-deep); }
+  .ls-sheet img { width: 100%; max-height: 34vh; object-fit: contain; box-shadow: var(--paper-shadow); rotate: 1.5deg; }
+  .ls-mat .tool { justify-content: center; }
+  /* five steps or more: tighter, so the sheet stays on one screen */
+  .lesson.many .ls-step { padding-block: 3px; } .lesson.many .ls-steps { gap: 0; }
+  .lesson.many .ls-found, .lesson.many .ls-say { font-size: calc(14 * var(--u)); } .lesson.many .ls-say { margin-top: 2px; padding: 4px 8px; }
+  .lesson.many .ls-say em { display: inline; margin-right: 4px; }
+  @media (max-width: 900px) { .lesson { grid-template-columns: 1fr; height: auto; max-height: none; } .ls-mat { grid-row: auto; grid-column: 1; padding-left: 0; border-left: 0; } }
+  .plan { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .stepc { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 10px; border: 1.5px solid var(--hair); background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .stepc:hover { border-color: var(--g-deep); }
+  .stepc .sn { display: flex; align-items: center; gap: 8px; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .stepc .sn i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); border: 2px solid var(--g-deep); }
+  .stepc.done .sn i { background: var(--g-deep); color: #fff; }
+  .stepc h3 { font-size: calc(16.5 * var(--u)); line-height: 1.25; color: var(--g-deep); } .stepc p { font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .total { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--g-deep); text-align: right; margin-top: -6px; }
+  .prep { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .mat { padding: 14px 16px; } .mat h3 { font-size: calc(19 * var(--u)); color: var(--g-deep); margin-bottom: 8px; }
+  .roles { display: grid; gap: 8px; font-size: calc(15 * var(--u)); line-height: 1.4; } .roles b { display: block; color: var(--g-deep); }
+  .mat .note { margin-top: 10px; font-size: calc(14 * var(--u)); color: var(--soft); }
+  .side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .thumb { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 0; cursor: pointer; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); rotate: -1deg; }
+  .thumb img { width: 72px; height: auto; border-radius: 4px; }
+  .pdfs { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* ✓ Fin */
+  .simp { width: 100%; border-collapse: collapse; font-size: calc(14 * var(--u)); line-height: 1.4; background: #fff; }
+  .simp th { text-align: left; padding: 8px 10px; font-size: calc(13 * var(--u)); color: var(--g-deep); border-bottom: 2px solid var(--g-deep); }
+  .simp th.ai, .simp td.ai { background: var(--lilac-tint); }
+  .simp td { padding: 8px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .simp td .st { display: block; font-size: calc(12 * var(--u)); color: var(--soft); }
+  .lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(11, 81, 77, .45); display: grid; place-items: center; padding: 24px; }
+  .lightbox[hidden] { display: none; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: var(--paper-shadow); background: #fff; }
+  .lightbox .x { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: #fff; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  @media (max-width: 1100px) { .notions { grid-template-columns: 1fr; } .plan { grid-template-columns: repeat(3, minmax(0, 1fr)); } .prep { grid-template-columns: 1fr; } }
+  /* short laptop screens (≤ 820 px high): the lesson sheet keeps one screen, as in Modules 2 and 3 */
+  @media (max-height: 820px) and (min-width: 761px) {
+    .lesson { padding: 14px 18px; gap: 4px 20px; } .ls-head { padding-bottom: 6px; } .ls-steps { gap: 0; } .ls-step { padding-block: 3px; }
+    .ls-found { display: none; } .ls-say { margin-top: 2px; padding: 4px 8px; } .ls-say em { display: inline; margin-right: 4px; }
+    .ncard { padding: 14px 16px; } .ncard h3 { font-size: calc(19 * var(--u)); } .ncard p { font-size: calc(16 * var(--u)); } .ex { font-size: calc(15 * var(--u)); }
+  }
+  /* few items on the desk (notions, plan, material): the group sits in the middle of the desk, not against the top
+     (layout brief, 26 Nov 2026); the Consigne card stays at the top. Only here: other pages' desks are grids. */
+  .desk > :first-child:not(.card-consigne):not(.rotate) { margin-top: auto; }
+  .desk > :last-child:not(.card-consigne) { margin-bottom: auto; }
+  /* ---------- « Pleins champs » and the step screen of Parcours d'une requête, carried here (27 Nov 2026; recipe
+     site/design/2026-11-27-recette-modules-1-3.md): the game on the left, three cards for the teacher on the right, no guide
+     on the step screens and on « Avant la séance »; the steps are in the player's bar. The game itself is unchanged.
+     Before: old/index-avant-cartes.html. ---------- */
+  .rotate { display: none; }
+  @media (orientation: portrait) and (max-width: 1024px) { .rotate { display: block; padding: 10px 12px; border-radius: 10px; background: var(--lilac-tint); color: var(--violet); font-size: calc(14 * var(--u)); font-weight: 700; } }
+  .under { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .under .grow { flex: 1; }
+  #acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  #acts:empty { display: none; }
+  .ph { display: flex; align-items: baseline; gap: 14px; font-size: calc(20 * var(--u)); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .prep { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(18px, 2.4vw, 32px); }
+  .mat { padding: 0; }
+  .mat ul { list-style: none; padding: 0; gap: 0; margin-top: 8px; border-top: 1.5px solid rgba(11, 81, 77, .22); font-size: calc(15 * var(--u)); line-height: 1.38; }
+  .mat li { padding: 7px 0; border-bottom: 1.5px solid rgba(11, 81, 77, .22); } .mat li b { color: var(--g-deep); }
+  .thumb { text-decoration: none; padding: 8px 14px 8px 8px; background: #fff; }
+  .desk .side .tool { min-height: 44px; padding: 0 14px; border: 1.5px solid rgba(11, 81, 77, .4); border-radius: 10px; background: none; text-decoration: none; }
+  .desk .side .tool:hover { border-color: var(--g-deep); }
+  .pdfs { flex-direction: column; align-items: flex-start; }
+  .desk.stepdesk { padding-bottom: 12px; }
+  .stepdesk .under { min-height: 60px; justify-content: flex-start; } .stepdesk .under .grow { display: none; }
+  .stepdesk #acts { justify-content: flex-start; }
+  .desk.stepdesk > .cons-slot { flex: none; }
+  /* the step screen: the game on the left, the cards for the teacher on the right, no guide */
+  body.stepmode .bubble, body.stepmode .guide { display: none; }
+  .stage { transition: none; }   /* the two sides swap between the guide's screens and the step screens: no slide */
+  body.inbar .stepline { display: none; }   /* on the site, the steps are in the player's bar */
+  body.stepmode .tutor { justify-content: center; padding-bottom: clamp(14px, 2.4vh, 26px); overflow: auto; }
+  body.stepmode .stepline { position: absolute; left: clamp(18px, 2.4vw, 32px); top: 12px; }
+  @media (min-width: 761px) {
+    body.stepmode { --cw: clamp(400px, 31vw, 760px); }   /* one width on every screen (4 Dec 2026, UI review 9): the same as --gw */
+    body.stepmode .stage { grid-template-columns: minmax(0, 1fr) var(--cw); transition: none; }
+    body.stepmode .desk { grid-column: 1; grid-row: 1; }
+    body.stepmode .tutor { grid-column: 2; grid-row: 1; }
+    body.stepmode .f-next { right: calc(var(--cw) + clamp(18px, 3vw, 40px)); }
+  }
+  @media (max-width: 760px) { body.stepmode .desk { order: -1; } }
+  .cons-slot > .now { margin: 4px 0 8px; max-width: 26em; font-size: calc(29 * var(--u)); line-height: 1.06; font-weight: 800; letter-spacing: -.03em; color: var(--g-deep); text-wrap: balance; }
+  .cons-slot > .now:empty { display: none; }
+  .cons-slot > .now.long { font-size: calc(23 * var(--u)); line-height: 1.12; letter-spacing: -.02em; max-width: 34em; }
+  @media (max-height: 800px) and (min-width: 761px) { .cons-slot > .now { font-size: calc(25 * var(--u)); } .cons-slot > .now.long { font-size: calc(20 * var(--u)); } .notice { font-size: calc(15.5 * var(--u)); } }
+  .notice { margin: 0; max-width: 46em; font-size: calc(17 * var(--u)); line-height: 1.42; font-style: italic; color: var(--ink); }
+  .notice .lab { display: block; font-style: normal; font-size: calc(13 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .notice.blank { visibility: hidden; }
+  /* « Avant la séance » as a step screen, in the middle of the screen */
+  .desk.desk:has(> .prep) { justify-content: safe center; gap: clamp(10px, 2.2vh, 26px); padding-bottom: 84px; }
+  .desk.desk.desk:has(> .prep) > :first-child, .desk.desk:has(> .prep) > :last-child { margin-top: 0; margin-bottom: 0; }   /* beats the « few items » rule above */
+  .desk:has(> .prep) .cons-slot .now { margin: 0; }
+  @media (min-height: 801px) { .mat ul { font-size: calc(16 * var(--u)); } .mat li { padding: 9px 0; } }
+  .pnote { margin-top: 10px; font-size: calc(15 * var(--u)); color: var(--ink); }
+  /* « Pour toi »: white cards with a coloured edge (the user's choice, 27 Nov 2026) */
+  .cards { display: grid; gap: 12px; }
+  .cards[hidden] { display: none; }
+  .chead { font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--violet); }
+  .ec { position: relative; border-radius: 10px; background: #fff; border-left: 6px solid; box-shadow: 0 4px 14px rgba(31, 31, 31, .07); }
+  .ec.co { border-color: var(--violet); } .ec.pe, .ec.pl { border-color: var(--g-deep); }
+  .eh { position: relative; display: block; width: 100%; padding: 12px 44px 13px 16px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .eh:hover .ch { color: var(--g-deep); }
+  .el { display: block; font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .01em; } .co .el { color: var(--violet); } .pe .el, .pl .el { color: var(--g-deep); }
+  .et { display: block; margin-top: 3px; font-size: calc(15.5 * var(--u)); line-height: 1.38; }
+  .ec .ch { position: absolute; right: 16px; top: 12px; font-size: calc(22 * var(--u)); line-height: 1; font-weight: 600; color: var(--soft); }
+  .ec .ch.x { top: 13px; font-size: calc(14 * var(--u)); text-decoration: underline; text-underline-offset: 4px; }
+  .ec.open .eh { padding-right: 80px; padding-bottom: 4px; }
+  .eb { padding: 0 20px 16px 16px; max-height: calc(100vh - 330px); overflow: auto; font-size: calc(15 * var(--u)); line-height: 1.4; }
+  .eb h4 { margin: 10px 0 2px; font-size: calc(13.5 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .eb h4 small { font-weight: 400; color: var(--soft); }
+  .eb p + p { margin-top: 6px; } .eb b, .et b { color: var(--g-deep); }
+  .eb .q { font-size: calc(18 * var(--u)); line-height: 1.3; font-weight: 800; letter-spacing: -.01em; color: var(--g-deep); }
+  .eb .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; } .eb .links:empty { display: none; }
+  .eb .links button { min-height: 36px; padding: 0; border: 0; background: none; font: 600 calc(14.5 * var(--u)) Inter, sans-serif; color: var(--violet); text-decoration: underline 2px #C9A3FF; text-underline-offset: 5px; cursor: pointer; }
+  .eb .links button:hover { text-decoration-color: var(--violet); }
+  @media (pointer: coarse) { .eb .links button { min-height: 44px; } }
+  /* « Revenir en arrière »: a small arrow just left of the way on. In a step it undoes the last move (the last dot first);
+     when there is none, it opens the screen before. */
+  .undo { position: fixed; z-index: 5; right: clamp(18px, 3vw, 40px); bottom: 16px; width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid rgba(11, 81, 77, .4); background: none; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  .undo[hidden] { display: none; } .undo:hover { border-color: var(--g-deep); background: rgba(255, 255, 255, .6); }
+  .undo svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .undo { right: auto !important; left: 16px; bottom: 12px; background: #fff; } }
+  /* « ? Pourquoi »: the notions one open at a time (the styles of La Machine à Histoires); the examples stay in the open sheet */
+  .nsplit { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: clamp(14px, 2vw, 26px); align-items: stretch; }
+  .ntabs { display: flex; flex-direction: column; gap: 8px; }
+  .ntab { flex: 1; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border: 0; border-left: 6px solid transparent; border-radius: 6px; background: rgba(255, 255, 255, .6); color: var(--g-deep); font: inherit; text-align: left; cursor: pointer; }
+  .ntab:hover { background: #fff; }
+  .ntab .nn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--g-deep); font-size: calc(14 * var(--u)); font-weight: 800; }
+  .ntab b { font-size: calc(16 * var(--u)); line-height: 1.22; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+  .ntab[aria-selected="true"] { background: #fff; border-left-color: var(--g-deep); box-shadow: 0 6px 18px rgba(11, 81, 77, .12); }
+  .ntab[aria-selected="true"] .nn { background: var(--g-deep); color: #fff; }
+  .nstack { display: grid; min-width: 0; } .nstack > .nopen { grid-area: 1 / 1; } .nstack > .nopen.off { visibility: hidden; }
+  .nopen { position: relative; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 14px); padding: clamp(16px, 2.6vh, 26px) clamp(20px, 2.6vw, 34px) clamp(14px, 2.2vh, 22px); rotate: -.3deg; }
+  .nopen h3 { padding-right: 4.5em; font-size: calc(23 * var(--u)); line-height: 1.15; letter-spacing: -.02em; color: var(--g-deep); text-wrap: balance; }
+  .nopen .exs { margin-top: 0; }
+  .ncount { position: absolute; right: clamp(18px, 2.2vw, 30px); top: clamp(16px, 2.6vh, 26px); font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ndef { max-width: 46ch; font-size: calc(17 * var(--u)); line-height: 1.48; text-wrap: pretty; }
+  .nnext { margin-top: auto; align-self: flex-end; min-height: 36px; padding: 0; border: 0; background: none; font: 600 calc(16 * var(--u)) Inter, sans-serif; color: var(--g-deep); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .desk > .after:last-child { color: var(--ink); max-width: 46em; }
+  @media (max-height: 800px) and (min-width: 761px) {
+    .ntab { padding: 6px 14px 6px 10px; } .ntab b { font-size: calc(14.5 * var(--u)); }
+    .nopen { gap: 6px; padding: 14px 22px 10px; } .nopen h3 { font-size: calc(19 * var(--u)); } .ncount { top: 14px; }
+    .ndef { max-width: none; font-size: calc(14.5 * var(--u)); line-height: 1.4; } .nnext { min-height: 28px; }
+    .desk > .after:last-child { font-size: calc(14 * var(--u)); }
+  }
+  @media (max-width: 1100px) { .nsplit { grid-template-columns: 1fr; } .ntabs { flex-direction: row; flex-wrap: wrap; } .ntab { grid-template-columns: 1fr; } .ntab .nn { display: none; } }
+  /* a question and its answers straight on the board: in the middle (user, 27 Nov 2026, Robot dessine 1) */
+  .stepdesk .board > .ask { text-align: center; }
+  .stepdesk .board > .opts { justify-content: center; }
+  .stepdesk .board > .foundbox { align-self: center; max-width: 44em; text-align: center; background: #fff; }   /* white: the mint box vanished on the green ground */
+  /* the last step (user, 27 Nov 2026): the trace écrite larger, in the middle, with what the class looks at beside it */
+  .duo.d4 { align-items: flex-start; }   /* tops on one line (7 Dec 2026) */
+  .d4 .trace { flex: 0 1 560px; padding: 22px 28px 26px; }
+  .d4 .trace ol { gap: 14px; font-size: calc(20 * var(--u)); line-height: 1.45; }
+  .d4 .pt { font-size: calc(15 * var(--u)); }
+  .d4 .tshow { flex: 0 1 auto; padding: 16px 18px; }
+  .d4 .tfix { font-size: calc(19 * var(--u)); }
+  @media (max-height: 800px) and (min-width: 761px) { .d4 .trace ol { font-size: calc(17.5 * var(--u)); gap: 10px; } .d4 .trace { padding: 16px 22px 18px; } }
+  /* Anne on the right on her own screens too (« ? Pourquoi », « Ta séance »): during the steps « Pour toi » is on the right
+     and the class's side on the left, so the two sides no longer swap between screens. */
+  @media (min-width: 761px) {
+    body:not(.stepmode) { --gw: clamp(400px, 31vw, 760px); }   /* = --cw */
+    body:not(.stepmode) .stage { grid-template-columns: minmax(0, 1fr) var(--gw); }
+    body:not(.stepmode) .desk { grid-column: 1; grid-row: 1; }
+    body:not(.stepmode) .tutor { grid-column: 2; grid-row: 1; }
+    body:not(.stepmode) .f-next { right: calc(var(--gw) + clamp(18px, 3vw, 40px)); }
+  }
+  /* layout « B » (27 Nov 2026 evening; the shared part is in shared/frame.css): the sentence, the Consigne and the game as one
+     group, centred in the height, the way on keeping the last line */
+  .desk.stepdesk > .cons-slot { margin-top: auto; }
+  .desk.stepdesk > .board { flex: none; }
+  .desk.stepdesk { --sh: clamp(220px, calc(100vh - 400px), calc(380 * var(--u))); }   /* the larger sentence above the game is counted in */
+  .desk.stepdesk > .under { margin-top: auto; }
+  @media (max-height: 800px) and (min-width: 761px) { .desk.stepdesk { gap: 8px; --sh: clamp(220px, calc(100vh - 380px), calc(380 * var(--u))); } .desk.stepdesk > .board { margin-top: 0; } }   /* short laptop screens: the game keeps every pixel */
+  /* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-*.md), the eight layout fixes she approved: */
+  @media (max-width: 1100px) and (min-width: 761px) { .desk.stepdesk { --sh: clamp(200px, calc(100vh - 440px), calc(380 * var(--u))); } }   /* a tablet held sideways: steps 3 and 4 overflowed */
+  .stepdesk .drops { width: 100%; margin-inline: auto; }   /* the questions of step 1 under the centred sentence */
+  @media (max-width: 1100px) and (min-width: 761px) { .desk.stepdesk { --sh: clamp(180px, calc(100vh - 500px), 300px); } }   /* a tablet held sideways: the drawing gives up room (27 Nov 2026) */
+  /* ---------- A steadier step screen (critique 4 Dec 2026: « things move a lot »): the sentence and its Consigne keep the
+     tallest height they had in the step, their text set at the bottom, next to the game, so the game no longer moves at every
+     move; the role path keeps its place when empty; the way on keeps one width (the undo arrow stops sliding). ---------- */
+  @media (min-width: 761px) {
+    .desk.stepdesk > .cons-slot { display: flex; flex-direction: column; justify-content: flex-end; }
+    .desk.stepdesk > .rolebar:empty { display: flex; visibility: hidden; }
+    body.stepmode .f-next { min-width: min(23em, 40vw); justify-content: center; }
+  }
+  /* « Ta séance » (4 Dec 2026, UI review 7): what to say is set off by a thin line, not a box inside the sheet (as in the
+     « Pour toi » cards), and « Consigne » is no longer small capitals: one look for it in every activity */
+  .desk .lesson .ls-say { background: none; border-radius: 0; padding: 0 0 0 10px; border-left: 2px solid var(--g-main); }
+  .desk .lesson .ls-say em { font-size: calc(14 * var(--u)); letter-spacing: 0; text-transform: none; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" id="desk" aria-label="Your desk"></section>
+</main>
+<div class="lightbox" id="lightbox" hidden><button type="button" class="x" id="lb-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lb-img" src="images/carte-cosmo.png" alt="Cosmo’s program card"></div>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifie seulement cette partie.
+   (Le même contenu qu'avant le 26 nov. 2026 ; les textes des trois écrans regroupés sont plus bas, marqués.)
+   Les espaces avant : ? ! ; » et après « , et les apostrophes ’, sont mis tout seuls à l'affichage (fonction nb).
+   ============================================================ */
+const TITLE = "Robot Draws 2";
+const GUIDE_PDF = "media/en/seance-robot-dessine-2.pdf";
+const MATERIAL_PDF = "media/robot-dessine-2.pdf#page=2";   // la carte programme de Cosmo est la page 2 du guide
+const CARD_IMG = "images/carte-cosmo.png";                   // la carte programme, en petit sur le plan (s'ouvre en grand)
+const MODEL_IMG = "images/cosmo.png";                        // le dessin modèle de Cosmo
+
+/* Les boutons (1 à 3 mots) */
+const BTN = {
+  prev: "Previous screen", next: "Next screen", plan: "Lesson plan", close: "Close",
+  nextStep: "Next step", finish: "Finish",
+  test: "▶ Test the program",                                // étape 4 : dans le jeu, sous l'instruction réécrite
+  undo: "↶ Back to the previous instruction",                 // étape 2 : annule le dernier choix
+  write: n => `Write the line ${n}`,                            // étape 5
+  guide: "Guide (PDF)", material: "Cosmo card (PDF)", again: "Start again", materialShort: "The card (PDF)",
+  card: "See the program card"                               // le plan, « Avant la séance »
+};
+const ROTATE_MSG = "Turn your tablet sideways to do the activity.";
+const DRAFT = "DRAFT";   // marque le récit d'Anne : texte provisoire, à réécrire par l'équipe
+
+/* ---------- Écran 1 : Avant de commencer. Le récit d'Anne (BROUILLON pour l'équipe) ---------- */
+// Raccourci le 23 nov. 2026 (trop de texte) ; l'ancienne version est dans Module1/old/robot-dessine-2-avant-retour-23nov/
+const TALE = [
+  "“My robot vacuum cleaner is intelligent, it knows where to go!” Noé told me.",
+  "But <b>a rule-based machine does not interpret</b> : it <b>carries out the instructions exactly</b> written by humans. If the result is wrong, <b>the error is in the instructions</b>.",
+  "So one pupil <b>plays the robot</b>, another reads the program. The drawings differ: the class finds the vague instruction, rewrites it, tests it. It <b>debugs</b>."
+];
+const IDEA_LABEL = "Why start with a program?";   // avant : « L'idée à faire passer » (les notions sont maintenant sur l'écran 2)
+const IDEA = "To see what changes with AI. Here, humans write each rule. With machine learning, <b>we show examples</b> to the machine, which <b>spots patterns</b>.";
+
+/* ---------- Écran 2 : les notions de la séance (NOTIONS_TITLE = le titre dans le bandeau du haut). Un récapitulatif pour toi, avant l'exercice ;
+   term = la notion, def = sa définition ; yes / no = un exemple clair et un exemple flou (facultatifs) ---------- */
+const NOTIONS_TITLE = "The ideas of the lesson";
+const NOTIONS = [
+  { term: "Algorithm and program", def: "An algorithm: a series of instructions, in order, to do a task. Written for a machine, it is a program. A rule-based machine <b>carries out the instructions exactly</b>, without interpreting anything." },
+  { term: "A clear and elementary instruction", def: "Clear: it has only one meaning, it <b>does not leave a choice</b>. Elementary: one single simple action. Two people who follow it do exactly the same thing.",
+    yes: ["Clear", "“Draw a 5 cm line to the right.”"], no: ["Vague", "“Draw a line.” How long? In which direction?"] },
+  { term: "Debugging", def: "If the result is wrong, <b>the error is in the instructions</b>. We find the instruction that causes the problem, rewrite it, and test again." }
+];
+const NOTIONS_AFTER = "If the class did “Robot Draws 1”: the instruction there was <b>wrong</b>, and everyone had the same error. Here, it is <b>vague</b> : everyone understands it in their own way, and the drawings differ.";
+
+/* ---------- Écran 10, avant la fin : ce que l'activité simplifie (SIMP_TITLE = le titre du tableau, plus affiché depuis le bandeau du haut ; step = le texte affiché ; at = les étapes où la ligne revient dans « Pour toi ») ---------- */
+const SIMP_TITLE = "What the activity simplifies, and why";
+const SIMP_HEAD = ["In the activity", "Why we simplify", "In a real machine"];
+const SIMP = [
+  { game: "Everyday machines", step: "step 1", at: [1], why: "The pupils start from what they know: robot vacuum cleaner, washing machine…", ai: "A programmed machine follows instructions written by humans. A robot vacuum cleaner follows its program, with its sensors." },
+  { game: "One pupil plays the robot", step: "steps 2 and 3", at: [2, 3], why: "We see the program run step by step, without a screen.", ai: "A processor carries out the program, very fast, without imagining anything.",
+    risk: "if you forget to say that the robot-pupil interprets, the pupils believe that a machine interprets too." },
+  { game: "The robot-pupil chooses how to carry out a vague instruction", step: "steps 2 and 3", at: [2, 3], why: "The different drawings show where the instruction is vague.", ai: "A rule-based machine does not interpret: in a programming language, each instruction has only one meaning. An invalid instruction gives an error; a valid but badly chosen instruction is carried out anyway, and the result is wrong.",
+    risk: "don’t let anyone say “the robot made a mistake”: it chose because the instruction left a choice." },
+  { game: "Instructions in plain language", step: "step 4", at: [4], why: "The pupils read them and rewrite them themselves.", ai: "A programming language, with strict rules: each instruction follows a precise syntax." },
+  { game: "We rewrite only one instruction", step: "step 4", at: [4], why: "Debugging fits in 5 minutes.", ai: "Debugging: test, find the faulty instruction, rewrite it, test again, often several times." },
+  { game: "Algorithm and program, almost the same word", step: "step 5", at: [5], why: "At school, one sentence is enough to tell them apart.", ai: "An algorithm is a method. A program is that algorithm written in a strict language, which the computer carries out." }
+];
+const SIMP_AFTER = "<b>Why a robot-pupil, then?</b> A real machine would not choose: each instruction has only one meaning for it. The robot-pupil, on the other hand, chooses: their choices show where the instruction is vague. In step 3, tell the class.";
+
+/* ---------- Écran 4 : le plan de la leçon. Les 5 étapes (ess = Essentiel ; sinon « Peut se raccourcir ») ---------- */
+const STEPS = [
+  { n: 1, title: "Discussion", min: 5, ess: false, found: "What is a machine? Who tells it what to do?" },
+  { n: 2, title: "Simulation", min: 5, ess: true, found: "In pairs: the programmer reads, the robot draws Cosmo without seeing the model." },
+  { n: 3, title: "Comparison", min: 5, ess: true, found: "The drawings differ: which instruction caused the problem?" },
+  { n: 4, title: "Debugging", min: 5, ess: true, found: "Rewrite the faulty instruction, then test again." },
+  { n: 5, title: "Taking stock", min: 5, ess: true, found: "The class writes the summary: algorithm, clear instruction, debugging." }
+];
+const TAGS = { ess: "Key point", short: "Can be shortened" };   // seule l’étiquette « Peut se raccourcir » est affichée (plan et bandeau du haut) ; « Essentiel » n’est plus montré
+const PLAN_TITLE = "click a step to open it";   // dans le bandeau du haut, à droite, sur le plan
+const PLAN_SUB = (n, min) => `${n} steps · ${min} min`;   // 5 + 5 + 5 + 5 + 5 min (l'addition sous la ligne des étapes est calculée avec STEPS)
+const DONE_MARK = "done ✓";
+/* Avant la séance : la carte programme, les deux rôles, la règle à dire */
+const BEFORE_TITLE = "Before the lesson: print the cards, form pairs";
+const BEFORE_ROLES = [["The programmer", "reads the instructions, one by one, without showing the model"], ["The robot", "draws without seeing the model, only what they hear"]];
+const BEFORE_SAY = "“The robot does exactly what the programmer says, no more, no less.”";
+const BEFORE_NOTE = "One program card per pair (for example Cosmo, the astronaut), a blank sheet and coloured pencils. Keep the model hidden until step 3.";
+const CARD_ALT = "The program card “Draw Cosmo, the astronaut!”: the model and the 7 instructions.";
+/* La séance en 15 minutes (sur le plan) : 2 + 4 + 3 + 4 + 2 = 15. La séance complète : 5 × 5 = 25 */
+const SHORT_TITLE = "The lesson in 15 minutes";
+const SHORT_BTN = "Short of time? <span>The lesson in 15 minutes</span> ›";   // le bouton sur le plan : la version courte ne s'ouvre que si on la demande
+const SHORT = [
+  ["Before", "cards printed, pairs formed."],
+  ["1 · 2 min", "“Can a machine draw?”, then “If you were a drawing robot, what would you need?”"],
+  ["2 · 4 min", "drawing in pairs, without swapping roles."],
+  ["3 · 3 min", "two or three drawings next to the model; the instruction that caused the problem."],
+  ["4 · 4 min", "rewrite this instruction, test it with another robot."],
+  ["5 · 2 min", "the summary: read the three lines with the class, pupils copy them."]
+];
+const SHORT_KEEP = "Don’t cut: “If you were a drawing robot, what would you need?” (1), drawing in pairs (2), the instruction that caused the problem (3), rewriting and testing again (4), the summary (5).";
+/* Plus de temps (DP1 : des adaptations de durées différentes), dans la même fenêtre que la version courte */
+const LONG = "<b>More time? + 10 min.</b> In pairs, each pupil writes a vague instruction; the other carries it out; together, they rewrite it and test again.";
+/* Écran 3 : le programme est flou exprès (pourquoi les dessins vont différer) */
+const FUZZY_TITLE = "The program is vague, on purpose";
+const FUZZY = [
+  "The instructions on the card are not all <b>clear</b> (only one meaning) nor <b>elementary</b> (one single simple action).",
+  "It’s on purpose: “a big circle”, “a smile”… leave a choice. The robot-pupil chooses, and the drawings differ.",
+  "With clear and elementary instructions, there is nothing to choose: <b>the robot always makes the same drawing</b>. If it is wrong, <b>the error is in the instructions</b>."
+];
+/* Les mots à dire et à éviter (écran 4, sous les cartes des étapes) */
+const WORDS_TITLE = "Words to say and to avoid";
+const WORDS_USE = "a rule-based machine does not interpret · it carries out the instructions exactly · the error is in the instructions · debugging · a clear instruction · testing again";
+const WORDS_AVOID = "it understands · it knows · it decides · it is intelligent · “the machine made a mistake”";
+/* Le lien avec la suite (rôle 3), dans la même boîte que les mots */
+const LINK_LABEL = "And next";
+const LINK_TEXT = "Here: “We tell it everything”, but the instructions must be clear. Then, in “Robot Learns to Draw”: “We show it examples”.";
+
+/* Le bandeau du haut, pour chaque écran : [le titre, à gauche ; la suite, à droite en gris (vide = rien)].
+   Aussi le nom des stations de la barre du bas (lecteurs d'écran, survol).
+   Sur une étape, « Peut se raccourcir » s'ajoute à droite quand l'étape n'est pas Essentielle. */
+const WHERE = {
+  intro: ["Before you start", "Why this activity"],
+  notions: [NOTIONS_TITLE, "Before you start"],
+  prep: ["Prepare the lesson", "To print, a vague program"],
+  plan: ["The lesson plan", `${PLAN_SUB(STEPS.length, STEPS.reduce((t, s) => t + s.min, 0))} · ${PLAN_TITLE}`],
+  simp: ["To go further: what the activity simplifies", ""],
+  end: ["End of the lesson", "To remember"],
+  step: s => [`Step ${s.n}: ${s.title}`, `${s.min} min`]
+};
+const CLASSE_LABEL = "In class";
+const SAY_LABEL = "Task:";
+
+/* ---------- « Pour toi » : les trois onglets au bord droit et le tiroir ---------- */
+const ME_TITLE = "For you";
+const ME_INTRO = "What helps you understand and explain this step.";
+const ME_TABS = { why: "To understand", ideas: "To understand", simp: "To understand" };
+const ME_HEADS = { why: "Why", ideas: "Pupils think", simp: "The game simplifies" };   // plus affiché (l'ancien aperçu), gardé
+const ME_SHORT = { why: "The step", ideas: "Pupils think", simp: "What the game simplifies" };   // les 3 onglets du bord droit, dans cet ordre (le titre du tiroir = ME_TABS)
+const ME_LBL = { keep: "Key point", cut: "Can be shortened", idea: "Common idea", fact: "Actually", ask: "Ask", use: "Say:", avoid: "Avoid:",
+  simpIntro: "The simplifications in this step. The full table is at the end of the lesson.",
+  why2: "Why", ai: "Real machine", more: "To go further",
+  anne: "What Anne does", because: "Why they think so", risk: "Watch out",
+  useT: "Say", avoidT: "Avoid", kidSays: "A pupil says:", inGame: "In the game", flipHint: "Turn over ›",
+  simpFlip: "Each card shows what the game does. Turn it over: what happens in a real machine?",
+  guess: "What would you answer? Think, then turn the card over.", turn: "Turn the card over ›", nextIdea: "Next idea ›",
+  ideaN: (i, n) => `Idea ${i} of ${n}` };
+/* Pour chaque étape (1 à 5) : teaser = une ligne par titre (plus affiché depuis les trois onglets, gardé) ; why ; keep / cut ;
+   ideas = idée fréquente (idea), pourquoi les élèves le pensent (because, facultatif) et idée juste (fact) ; ask ; use / avoid ;
+   more = « Pour aller plus loin » ; anne = ce que fait Anne dans cette étape (facultatif).
+   Dans SIMP, risk = l'idée fausse que la simplification peut donner (facultatif, affichée « Attention »).
+   L'onglet « Simplification » n'apparaît que si l'étape a une ligne dans SIMP (at) ou un more. */
+const HELP = [
+  { teaser: { why: "Starting from what pupils think about machines.", ideas: "“My robot vacuum cleaner is intelligent, it knows where to go.”", simp: "Everyday machines, before the written program." },
+    why: "Start from machines the pupils know, then get to the game: a machine that draws needs instructions written by humans, precise enough that nothing is guessed.",
+    anne: "I start from a machine they know, like Noé’s robot vacuum cleaner.",
+    keep: "“If you were a drawing robot, what would you need?”", cut: "the first question.",
+    ideas: [{ idea: "“My robot vacuum cleaner is intelligent, it knows where to go.”", because: "Machines are often called “smart”, in adverts as well as at home.",
+              fact: "It follows its program, written by humans; its sensors tell it about obstacles." },
+            { idea: "“It’s alive: it moves and it talks.”", fact: "It needs energy, but it does not eat, does not grow, does not feel anything." }],
+    ask: "“How would it know what to draw?”", use: "it carries out a program · instructions written by humans", avoid: "it knows, it wants, it decides, it is intelligent",
+    more: "" },
+  { teaser: { why: "Experiencing how a program runs, instruction by instruction.", ideas: "“I can see what he means, I draw the way I think.”", simp: "One pupil plays the robot: they interpret, a machine does not." },
+    why: "The pupils experience what a machine does: carry out instructions, one by one, in order. The robot does not see the model, it only has the program. Vague instructions will give different drawings: that is on purpose. Often we first explain what a program is; here, the pupils live it first.",
+    anne: "I hide the model well: otherwise the robot copies instead of carrying out.",
+    keep: "the two roles and the hidden model.", cut: "only one drawing per pair, without swapping roles.",
+    ideas: [{ idea: "“I can see what he means, I draw the way I think.”", because: "Between humans, we guess what the other person means.",
+              fact: "In the game, it is allowed: when the instruction is vague, the robot-pupil chooses, and their choices show where it is vague. A machine does not guess." },
+            { idea: "“If the drawing goes wrong, the robot is useless.”", fact: "The robot followed the program. If the result is wrong, the error is in the instructions." }],
+    ask: "“Is it written in the program?”", use: "the robot carries out · the instructions exactly · no more, no less", avoid: "it guesses, it understands what we want, it thinks",
+    more: "In the game, you choose how to carry out each instruction: that is what a robot-pupil does, they interpret. A real machine does not have that choice." },
+  { teaser: { why: "Seeing that a vague instruction gives different drawings.", ideas: "“The machine made a mistake.”", simp: "A real machine does not choose: each instruction has only one meaning." },
+    why: "Same program, different drawings: why? The class looks for the instruction that leaves several ways of doing it. This is the moment to say: the robot-pupils interpreted, like humans; a rule-based machine does not interpret.",
+    anne: "I put two drawings side by side and ask: which instruction left a choice?",
+    keep: "find at least one instruction that caused a problem.", cut: "compare two or three drawings, not all of them.",
+    ideas: [{ idea: "“The machine made a mistake.”", because: "We often hear screens talked about like people: “it’s glitching”, “it’s doing it on purpose”.",
+              fact: "The robot carried out a vague instruction. The error is in the instructions." },
+            { idea: "“A real machine would have found the right drawing.”", fact: "A rule-based machine does not interpret: each instruction has only one meaning for it. A valid but badly chosen instruction is carried out anyway, and the result is wrong." }],
+    ask: "“This instruction: can it be done in two ways?”", use: "a rule-based machine does not interpret · the error is in the instructions · a vague, a clear instruction", avoid: "the machine made a mistake, the robot is useless",
+    more: "" },   // vidé : il répétait SIMP_AFTER et la ligne du tableau
+  { teaser: { why: "Rewrite the faulty instruction, then test: debugging.", ideas: "“Just write ‘a very beautiful circle’.”", simp: "We rewrite one instruction; a real program is tested often." },
+    why: "The pupils fix the program themselves: they rewrite the instruction so that it no longer leaves a choice, then test it with another robot. That is debugging. Ask for a prediction before testing: pupils justify with the program, not with a feeling.",
+    anne: "I ask for a prediction before testing: “Will the robot still have a choice?”",
+    keep: "rewrite one instruction and test it with another robot.", cut: "only one instruction rewritten.",
+    ideas: [{ idea: "“We need to write more nicely: ‘draw a very beautiful circle’.”", because: "At school, a “well-written” instruction is often a neat one.",
+              fact: "Precise does not mean pretty: you must say where, how many, what size." },
+            { idea: "“Once fixed, the program works every time.”", fact: "We only know by testing: we test again, with another robot." }],
+    ask: "“Does the robot still have a choice with this instruction?”", use: "debugging · testing again · a clear instruction", avoid: "the robot misunderstood, we need to explain better",
+    more: "Programming languages have strict rules: each instruction must follow a precise syntax to be carried out by the machine." },
+  { teaser: { why: "Putting words to what the pupils experienced.", ideas: "“An algorithm is a computer thing.”", simp: "Algorithm and program, almost the same word." },
+    why: "The pupils have lived the program; now we name what they did. Without this moment, they remember the game, not the idea.",
+    anne: "I first let the pupils talk, then I write on the board with their words.",
+    keep: "the three lines on the board, copied by the pupils.", cut: "write the three lines yourself and read them with the class.",
+    ideas: [{ idea: "“An algorithm is a computer thing.”", because: "We mostly hear this word about screens.",
+              fact: "A recipe or the steps of an addition are also algorithms. The computer carries out an algorithm written as a program." },
+            { idea: "“The robot understood what we wanted.”", because: "Between humans, we guess what the other person means.",
+              fact: "It was the robot-pupil who guessed, like a human. A machine does not guess: it carries out the instructions exactly. If an instruction is vague, it must be rewritten." }],
+    ask: "“How would you explain to a classmate what an algorithm is?”", use: "an algorithm · a program · a clear instruction · carry out · the error is in the instructions · debugging", avoid: "it knows, it understands, it decides, it is intelligent",
+    more: "The Inria video in module 1 defines an algorithm as a series of instructions to follow in a certain order; translated into a language for the computer, it becomes a program." }
+];
+
+/* ---------- Étape 1 : les questions de la discussion et une réponse possible (d'après le guide) ---------- */
+const DISCUSS = [   // 20 nov. 2026 : trois questions qui mènent au jeu (avant : 5 questions générales sur les machines)
+  { title: "Which machines do you know?", ask: "“Which machines do you know? What do they do?”", key: "Each machine does a precise task: washing, calculating, carrying… Humans built it for that." },
+  { title: "Can a machine draw?", ask: "“Can a machine draw? How would it know what to draw?”", key: "Yes, if we give it instructions: a program written by humans. It only draws what the program says." },
+  { title: "What would a drawing robot need?", ask: "“If you were a drawing robot, what would you need to make exactly the drawing asked for?”", key: "Instructions read one by one, precise enough that nothing has to be guessed. That is what you are going to try now." }
+];
+const ANS_LABEL = "A possible answer";
+const Q_LABEL = n => `Question ${n}`;
+const DISCUSS_MIN = 2;   // le nombre de questions à ouvrir pour finir l'étape
+const SAY1 = {
+  start: { now: "Ask the questions in order. Click a question to see a possible answer.", say: "“Can a machine draw? How would it know what to draw?”" },
+  more: { now: "Next question. The last one leads to the game.", say: "“If you were a drawing robot, what would you need?”" },
+  end: { now: "You can move on to the simulation: a machine follows a program written by humans.", say: "“Today, one of you is going to play the robot.”" }
+};
+
+/* ---------- Étape 2 : le programme de Cosmo (la carte) ; pour chaque instruction, les façons de l'exécuter (model = comme le modèle) ---------- */
+const PROGRAM_TITLE = "Draw Cosmo, the astronaut!";
+const PROGRAM = [
+  { text: "Draw a big circle. This is the helmet.", options: [{ label: "A big circle that fills the sheet", model: true, part: "helmetBig" }, { label: "A medium circle in the middle", part: "helmetSmall" }] },
+  { text: "Inside the helmet, draw a rectangle. This is the visor.", options: [{ label: "A big blue rectangle with rounded corners", model: true, part: "visor" }, { label: "A small rectangle at the top of the helmet", part: "visorSmall" }, { label: "A rectangle with no colour", part: "visorEmpty" }] },
+  { text: "Draw two eyes with a black dot.", options: [{ label: "Two eyes, each with a black dot", model: true, part: "eyes" }, { label: "Two eyes and a single black dot between them", part: "eyesOneDot" }, { label: "Two black dots", part: "eyesDots" }] },
+  { text: "Add a small triangle for the nose.", options: [{ label: "A triangle, point down", model: true, part: "nose" }, { label: "A triangle, point up", part: "noseUp" }] },
+  { text: "Draw a smile.", options: [{ label: "A small smile under the nose", model: true, part: "smile" }, { label: "A big smile right to the edge", part: "smileBig" }] },
+  { text: "Under the helmet, draw a grey rectangle. This is the collar.", options: [{ label: "A grey rectangle stuck under the helmet", model: true, part: "collar" }, { label: "A grey rectangle lower down, separate", part: "collarFar" }] },
+  { text: "On the collar, draw three yellow circles.", options: [{ label: "Three yellow circles side by side", model: true, part: "dots" }, { label: "Three yellow circles stacked", part: "dotsStack" }] }
+];
+const OPTS_LABEL = n => `Instruction ${n}: what do you draw? Choose.`;   // avant : « Ce que dessine l'élève-robot : » (petit, gris : on ne voyait pas quoi faire)
+const SHEET_EMPTY = "Your drawing appears here, instruction after instruction.";
+const SHEET = { mine: "Your drawing", model: "The model", noe: "Noé’s drawing", robot: "The robot’s drawing", retest: "New test" };
+const SAY2 = {
+  step: (n, N) => ({ now: `You are the robot-pupil. Read instruction ${n} (of ${N}), then choose what you draw.`, say: "“The robot does exactly what the programmer says, no more, no less.”" }),
+  end: { now: "The program is finished. In step 3, we compare it with the model.", say: "“Did the robot do everything the program said?”" }
+};
+
+/* ---------- Étape 3 : comparer avec le modèle ---------- */
+/* Le dessin d'un autre robot (Noé), si le tien est identique au modèle : l'option choisie pour chaque instruction */
+const NOE = [0, 0, 1, 1, 0, 0, 0];
+const COMPARE_LABEL = "The program · in yellow: different from the model";
+const SAY3 = {
+  diff: { now: "Compare your drawing with the model. Click an instruction in yellow.", say: "“Are the drawings identical? Which instruction caused the problem?”" },
+  same: { now: "Your drawing looks like the model. Here is Noé’s, same program: click an instruction in yellow.", say: "“Are the drawings identical? Which instruction caused the problem?”" },
+  wrong: "This instruction gave the same result as the model. Look for a line in yellow.",
+  found: (text, label) => ({ now: `Yes: “ ${text} ” leaves several ways of doing it. The robot-pupil chose: ${label}.`, say: "“The robot-pupil interpreted, like a human. A rule-based machine does not interpret: we need an instruction with only one meaning.”" })
+};
+
+/* ---------- Étape 4 : réécrire l'instruction fautive, tester encore ---------- */
+/* Pour chaque instruction : d'abord la réécriture précise (la bonne réponse), puis deux qui laissent encore le choix */
+const FIXES = [
+  ["Draw a circle 15 cm wide, in the centre of the sheet. This is the helmet.", "Draw a very beautiful circle.", "Draw a circle."],
+  ["Inside the helmet, in the middle, draw a blue rectangle 10 cm by 6 cm, with rounded corners. This is the visor.", "Draw a nice rectangle.", "Draw a visor."],
+  ["Draw two eyes. In each eye, draw a black dot.", "Draw two eyes and dots.", "Draw black eyes."],
+  ["Under the eyes, draw an orange triangle with 2 cm sides, point down.", "Draw a nose.", "Add a triangle."],
+  ["Under the nose, draw an arc 4 cm wide, open at the top.", "Draw a big smile.", "Draw a mouth."],
+  ["Just under the helmet, touching it, draw a grey rectangle. This is the collar.", "Draw a rectangle.", "Draw a grey collar."],
+  ["On the collar, draw three yellow circles side by side.", "Draw three circles.", "Add some yellow."]
+];
+const FIX_LABEL = n => `Rewrite the instruction ${n}: the clearest one`;
+const SAY4 = {
+  start: n => ({ now: `Rewrite the instruction ${n}: choose the one that no longer leaves the robot a choice.`, say: "“How can we write it so that the robot no longer has a choice?”" }),
+  wrong: "The robot would still have a choice with this instruction. Look for the clearest one.",
+  fixed: { now: "The instruction is rewritten. Ask for a prediction, then test the program with another robot.", say: "“Before testing: will the robot still have a choice? Will the drawing look like the model?”" },
+  tested: { now: "The robot now draws like the model: the error was in the instructions.", say: "“A machine carries out the instructions exactly: if the result is wrong, we look for the error in the instructions.”" },
+  testedMore: { now: "This instruction is debugged. The other yellow lines are to be rewritten in class, in the same way.", say: "“A machine carries out the instructions exactly: if the result is wrong, we look for the error in the instructions.”" }
+};
+
+/* ---------- Étape 5 : la trace écrite. Pour chaque ligne : q = la question à poser à la classe, a = la ligne à écrire au tableau,
+   show = ce qu'on montre à côté (prog = la carte programme ; fix = l'instruction floue barrée et sa réécriture choisie à l'étape 4 ;
+   debug = le modèle et le dessin de l'étape 3) ---------- */
+const TRACE_LABEL = "The summary";
+const TRACE = [
+  { show: "prog", q: "“What did you follow to draw Cosmo?”", a: "An <b>algorithm</b> is a series of instructions, in order, to do a task. Written for a machine, it is a <b>program</b>." },
+  { show: "fix", q: "“Which instruction did we rewrite? Why?”", a: "An instruction <b>clear</b> has only one meaning: it does not leave a choice." },
+  { show: "debug", q: "“If the drawings are different, did the machine make a mistake?”", a: "A rule-based machine <b>does not interpret</b> : it <b>carries out the instructions exactly</b>. If the result is wrong, <b>the error is in the instructions</b> : we rewrite it, and test again. That is <b>debugging</b>." }
+];
+const SHOW_LABEL = { prog: "The program you followed", fix: "The rewritten instruction", debug: "The model and the drawings" };
+const SAY5 = {
+  line: n => ({ now: `Ask the question, listen to the answers, then write line ${n} on the board.` }),
+  end: { now: "The summary is complete: pupils copy it into their notebooks.", say: "“Today, you played the robot: you carried out a program.”" }
+};
+
+/* ---------- La fin : les 3 lignes à retenir (d'après « Pour bien comprendre » du guide) ---------- */
+const END_TITLE = "Your lesson is ready.";   // Anne parle à une collègue (texte à ajuster par l’équipe)
+const BACK_TO_Q = "Back to “The foundations”";   // 27 nov. 2026 : le même nom que le lien de retour de la barre du haut (comme dans le module 2) ; avant : « Retour à la question »
+/* The last screen: the lesson as a sheet on the desk (26 Nov 2026). Its texts come from the steps above (title, time, « found »)
+   and from each step's first « À dire » line (SAY1–SAYn); only these labels are new. */
+const SHEET_HEAD = "Your lesson";                 //
+const SHEET_META = (min) => `${min}&nbsp;min · 4–6P`;
+const MATERIAL = "The materials";                 //
+const OPEN_STEP = "Review the step";             // shown on hover
+const BACK_URL = "../../play.html?a=Module1/intro-module";   // the question's page (the build points it there)
+const TAKEAWAY = [
+  "When the drawings differ, the machine did not make a mistake: the robot-pupils interpreted vague instructions, like humans.",
+  "A rule-based machine does not interpret: each instruction has only one meaning for it. A valid but badly chosen instruction is carried out anyway, and the result is wrong.",
+  "That is why programming languages have strict rules. If the result is wrong, the error is in the instructions: we debug."
+];
+
+/* ---------- Les trois écrans regroupés et la bulle d'Anne (26 nov. 2026, brouillons de Claude) ---------- */
+const SCREEN_LABELS = { why: "Why", prep: "Before the lesson", end: "End" };
+const WHY_Q = "Before we start, my story.";
+const WHY_NEXT = "Before the lesson";
+const PREP_Q = "Before the lesson: print the cards, form pairs.";
+const PREP_NEXT = "Start step 1";
+const BACK_LABEL = "Back to step";
+/* dans les cartes « Pour toi » (27 nov. 2026) : une idée, une simplification à la fois */
+const NEXT_IDEA = (i, n) => `Next idea (${i} of ${n})`;
+const NEXT_CARD = (i, n) => `Next simplification (${i} of ${n})`;
+const SIMP_BTN = "What the activity simplifies", SIMP_BACK = "Close the board";                                 // Fin
+/* 27 nov. 2026, comme dans le module 2 (Parcours d’une requête) : les cartes « Pour toi » à droite du jeu, la barre du haut,
+   la flèche de retour. Avant : les boutons « Demande à Anne » dans sa bulle (ME_CHIPS, ASK_LEAD), dans old/index-avant-cartes.html. */
+const CONSIGNE_LABEL = "Task";   // 27 nov. 2026 : une seule étiquette partout ; avant : « À dire à ta classe »
+const NOTICE_LABEL = "Task";     // sur l'écran d'étape
+const CARDS_HEAD = "For you", CARD_CO = "To understand AI", CARD_PE = "To teach", CARD_CLOSE = "Close";   //
+const PE_THINK = "Pupils think", PE_WORDS = "The words";                                //
+const WHY_STEP = "Why this step";                                                    //
+const STEP_OF = (n, of) => `Step ${n} of ${of}`;                                           // dans la barre du haut
+const PLAN_BTN = "The lesson plan", PLAN_GROUPS = ["Before the lesson", "In class", "After"], PLAN_ITEMS = { why: "Why this activity", prep: "Prepare" };   // le menu « Le plan »
+const PLAN_HEAD = "The plan", PREP_HEAD = "To prepare";                                       // sur « Avant la séance »
+const BACK_STEP = "Go back", BACK_SCREEN = "Previous screen";                      // la petite flèche à gauche du bouton vert
+const TO_STEP = (n, title) => `<small>Step ${n} ·</small> ${title}`, TO_SHEET = "See your lesson";   // le bouton vert dit ce qui vient
+const NOTION_NEXT = "Next idea ›";                    // (comme dans La Machine à Histoires)
+const NOTION_COUNT = (i, n) => `${i} of ${n}`;             //
+const ROLES_LABEL = "Two roles, in pairs";
+/* ============================================================ */
+
+/* ---------- French typography at display time: ’, and a non-breaking space before : ? ! ; » and after « ---------- */
+const NB = " ";
+/* German (7 Dec 2026): no space inside « » or before : ; ? ! (the page code has some around placeholders) */
+const deSp = s => String(s).replace(/«(\s|&nbsp;|\u00a0|\u202f)+/g, "«").replace(/(\s|&nbsp;|\u00a0|\u202f)+([»?!:;])/g, "$2");
+const nb = s => document.documentElement.lang === "de" ? deSp(s) : String(s)
+  .replace(/([A-Za-zÀ-ÿŒœ])'(?=[A-Za-zÀ-ÿŒœ])/g, "$1’")
+  .replace(/« /g, "«" + NB).replace(/ ([»?!:;])/g, NB + "$1");
+const $ = s => document.querySelector(s);
+const put = (el, html) => { el.innerHTML = nb(html); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+const ICON = { undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', pdf: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>' };
+const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- Screens: ? Pourquoi · Avant la séance · the 5 steps · ✓ Fin ---------- */
+const SCREENS = [{ id: "why" }, { id: "prep" }, ...STEPS.map(s => ({ id: "step", step: s.n })), { id: "end" }];
+const MARKS = { why: "?", prep: "✎", end: "✓" };
+const stepAt = n => 1 + n, LAST = STEPS.length;
+let cur = 0;
+const seen = new Set(), done = new Set(), introSeen = new Set();
+const frame = Frame.init({ guide: "Anne", pose: "anne", now: 1, onStep: k => go(k - 1), look: "champs",
+  steps: SCREENS.map(S => S.step ? { mark: S.step, label: `Step ${S.step} · ${STEPS[S.step - 1].min}&nbsp;min` } : { mark: MARKS[S.id], label: SCREEN_LABELS[S.id] }) });
+const { scorm } = frame;
+$("#tutor").insertAdjacentHTML("beforeend", `<div class="cards" id="cards" aria-label="${CARDS_HEAD}" hidden></div>`);
+const BAR = (() => { try { return parent !== window && parent.DEEP_BAR || null; } catch { return null; } })();
+if (BAR) document.body.classList.add("inbar");
+const talk = t => frame.talk({ ...t, say: nb(t.say || ""), more: nb(t.more || ""), keep: (t.keep || []).map(nb), lead: nb(t.lead || ""), wait: nb(t.wait || ""),
+  replies: (t.replies || []).map(([l, a, g]) => [nb(l), a, g]) });
+
+/* ---------- Learning data (unchanged) ----------
+     intro_vue             1 = pourquoi, 2 = les notions (both on « ? Pourquoi »), 3 = préparer la séance, 4 = le plan (both on
+                           « Avant la séance »), 5 = ce que l'activité simplifie (the table, from « ✓ Fin »)
+     questions_ouvertes, pistes_affichees   step 1: the questions unfolded (both lines are the same)
+     execution             step 2: how each instruction was executed (1 = as in the model), e.g. "1 1 2 1 1 1 1"
+     instruction_fautive   step 3: the instruction chosen
+     correction            step 4: the number of rewrites tried, e.g. "1" (correct at the first try)
+     pourtoi_ouvert        the « Pour toi » cards opened, as step:card (since 27 Nov 2026 cards beside the game: simp = « Pour
+                           comprendre l'IA », idees = « Pour enseigner », pourquoi = « Pourquoi cette étape »);
+                           idees_retournees, simp_retournees: the ideas and the « simplifie » rows shown
+     notions_ouvertes      « ? Pourquoi »: the notions opened, in order, e.g. "1 3 2" (27 Nov 2026, as in La Machine à Histoires)   NEW
+     trace_ecrite          step 5: "3" once the three lines of the trace écrite are written
+   Completed when step 5 is done (the trace écrite written). */
+const rec = (id, v, opt) => { scorm.record(id, v, opt); scorm.commit(); };
+const sawIntro = (...codes) => { const before = introSeen.size; codes.forEach(c => introSeen.add(c)); if (introSeen.size > before) rec("intro_vue", [...introSeen].sort().join(" ")); };
+
+const isDone = k => k !== cur && (SCREENS[k].step ? done.has(SCREENS[k].step) : seen.has(k));
+const canNext = () => { const S = SCREENS[cur]; if (S.id === "end") return false; return S.step ? done.has(S.step) : true; };
+function drawSteps() {
+  const state = k => ({ done: isDone(k - 1), can: seen.has(k - 1) || !!SCREENS[k - 1].step });
+  frame.steps(cur + 1, state);
+  if (!BAR) return;
+  const S = SCREENS[cur], total = STEPS.reduce((t, s) => t + s.min, 0);
+  const item = k => { const X = SCREENS[k], st = state(k + 1); return { k, mark: X.step || MARKS[X.id], label: nb(X.step ? STEPS[X.step - 1].title : PLAN_ITEMS[X.id] || SHEET_HEAD), min: X.step ? STEPS[X.step - 1].min : 0, on: k === cur, done: st.done, can: st.can }; };
+  BAR.set({ title: TITLE, label: S.step ? STEP_OF(S.step, LAST) : S.id === "end" ? SHEET_HEAD : SCREEN_LABELS[S.id], min: S.step ? STEPS[S.step - 1].min : 0,
+    of: LAST, filled: S.step || (S.id === "end" ? LAST : 0), planBtn: PLAN_BTN, go: k => go(k),
+    plan: [{ head: PLAN_GROUPS[0], items: [0, 1].map(item) }, { head: PLAN_GROUPS[1], min: total, items: STEPS.map(s => item(stepAt(s.n))) }, { head: PLAN_GROUPS[2], items: [item(SCREENS.length - 1)] }] });
+}
+function go(i) {
+  try { scorm.set("cmi.core.lesson_location", String(i)); } catch {}   // the screen, for coming back (usability review, 26 Nov 2026)
+  closeCard(false);
+  cur = i; seen.add(i); me = null;
+  const S = SCREENS[i], desk = $("#desk");
+  desk.scrollTop = 0;
+  const two = !!S.step || S.id === "prep";   // the step screens and « Avant la séance »: the work on the left, the cards on the right, no guide
+  document.body.classList.toggle("stepmode", two); $("#cards").hidden = !two; desk.classList.toggle("stepdesk", !!S.step);
+  if (S.id === "why") { sawIntro(1, 2); drawWhy(); }
+  else if (S.id === "prep") { sawIntro(3, 4); drawPrep(); }
+  else if (S.id === "end") drawEnd(false);
+  else {
+    /* a step, top to bottom: the sentence, the line for the class (« Consigne »), the game straight on the green ground,
+       the game's other choices under it (27 Nov 2026, as in Robot dessine 1 and Parcours d'une requête) */
+    desk.innerHTML = `<p class="rotate">${nb(ROTATE_MSG)}</p><div class="cons-slot"><h2 class="now" id="now"></h2><p class="notice" id="consigne"><b class="lab">${NOTICE_LABEL}</b><span id="consigne-t"></span></p></div><div class="board" id="board" aria-label="The game"></div>
+      <div class="under"><span class="grow"></span><div id="acts" aria-label="Game actions"></div></div>`;
+    render();
+  }
+  drawSteps(); drawBack();
+}
+function finishStep(n) {
+  if (done.has(n)) return;
+  done.add(n);
+  if (n === LAST && scorm.get("cmi.core.lesson_status") !== "completed") { scorm.set("cmi.core.lesson_status", "completed"); scorm.commit(); }
+  drawSteps();
+}
+
+/* ---------- A step: the sentence, the Consigne, the game; the green button bottom-right (no guide on a step screen) ---------- */
+let last = null, me = null;   // the step's current line and buttons; the « Pour toi » card open (null = none)
+const nextLabel = () => { const n = SCREENS[cur].step; return n === LAST ? TO_SHEET : TO_STEP(n + 1, STEPS[n].title); };
+/* one button to go on, bottom-right: while the step is not done it carries the moment's action, when there is exactly one */
+const mainAct = () => { if (canNext()) return null; const p = last.acts.filter(a => (a[2] || "primary") === "primary"); return p.length === 1 ? p[0] : null; };
+function classe(t, acts = []) {
+  last = { t, acts };
+  const m = mainAct();
+  put($("#acts"), acts.filter(a => a !== m).map(([act, label, kind = "primary"]) => `<button type="button" class="chip ${kind === "primary" ? "go" : ""}" data-act="${act}">${label}</button>`).join(""));
+  showStep();
+}
+function showStep() {
+  const { t } = last;
+  put($("#now"), t.now || ""); $("#now").classList.toggle("long", $("#now").textContent.length > 110);
+  $("#consigne").classList.toggle("blank", !t.say); put($("#consigne-t"), t.say || "");
+  const m = mainAct();
+  talk({ pose: "montre", say: "", wait: !canNext() && !m ? nextLabel() : "",   // the frame only keeps the way on, greyed out until the step is done
+    replies: canNext() ? [[nextLabel(), () => go(cur + 1), true]] : m ? [[m[1].replace(/\s*›$/, ""), () => tracked(() => ACT[m[0]]()), true]] : [] });
+  drawCards(); drawBack();
+}
+function board(html) { put($("#board"), html); }
+function render() { const n = SCREENS[cur].step; if (!n) return; [r1, r2, r3, r4, r5][n - 1](); }
+
+/* ---------- « Pour toi »: three cards beside the game, for the whole step (as in Parcours d'une requête, 27 Nov 2026).
+   « Pour comprendre l'IA »: what the game simplifies (SIMP, one at a time), then « Pour aller plus loin ».
+   « Pour enseigner »: what pupils think (one at a time), the question to ask, the words. « Pourquoi cette étape »: HELP[n].why.
+   Closed, a card shows its line (HELP[n].teaser). The learning data keep their names: pourtoi_ouvert (n:simp, n:idees,
+   n:pourquoi), idees_retournees, simp_retournees. ---------- */
+const TAB_KEY = { co: "simp", pe: "idees", why: "pourquoi" };
+const meOpened = [], ideaSeen = new Set(), simpSeen = new Set();
+function openMe(tab) {
+  if (me && me.tab === tab) { me = null; return drawCards(); }
+  const n = SCREENS[cur].step, item = `${n}:${TAB_KEY[tab]}`;
+  if (n && TAB_KEY[tab] && !meOpened.includes(item)) { meOpened.push(item); rec("pourtoi_ouvert", meOpened.join(" ")); }
+  me = { tab, k: 0 }; drawCards();
+}
+const cardHead = (open, k, label, tease) => `<button type="button" class="eh" data-card="${k}" aria-expanded="${open === k}"><span class="el">${label}</span>${open || !tease ? "" : `<span class="et">${tease}</span>`}<span class="ch${open === k ? " x" : ""}" aria-hidden="true">${open === k ? CARD_CLOSE : "›"}</span></button>`;
+const cardCls = (open, k) => open === k ? " open" : open ? " shut" : "";
+/* « Pour toi »: a carousel inside a card (user, 27 Nov 2026: the pupils' ideas were « mixed in one card »; « maybe as a carousel
+   in the card? »; « the card shouldn't change dimension and the points should be below the idea »). All the slides lie in the
+   same place and only the current one shows, so the card keeps the height of the longest; ‹ • • • › under the slide. What is for
+   the whole step (« Demande », « Les mots », « Pour aller plus loin ») comes after the carousel. Styles in shared/frame.css. */
+const IDEA_PREV = "Previous idea", IDEA_NEXT = "Next idea";                          // the arrows, read aloud
+const SIMP_PREV = "Previous simplification", SIMP_NEXT = "Next simplification";      //
+const carousel = (head, slides, k, prev, next, [lp, ln]) => `<div class="car">${head ? `<h4>${head}</h4>` : ""}<div class="slides">${slides.map((s, j) =>
+  `<div class="slide${j === k ? "" : " off"}"${j === k ? "" : ' aria-hidden="true"'}>${s}</div>`).join("")}</div>${slides.length < 2 ? "" : `<div class="carnav">
+  <button type="button" data-card="${prev}" aria-label="${lp}" title="${lp}"${k === 0 ? " disabled" : ""}>‹</button><span class="dots" aria-label="${k + 1} of ${slides.length}">${slides.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</span><button type="button" data-card="${next}" aria-label="${ln}" title="${ln}"${k === slides.length - 1 ? " disabled" : ""}>›</button></div>`}</div>`;
+const ideaSlide = d => `<p class="q">${d.idea}</p>${d.because ? `<p><b>${ME_LBL.because}:</b> ${d.because}</p>` : ""}<p><b>${ME_LBL.fact}:</b> ${d.fact}</p>`;
+const simpSlide = r => `<h4>${ME_LBL.inGame}</h4><p class="q">${r.game}</p><p><b>${ME_LBL.ai}:</b> ${r.ai}</p>${r.risk ? `<p><b>${ME_LBL.risk}:</b> ${r.risk}</p>` : ""}`;
+function drawCards() {
+  if (SCREENS[cur].id === "prep") return drawPrepCards();
+  const n = SCREENS[cur].step; if (!n) return;
+  const h = HELP[n - 1], open = me ? me.tab : "", rows = SIMP.filter(x => x.at.includes(n)), tz = h.teaser || {};
+  let co = "";
+  if (rows.length || h.more) {
+    let body = "";
+    if (open === "co") {
+      const k = Math.min(me.k, Math.max(0, rows.length - 1)), r = rows[k], lastRow = k >= rows.length - 1;
+      if (r && !simpSeen.has(`${n}:${k}`)) { simpSeen.add(`${n}:${k}`); rec("simp_retournees", [...simpSeen].join(" ")); }
+      body = `${rows.length ? carousel("", rows.map(simpSlide), k, "prev", "next", [SIMP_PREV, SIMP_NEXT]) : ""}${h.more ? `<h4>${ME_LBL.more}</h4><p>${h.more}</p>` : ""}`;   // the simplifications as a carousel; « Pour aller plus loin » under it
+    }
+    co = `<article class="ec co${cardCls(open, "co")}">${cardHead(open, "co", CARD_CO, tz.simp || "")}${body ? `<div class="eb">${body}</div>` : ""}</article>`;
+  }
+  let peBody = "";
+  if (open === "pe") {
+    const k = Math.min(me.k, h.ideas.length - 1), d = h.ideas[k];
+    if (!ideaSeen.has(`${n}:${k}`)) { ideaSeen.add(`${n}:${k}`); rec("idees_retournees", [...ideaSeen].join(" ")); }
+    peBody = `${carousel(PE_THINK, h.ideas.map(ideaSlide), k, "prev", "next", [IDEA_PREV, IDEA_NEXT])}
+      <h4>${ME_LBL.ask}</h4><p>${h.ask}</p><h4>${PE_WORDS}</h4><p><b>${ME_LBL.useT}:</b> ${h.use}</p><p><b>${ME_LBL.avoidT}:</b> ${h.avoid}</p>`;
+  }
+  const pe = `<article class="ec pe${cardCls(open, "pe")}">${cardHead(open, "pe", CARD_PE, `${PE_THINK}: ${h.ideas[0].idea}`)}${peBody ? `<div class="eb">${peBody}</div>` : ""}</article>`;
+  const whyCard = `<article class="ec pl${cardCls(open, "why")}">${cardHead(open, "why", WHY_STEP, "")}${open === "why" ? `<div class="eb"><p>${h.why}</p></div>` : ""}</article>`;
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>${co}${pe}${whyCard}`);
+}
+function drawPrepCards() {
+  const open = me ? me.tab : "";
+  const card = (k, kind, label, tease, body) => `<article class="ec ${kind}${cardCls(open, k)}">${cardHead(open, k, label, tease)}${open === k ? `<div class="eb">${body()}</div>` : ""}</article>`;
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>
+    ${card("plan", "pe", PLAN_HEAD, PLAN_SUB(STEPS.length, STEPS.reduce((t, s) => t + s.min, 0)), () => `<p>${PLAN_SUB(STEPS.length, STEPS.reduce((t, s) => t + s.min, 0))}</p>${STEPS.map(x => `<h4>${x.n} · ${x.title} <small>${x.min}&nbsp;min${done.has(x.n) ? ` · ${DONE_MARK}` : ""}</small></h4><p>${x.found}</p>`).join("")}`)}
+    ${card("fuzzy", "pe", FUZZY_TITLE, "", () => FUZZY.map(p => `<p>${p}</p>`).join(""))}
+    ${card("short", "pe", SHORT_TITLE, "", () => `${SHORT.map(([t, d]) => `<p><b>${t}</b>&nbsp;: ${d}</p>`).join("")}<p>${SHORT_KEEP}</p><p>${LONG}</p>`)}
+    ${card("words", "co", WORDS_TITLE, "", () => `<p><b>${ME_LBL.useT}:</b> ${WORDS_USE}</p><p><b>${ME_LBL.avoidT}:</b> ${WORDS_AVOID}</p><p><b>${LINK_LABEL}:</b> ${LINK_TEXT}</p>`)}`);
+}
+$("#cards").addEventListener("click", e => {
+  const b = e.target.closest("[data-card]"); if (!b) return;
+  if (b.dataset.card === "next") { me.k++; return drawCards(); }
+  if (b.dataset.card === "prev") { me.k = Math.max(0, me.k - 1); return drawCards(); }
+  openMe(b.dataset.card);
+});
+
+/* ---------- Cosmo, drawn part by part (viewBox 300 × 340); the parts depend on the helmet size (unchanged) ---------- */
+function cosmo(choices, title) {
+  const big = choices[0] !== 1, r = big ? 120 : 82, cy = 140, bottom = cy + r;
+  const P = {
+    helmetBig: `<circle cx="150" cy="${cy}" r="120" fill="#eef0f2" stroke="#8a8f96" stroke-width="6"/>`,
+    helmetSmall: `<circle cx="150" cy="${cy}" r="82" fill="#eef0f2" stroke="#8a8f96" stroke-width="6"/>`,
+    visor: `<rect x="72" y="78" width="156" height="112" rx="26" fill="#3a8ee6" stroke="#23466f" stroke-width="4"/>`,
+    visorSmall: `<rect x="115" y="${cy - r + 22}" width="70" height="26" rx="6" fill="#3a8ee6" stroke="#23466f" stroke-width="3"/>`,
+    visorEmpty: `<rect x="72" y="78" width="156" height="112" rx="26" fill="none" stroke="#23466f" stroke-width="4"/>`,
+    eyes: `<circle cx="122" cy="118" r="17" fill="#fff"/><circle cx="178" cy="118" r="17" fill="#fff"/><circle cx="126" cy="120" r="7" fill="#111"/><circle cx="182" cy="120" r="7" fill="#111"/>`,
+    eyesOneDot: `<circle cx="122" cy="118" r="17" fill="#fff"/><circle cx="178" cy="118" r="17" fill="#fff"/><circle cx="150" cy="120" r="7" fill="#111"/>`,
+    eyesDots: `<circle cx="122" cy="118" r="8" fill="#111"/><circle cx="178" cy="118" r="8" fill="#111"/>`,
+    nose: `<polygon points="141,142 159,142 150,156" fill="#f2a33a"/>`,
+    noseUp: `<polygon points="141,156 159,156 150,142" fill="#f2a33a"/>`,
+    smile: `<path d="M130 166 Q150 182 170 166" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
+    smileBig: `<path d="M80 160 Q150 236 220 160" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
+    collar: `<rect x="95" y="${bottom - 3}" width="110" height="42" rx="10" fill="#9aa0a6"/>`,
+    collarFar: `<rect x="95" y="${bottom + 30}" width="110" height="34" rx="10" fill="#9aa0a6"/>`,
+    dots: `<g fill="#f5c518">${[124, 150, 176].map(x => `<circle cx="${x}" cy="${bottom + 18}" r="8"/>`).join("")}</g>`,
+    dotsStack: `<g fill="#f5c518">${[0, 1, 2].map(k => `<circle cx="150" cy="${bottom + 6 + k * 13}" r="6"/>`).join("")}</g>`
+  };
+  const parts = choices.map((c, k) => c === undefined ? "" : P[PROGRAM[k].options[c].part]).join("");
+  return `<svg viewBox="0 0 300 340" role="img" aria-label="${esc(title)}"><rect width="300" height="340" fill="#fff"/>${parts}</svg>`;
+}
+const sheet = (cls, label, inner) => `<div class="sheet ${cls}"><b>${label}</b><div class="paper">${inner}</div></div>`;
+const pgmHTML = (cls, text = k => PROGRAM[k].text, small = false) => `<ol class="pgm paper ${small ? "small" : ""}">${PROGRAM.map((p, k) =>
+  `<li data-i="${k}" class="${cls(k)}"${pickAttrs(cls(k))}><code>${k + 1}.</code><span>${text(k)}</span></li>`).join("")}</ol>`;
+/* A line she can pick (step 3) also works with the keyboard: Tab to it, Enter or Space (4 Dec 2026, accessibility review B2) */
+const pickAttrs = c => / pick /.test(` ${c} `) ? ` tabindex="0" role="button" aria-pressed="${/ chosen /.test(` ${c} `)}"${/ no /.test(` ${c} `) ? ' aria-disabled="true"' : ""}` : "";
+const diffs = ch => PROGRAM.map((p, k) => !p.options[ch[k]]?.model ? k : -1).filter(k => k >= 0);
+
+/* ============ Step 1: the discussion (unfold at least two questions) (unchanged) ============ */
+const S1 = {};
+function resetS1() { Object.assign(S1, { open: -1, opened: new Set() }); }
+resetS1();
+const CHEV = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+function r1() {
+  board(`<div class="drops">${DISCUSS.map((d, k) => `<div class="drop ${k === S1.open ? "open" : ""} ${S1.opened.has(k) ? "seen" : ""}">
+    <button type="button" data-q="${k}" aria-expanded="${k === S1.open}"><small>${Q_LABEL(k + 1)}</small><b>${d.title}</b>${CHEV}</button>
+    <div class="dbody"><p class="ask">${d.ask}</p><p class="ans"><b>${ANS_LABEL}</b>${d.key}</p></div></div>`).join("")}</div>`);
+  const n = S1.opened.size;
+  if (n >= DISCUSS_MIN) finishStep(1);
+  classe(n >= DISCUSS_MIN ? SAY1.end : n ? SAY1.more : SAY1.start);
+}
+function s1click(e) {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const k = +b.dataset.q;
+  S1.open = S1.open === k ? -1 : k;
+  if (S1.open === k && !S1.opened.has(k)) {
+    S1.opened.add(k);
+    const list = [...S1.opened].map(x => x + 1).join(" ");
+    rec("questions_ouvertes", list); rec("pistes_affichees", list);
+  }
+  render();
+}
+
+/* ============ Step 2: you are the robot (choose how to execute each instruction) (unchanged) ============ */
+let choices = [];
+function r2() {
+  const i = choices.length, N = PROGRAM.length;
+  const left = i < N
+    ? `<p class="ask">${OPTS_LABEL(i + 1)}</p><div class="opts">${PROGRAM[i].options.map((o, k) => `<button type="button" class="opt" data-opt="${k}">${o.label}</button>`).join("")}</div>`
+    : "";
+  const undoBtn = "";   // 27 Nov 2026: the back arrow left of the green button takes back the last choice; the same link here said it twice
+  board(`<div class="duo"><div class="col"><p class="pt">${PROGRAM_TITLE}</p>${pgmHTML(k => k < i ? "done" : k === i ? "now" : "")}${left}${undoBtn}</div>
+    ${sheet("big", SHEET.mine, i ? cosmo(choices, SHEET.mine) : `<p class="sheethint">${SHEET_EMPTY}</p>`)}</div>`);
+  if (i < N) return classe(SAY2.step(i + 1, N));
+  finishStep(2); classe(SAY2.end);
+}
+function s2click(e) {
+  const b = e.target.closest("[data-opt]"); if (!b || choices.length >= PROGRAM.length) return;
+  choices.push(+b.dataset.opt);
+  if (choices.length === PROGRAM.length) rec("execution", choices.map(c => c + 1).join(" "));
+  render();
+}
+
+/* ============ Step 3: compare with the model, find an instruction that caused a problem (unchanged) ============ */
+const S3 = {};
+function resetS3() { Object.assign(S3, { compared: null, mine: true, culprit: null, msg: null, tried: [] }); }
+resetS3();
+function r3() {
+  if (!S3.compared) r3prep();
+  const d = diffs(S3.compared), who = S3.mine ? SHEET.mine : SHEET.noe, k = S3.culprit;
+  board(`<div class="duo"><div class="col"><p class="pt">${COMPARE_LABEL}</p>${pgmHTML(j => `${d.includes(j) ? "diff" : "done"} ${k === null ? "pick" : ""} ${j === k ? "chosen" : ""} ${S3.tried.includes(j) ? "no" : ""}`)}</div>
+    <div class="sheets">${sheet("mid model", SHEET.model, `<img src="${MODEL_IMG}" alt="Cosmo, the model">`)}${sheet("mid", who, cosmo(S3.compared, who))}</div></div>`);
+  if (k !== null) { finishStep(3); return classe(SAY3.found(PROGRAM[k].text, lc(PROGRAM[k].options[S3.compared[k]].label))); }
+  classe(S3.msg ? { now: S3.msg, say: (S3.mine ? SAY3.diff : SAY3.same).say } : S3.mine ? SAY3.diff : SAY3.same);
+}
+function s3click(e) {
+  const li = e.target.closest(".pgm li.pick"); if (!li || S3.culprit !== null) return;
+  const k = +li.dataset.i;
+  if (!diffs(S3.compared).includes(k)) { S3.msg = SAY3.wrong; if (!S3.tried.includes(k)) S3.tried.push(k); return render(); }
+  S3.culprit = k; S3.msg = null;
+  rec("instruction_fautive", String(k + 1));
+  render();
+}
+
+/* ============ Step 4: rewrite the instruction, test the program again (unchanged) ============ */
+const S4 = {};
+function resetS4() { Object.assign(S4, { culprit: null, order: null, tries: [], fixed: false, tested: false, msg: null }); }
+resetS4();
+function r4() {
+  if (!S3.compared) r3prep();
+  if (S4.culprit === null) {
+    S4.culprit = S3.culprit !== null ? S3.culprit : diffs(S3.compared)[0];
+    S4.order = [0, 1, 2].sort(() => Math.random() - .5);   // the rewrites, shuffled (0 = the precise one)
+  }
+  const c = S4.culprit, drawn = S4.tested ? S3.compared.map((x, k) => k === c ? 0 : x) : S3.compared;
+  const left = S4.fixed ? "" : `<p class="ask">${FIX_LABEL(c + 1)}</p><div class="opts">${S4.order.map(f =>
+    `<button type="button" class="opt ${S4.tries.includes(f) ? "no" : ""}" data-fix="${f}">${FIXES[c][f]}</button>`).join("")}</div>`;
+  board(`<div class="duo"><div class="col"><p class="pt">${PROGRAM_TITLE}</p>${pgmHTML(k => k === c ? (S4.fixed ? "fixed" : "diff now") : diffs(S3.compared).includes(k) ? "diff" : "done", k => k === c && S4.fixed ? FIXES[c][0] : PROGRAM[k].text, true)}${left}</div>
+    ${sheet("big", S4.tested ? `${SHEET.robot} · ${SHEET.retest}` : SHEET.robot, cosmo(drawn, SHEET.robot))}</div>`);
+  if (S4.tested) { finishStep(4); return classe(diffs(drawn).length ? SAY4.testedMore : SAY4.tested); }
+  if (S4.fixed) return classe(SAY4.fixed, [["test", BTN.test]]);   // « Tester le programme » is the green button (27 Nov 2026)
+  const t = SAY4.start(c + 1);
+  classe(S4.msg ? { now: S4.msg, say: t.say } : t);
+}
+function r3prep() { const ch = choices.length === PROGRAM.length ? choices : PROGRAM.map(() => 0); S3.mine = diffs(ch).length > 0; S3.compared = S3.mine ? ch : NOE; }
+function s4click(e) {
+  const b = e.target.closest("[data-fix]"); if (!b || S4.fixed) return;
+  const f = +b.dataset.fix;
+  if (!S4.tries.includes(f)) S4.tries.push(f);
+  if (f !== 0) { S4.msg = SAY4.wrong; return render(); }
+  S4.fixed = true; S4.msg = null;
+  rec("correction", String(S4.tries.length), { result: S4.tries.length === 1 ? "correct" : "wrong" });
+  render();
+}
+
+/* ============ Step 5: the class writes the trace écrite, one line at a time (unchanged) ============ */
+const S5 = { shown: 0, fresh: false };
+function resetS5() { Object.assign(S5, { shown: 0, fresh: false }); }
+function traceCulprit() {
+  if (S4.culprit !== null) return S4.culprit;
+  if (!S3.compared) r3prep();
+  return S3.culprit !== null ? S3.culprit : diffs(S3.compared)[0];
+}
+function traceShow(k) {
+  const t = TRACE[k], lbl = `<p class="pt">${SHOW_LABEL[t.show]}</p>`;
+  if (t.show === "prog") return `${lbl}<img src="${CARD_IMG}" alt="${esc(nb(CARD_ALT))}">`;
+  if (t.show === "fix") { const c = traceCulprit();
+    return `${lbl}<div class="tfix"><del>${PROGRAM[c].text}</del><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${FIXES[c][0]}</b></div>`; }
+  if (!S3.compared) r3prep();
+  const who = S3.mine ? SHEET.mine : SHEET.noe;
+  return `${lbl}<div class="tpair"><figure><div><img src="${MODEL_IMG}" alt="Cosmo, le modèle"></div><figcaption>${SHEET.model}</figcaption></figure>
+    <figure><div>${cosmo(S3.compared, who)}</div><figcaption>${who}</figcaption></figure></div>`;
+}
+function r5() {
+  const k = Math.min(S5.shown, TRACE.length - 1);
+  board(`<div class="duo d4"><div class="trace paper"><p class="pt">${TRACE_LABEL}</p><ol>${TRACE.map((t, j) => j < S5.shown
+    ? `<li class="${S5.fresh && j === S5.shown - 1 ? "new" : ""}">${t.a}</li>`
+    : `<li class="todo">…</li>`).join("")}</ol></div>
+    <div class="tshow paper" aria-live="polite">${traceShow(k)}</div></div>`);
+  S5.fresh = false;
+  if (S5.shown < TRACE.length) return classe({ now: SAY5.line(S5.shown + 1).now, say: TRACE[S5.shown].q }, [["write", BTN.write(S5.shown + 1)]]);   // « Écrire la ligne n » is the green button (27 Nov 2026)
+  classe(SAY5.end);
+}
+function writeLine() {
+  if (S5.shown >= TRACE.length) return;
+  S5.shown++; S5.fresh = true;
+  if (S5.shown === TRACE.length) { rec("trace_ecrite", String(S5.shown)); finishStep(5); }
+  render();
+}
+
+/* « Revenir en arrière » (27 Nov 2026, as in Robot dessine 1): before each move in a step, a copy of the step's state; if the
+   move changed it, the copy goes in HIST. The arrow undoes the last move; in step 2 it takes back the last choice, exactly like
+   the game's own « Annuler » button. With nothing to undo, it opens the screen before (on every screen but the first).
+   A wrong answer is not a move. Data already sent stay sent. */
+const STATE = { 1: S1, 3: S3, 4: S4, 5: S5 }, HIST = { 1: [], 3: [], 4: [], 5: [] };
+const snap = n => structuredClone(STATE[n]);
+const sig = o => JSON.stringify({ ...o, msg: 0, fresh: 0, tried: 0, tries: 0 }, (k, v) => v instanceof Set ? [...v] : v);
+function tracked(fn) {
+  const n = SCREENS[cur].step; if (!n || n === 2) return fn();
+  const before = snap(n), b = sig(before);
+  fn();
+  if (SCREENS[cur].step === n && sig(snap(n)) !== b) { HIST[n].push(before); drawBack(); }
+}
+const canUndo = n => n === 2 ? choices.length > 0 : !!(n && HIST[n].length);
+function back() {
+  const n = SCREENS[cur].step;
+  if (!canUndo(n)) return go(cur - 1);
+  if (n === 2) return ACT.undo();
+  const o = HIST[n].pop();
+  o.msg = null; if (n === 5) o.fresh = false;
+  Object.assign(STATE[n], o); render();
+}
+document.body.insertAdjacentHTML("beforeend", `<button type="button" class="undo" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`);
+$("#back").addEventListener("click", back);
+function drawBack() {
+  const b = $("#back"), n = SCREENS[cur].step, f = document.getElementById("f-next");
+  b.hidden = cur === 0;   // every screen but the first (user, 27 Nov 2026: « allow me to go one step back »)
+  const label = nb(canUndo(n) ? BACK_STEP : BACK_SCREEN); b.title = label; b.setAttribute("aria-label", label);
+  b.style.right = f ? `${Math.round(innerWidth - f.getBoundingClientRect().left + 10)}px` : "";
+}
+addEventListener("resize", drawBack);
+
+/* ============ ? Pourquoi · Avant la séance · ✓ Fin ============ */
+/* The notions, one open at a time (27 Nov 2026, as in Robot dessine 1): the titles on the left, the open notion as a sheet
+   on the right, its examples inside it. The texts are unchanged. notions_ouvertes: the notions opened, e.g. "1 3 2". */
+let nAt = 0; const nSeen = [1];
+function drawNotions(focus = false) {
+  const sheet = (c, k) => { const on = k === nAt;
+    return `<article class="nopen paper${on ? "" : " off"}" role="tabpanel" aria-labelledby="ntab-${k}"${on ? "" : ' aria-hidden="true" inert'}><span class="ncount">${NOTION_COUNT(k + 1, NOTIONS.length)}</span><h3>${c.term}</h3><p class="ndef">${c.def}</p>
+      ${c.yes ? `<div class="exs"><div class="ex yes"><b>${c.yes[0]}</b>${c.yes[1]}</div><div class="ex no"><b>${c.no[0]}</b>${c.no[1]}</div></div>` : ""}
+      ${k < NOTIONS.length - 1 ? `<button type="button" class="nnext" data-notion="${k + 1}">${NOTION_NEXT}</button>` : ""}</article>`; };
+  put($("#desk"), `<h2 class="dt">${NOTIONS_TITLE}</h2>
+    <div class="nsplit"><div class="ntabs" role="tablist" aria-label="${esc(NOTIONS_TITLE)}">${NOTIONS.map((x, k) =>
+      `<button type="button" class="ntab" role="tab" id="ntab-${k}" aria-selected="${k === nAt}" data-notion="${k}"><span class="nn" aria-hidden="true">${k + 1}</span><b>${x.term}</b></button>`).join("")}</div>
+    <div class="nstack">${NOTIONS.map(sheet).join("")}</div></div>
+    <p class="after">${NOTIONS_AFTER}</p>`);
+  if (focus) $(`#ntab-${nAt}`).focus({ preventScroll: true });
+}
+function openNotion(k) {
+  nAt = k;
+  if (!nSeen.includes(k + 1)) { nSeen.push(k + 1); rec("notions_ouvertes", nSeen.join(" ")); }
+  drawNotions(true);
+}
+function drawWhy() {
+  drawNotions();
+  const tale = () => talk({ pose: "salue", say: WHY_Q, more: TALE.map(p => `<p>${p}</p>`).join(""),
+    replies: [[WHY_NEXT, () => go(1), true], [IDEA_LABEL, () => talk({ pose: "pense", say: IDEA_LABEL, more: IDEA, replies: [[BACK_LABEL, tale]] })]] });
+  tale();
+}
+function planHTML(withFound) {
+  const total = STEPS.reduce((t, s) => t + s.min, 0);
+  return `<div class="plan">${STEPS.map(s => `<button type="button" class="stepc ${done.has(s.n) ? "done" : ""}" data-goto="${stepAt(s.n)}">
+      <span class="sn"><i>${s.n}</i>${s.min} min${done.has(s.n) ? ` · ${DONE_MARK}` : ""}</span><h3>${s.title}</h3>${withFound ? `<p>${s.found}</p>` : ""}</button>`).join("")}</div>
+    ${withFound ? `<p class="total">${PLAN_SUB(STEPS.length, total)}</p>` : ""}`;
+}
+function drawPrep() {
+  /* « Avant la séance » like a step screen (27 Nov 2026, as in Robot dessine 1): left, what to prepare (the two roles, the
+     material, the program card, the PDFs) and the sentence that opens the lesson; right, « Pour toi »: the plan, « Le programme
+     est flou, exprès », the short lesson, the words. No guide. */
+  put($("#desk"), `<div class="cons-slot"><h2 class="now">${PREP_Q}</h2></div>
+    <div class="prep">
+      <div class="mat"><h3 class="ph">${ROLES_LABEL}</h3><ul>${BEFORE_ROLES.map(([b, t]) => `<li><b>${b}</b>&nbsp;: ${t}</li>`).join("")}</ul><p class="pnote">${BEFORE_NOTE}</p></div>
+      <div class="side">
+        <button type="button" class="thumb paper" data-act="card"><img src="${CARD_IMG}" alt="">${BTN.card}</button>
+        <div class="pdfs"><a class="tool" href="${MATERIAL_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.materialShort}</a><a class="tool" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></div>
+      </div></div>
+    <p class="notice pstart"><b class="lab">${CONSIGNE_LABEL}</b>${BEFORE_SAY}</p>`);
+  talk({ pose: "montre", say: "", replies: [[PREP_NEXT, () => go(stepAt(1)), true]] });
+  drawPrepCards();
+}
+function drawEnd(table) {
+  if (table) {
+    sawIntro(5);
+    put($("#desk"), `<h2 class="dt">${SIMP_TITLE}</h2><table class="simp"><thead><tr><th>${SIMP_HEAD[0]}</th><th>${SIMP_HEAD[1]}</th><th class="ai">${SIMP_HEAD[2]}</th></tr></thead>
+      <tbody>${SIMP.map(s => `<tr><td>${s.game}<span class="st">${s.step}</span></td><td>${s.why}</td><td class="ai">${s.ai}</td></tr>`).join("")}</tbody></table><p class="after">${SIMP_AFTER}</p>`);
+  } else {
+    const SAYS = { 1: SAY1.start.say, 2: SAY2.step(1, 1).say, 3: SAY3.diff.say, 4: SAY4.start(1).say, 5: SAY5.end.say };   // each step's first line to the class
+    const total = STEPS.reduce((t, s) => t + s.min, 0);
+    put($("#desk"), `<article class="lesson paper${STEPS.length > 4 ? " many" : ""}">
+      <header class="ls-head"><h2>${SHEET_HEAD}</h2><span>${SHEET_META(total)}</span></header>
+      <ol class="ls-steps">${STEPS.map(s => `<li><button type="button" class="ls-step ${done.has(s.n) ? "done" : ""}" data-goto="${stepAt(s.n)}" title="${OPEN_STEP}">
+        <i>${done.has(s.n) ? "✓" : s.n}</i><span class="ls-body"><b>${s.title}</b><small>${s.min}&nbsp;min</small><span class="ls-found">${s.found}</span>
+        ${SAYS[s.n] ? `<span class="ls-say"><em>${CONSIGNE_LABEL}</em> ${SAYS[s.n]}</span>` : ""}</span></button></li>`).join("")}</ol>
+      <aside class="ls-mat"><h3>${MATERIAL}</h3>
+        <button type="button" class="ls-sheet" data-act="card"><img src="${CARD_IMG}" alt="">${BTN.card}</button>
+        <a class="tool" href="${MATERIAL_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.material}</a><a class="tool" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></aside>
+    </article>`);
+  }
+  talk({ pose: "debout", say: END_TITLE, keep: TAKEAWAY,
+    replies: [[BACK_TO_Q, BACK_URL, true], table ? [SIMP_BACK, () => drawEnd(false)] : [SIMP_BTN, () => drawEnd(true)], [BTN.again, again]] });
+}
+
+/* ---------- The program card, large ---------- */
+let lbOpener = null;
+function openCard(btn) { lbOpener = btn; $("#lightbox").hidden = false; setTimeout(() => $("#lb-close").focus({ preventScroll: true }), 30); }
+function closeCard(refocus = true) { if ($("#lightbox").hidden) return; $("#lightbox").hidden = true; if (refocus && lbOpener && document.contains(lbOpener)) lbOpener.focus({ preventScroll: true }); }
+
+/* ---------- Clicks ---------- */
+function again() {
+  resetS1(); choices = []; resetS3(); resetS4(); resetS5();
+  done.clear(); seen.clear(); for (const k in HIST) HIST[k].length = 0;
+  nAt = 0;
+  go(0);
+}
+const ACT = {
+  again, card: b => openCard(b),
+  test: () => { S4.tested = true; render(); },
+  // step 2: undo the last choice; steps 3 and 4 depend on the drawing, they start again (unchanged)
+  undo: () => { if (!choices.length) return; choices.pop(); [2, 3, 4].forEach(n => done.delete(n)); resetS3(); resetS4(); drawSteps(); render(); },
+  write: () => writeLine()
+};
+$("#desk").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]");
+  if (a && !a.disabled) return tracked(() => ACT[a.dataset.act](a));
+  const nt = e.target.closest("[data-notion]"); if (nt) return openNotion(+nt.dataset.notion);
+  const g = e.target.closest("[data-goto]"); if (g) return go(+g.dataset.goto);
+  const n = SCREENS[cur].step; if (!n || !e.target.closest("#board")) return;
+  tracked(() => { if (n === 1) s1click(e); else if (n === 2) s2click(e); else if (n === 3) s3click(e); else if (n === 4) s4click(e); });
+});
+$("#desk").addEventListener("keydown", e => {
+  const li = e.target.closest?.(".pgm li.pick"); if (!li || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  const k = li.dataset.i; li.click();
+  ($(`#board .pgm li[data-i="${k}"][tabindex]`) || $("#board .pgm li[tabindex]") || $("#board .pgm"))?.focus?.({ preventScroll: true });   // the board was redrawn: focus stays on the line
+});
+$("#lb-close").addEventListener("click", () => closeCard());
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCard(); });
+
+{ const saved = parseInt(scorm.get("cmi.core.lesson_location"), 10), last = SCREENS.length - 1;
+  go(scorm.get("cmi.core.lesson_status") === "completed" ? last : saved >= 0 && saved <= last ? saved : 0); }   // coming back: where the teacher was
+</script>
+<script>
+/* A steadier step screen (4 Dec 2026): the sentence + Consigne slot starts with room for a 2-line sentence and a 3-line Consigne
+   (its label line counted), and only grows within a step (measured after every change) */
+(() => {
+  const desk = document.getElementById("desk"); if (!desk) return;
+  let key = "", max = 0;
+  const hold = () => {
+    const slot = desk.querySelector(":scope > .cons-slot");
+    if (!slot) return;
+    if (innerWidth <= 760 || !desk.classList.contains("stepdesk")) { slot.style.minHeight = ""; key = ""; max = 0; return; }
+    const k = (document.querySelector('[aria-current="step"]') || {}).textContent || "";
+    if (k !== key) {   // a new step: room from the start for a 2-line sentence and a 3-line Consigne, so the first long one does not move the game
+      key = k; slot.style.minHeight = "";
+      const lh = el => { if (!el) return 0; const cs = getComputedStyle(el); return parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3; };
+      const now = slot.querySelector(".now"), con = slot.querySelector(".notice"), m = el => el ? parseFloat(getComputedStyle(el).marginTop) + parseFloat(getComputedStyle(el).marginBottom) : 0;
+      max = Math.ceil(2 * lh(now) + m(now) + 4 * lh(con) + m(con)); slot.style.minHeight = `${max}px`;
+    }
+    const need = [...slot.children].reduce((s, c) => { if (!c.offsetHeight) return s; const cs = getComputedStyle(c); return s + c.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+    if (need > max) { max = Math.ceil(need); slot.style.minHeight = `${max}px`; }
+  };
+  new MutationObserver(hold).observe(desk, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", () => { key = ""; hold(); });
+})();
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

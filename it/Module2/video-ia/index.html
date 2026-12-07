@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video – Prendere senza capire</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The video page in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html). Claudia introduces the video,
+     steps aside while it plays (nothing in the middle), and comes back at the end with the key points and the next page. */
+  .desk { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .screen { width: min(100%, max(1100px, 62vw), calc((100vh - 170px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0b1d1c; box-shadow: var(--paper-shadow); }
+  .screen video { width: 100%; height: 100%; display: block; background: #0b1d1c; }
+  .meta { width: min(100%, max(1100px, 62vw), calc((100vh - 170px) * 16 / 9)); margin-top: 12px; display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--soft); }
+  .meta b { color: var(--g-deep); }
+  .meta .seen { color: var(--g-deep); font-weight: 700; }
+  .tools { position: absolute; left: clamp(18px, 3vw, 40px); bottom: 18px; }   /* left: bottom-right is the way on (frame) */
+  /* the transcript: a white sheet over the desk */
+  .tx { position: absolute; inset: 16px clamp(18px, 3vw, 40px) 72px; z-index: 4; background: #fff; border: 1px solid var(--hair); border-radius: 12px; box-shadow: var(--paper-shadow); padding: 18px 22px; overflow: auto; }
+  .tx[hidden] { display: none; }
+  .tx h2 { font-size: 18px; color: var(--g-deep); padding-right: 48px; }
+  .tx .help { font-size: 14px; color: var(--soft); margin: 2px 0 10px; }
+  .tx p.line { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 15px; line-height: 1.45; }
+  .tx button.ts { font: 700 14px Inter, sans-serif; color: var(--violet); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: .2em; align-self: start; }
+  .tx .x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--hair); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--g-deep); }
+  @media (max-width: 760px) { .screen, .meta { width: 100%; } .tools { position: static; margin-top: 12px; } .tx { inset: 8px; } }
+  /* 4 Dec 2026 (Emilie: « tout le monde ne regardera pas la vidéo jusqu'au bout »): once the video has started, the way on
+     sits under it, so the teacher can move on without watching to the end */
+  /* the way on while the video plays: in the place and look of the guide's button (bottom right, f-next in frame.css), shown
+     only while the guide is aside, so there is never two (the user, 4 Dec 2026) */
+  body.aside .f-next.early { display: inline-flex; }
+  .early[hidden], body.aside .f-next.early[hidden], body:not(.aside) .early { display: none; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" aria-label="Il video">
+    <div class="screen"><video id="video" controls preload="metadata" playsinline></video></div>
+    <div class="meta"><b id="title"></b><span><span class="seen" id="seen" hidden>Visto ✓ · </span><span id="info"></span></span><a class="chip go early" id="early" target="_top" hidden></a></div>
+    <div class="tools"><button type="button" class="tool" id="tx-open" aria-expanded="false" aria-controls="tx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span></span></button></div>
+    <div class="tx" id="tx" role="region" aria-labelledby="tx-title" hidden>
+      <button type="button" class="x" id="tx-close" aria-label="Chiudi la trascrizione"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="tx-title" tabindex="-1"></h2><p class="help" id="tx-help"></p>
+      <div id="transcript"></div>
+    </div>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifiez seulement cette partie.
+   ============================================================ */
+/* La vidéo, dans le paquet (media/module2.mp4, 720p, compressée le 26 nov. 2026 depuis « Prendre sans comprendre EP1_Final.mp4 ») ;
+   avant : l'adresse sur Moodle, ../video-ia/media/module2.mp4
+   Sous-titres (vide = pas de sous-titres) */
+const VIDEO_URL = "media/module2.mp4";
+const SUBTITLES = "media/module2-fr.vtt";
+const SUBTITLES_IT = "media/module2-it.vtt";   // 4 déc. 2026 : sous-titres italiens, affichés d’office sur le site italien   // 4 déc. 2026 : faits à partir de la transcription (ce qui est dit, sans les indications de jeu)
+const SUBTITLES_EN = "media/module2-en.vtt";   // 7 Dec 2026: English subtitles, shown by default on the English site
+
+/* Titre (sous la vidéo, à gauche) et l'info à droite */
+const TITLE = "Video: prendere senza capire";
+const INFO = "Video · 3 min (in francese)";
+
+/* Ce que dit Claudia avant la vidéo : la question (en gras), puis le texte ; et son bouton */
+const START_Q = "Che cosa succede quando fai una domanda?";
+const START_TEXT = "In questo video tre personaggi, il Codificatore, il Calcolatore e il Redattore, mostrano con umorismo il tragitto di una domanda in un’IA generativa. Guarda bene che cosa fa ognuno di loro: le carte ti spiegheranno poi che cosa rappresenta in una vera macchina.";
+const START_LABEL = "Avvia il video";
+
+/* Ce que dit Claudia à la fin : 2 ou 3 idées clés de la vidéo, puis le lien vers les cartes, qui expliquent chaque personnage
+   (adresse vide = pas de bouton) */
+const END_Q = "Che cosa dice il video, in breve";
+const KEEP = [
+  "Tre personaggi, il Codificatore, il Calcolatore e il Redattore, mostrano il tragitto di una domanda in un’IA generativa.",
+  "Prendono la domanda senza cercare di capirla, parola dopo parola.",
+  "Una risposta ben scritta non prova che sia stata capita.",
+  "Nel video il Calcolatore «cerca». Una vera IA, invece, calcola parole probabili."   /* 27 nov. 2026 (avant : « Quand le Calculateur « cherche », c’est une image : une vraie IA calcule des mots probables. », accuracy review B7 ; l’utilisatrice : « c’est une image » ne veut rien dire) */
+];
+const NEXT_INTRO = "E poi";
+const NEXT_TEXT = "Questi personaggi sono una figura. Nelle carte scopri che cosa rappresenta ognuno in una vera macchina.";
+const NEXT_LABEL = "Continua verso le carte";
+const NEXT_URL = "../../play.html?a=Module2/flash-cards";
+const AGAIN_LABEL = "Rivedi il video";
+
+/* La transcription (bouton en bas à gauche) */
+const TX_SHOW = "Leggi la trascrizione";
+const TX_HIDE = "Nascondi la trascrizione";
+const TX_TITLE = "Trascrizione";
+const TX_HELP = "Clicca su un momento per andarci nel video.";
+
+/* (Avant le 26 nov. 2026, la barre du bas : la consigne, ce qui s'affiche quand la vidéo a été vue, le bouton qui rouvre la fin.
+   Plus affichés dans le cadre H2 : la vidéo vue s'affiche « Vue ✓ » sous la vidéo.) */
+const HINT = "Guarda il video fino alla fine per continuare.";
+const DONE_HINT = "Video finito ✓";
+const END_BUTTON = "Fine";
+
+/* Transcription : [temps, texte] — le temps est cliquable et amène la vidéo à ce moment (temps relevés sur la vidéo).
+   Dans le texte : <strong>PERSONNAGE</strong><br> avant une réplique, <em>…</em> pour une didascalie. */
+const TRANSCRIPT = [
+  ["0:08", `<strong>CODIFICATORE</strong><br>Ah! Primo prompt della giornata… «Di che colore è il cavallo bianco di Napoleone?»`],
+  ["0:14", `Un altro che comincia con l’IA e si diverte a fare domande stupide. Tocca a te.`],
+  ["0:19", `<em>Il CODIFICATORE taglia il messaggio ricevuto a pezzi e lo passa al collega. Il CALCOLATORE fa numerose ricerche, che consumano molta energia, poi finisce per rispondere:</em>`],
+  ["0:27", `<strong>CALCOLATORE</strong><br>Bianco!`],
+  ["0:28", `<em>Il CODIFICATORE guarda brevemente il foglio e sospira.</em>`],
+  ["0:29", `<strong>CODIFICATORE</strong><br>Bianco?! Tutto questo per bianco?! Ne valeva proprio la pena.`],
+  ["0:32", `<strong>REDATTORE</strong><br>Lascia fare a me.`],
+  ["0:36", `«Questa è una domanda classica! Come dici nella tua domanda, il cavallo bianco è… bianco!»`],
+  ["0:43", `<strong>CALCOLATORE</strong><br>Ben detto.`],
+  ["0:46", `<em>«Ting!» Arriva un nuovo messaggio.</em>`],
+  ["0:49", `<strong>CODIFICATORE</strong><br>Ah! Sempre lo stesso. «Niente male. Un’altra domanda: esiste un animale che la mattina cammina a quattro zampe, a mezzogiorno su due zampe e la sera su tre. Chi è?»`],
+  ["1:02", `<em>Una pausa.</em>`],
+  ["1:03", `Non ho capito niente.`],
+  ["1:04", `<strong>CALCOLATORE</strong><br>Dai qua.`],
+  ["1:05", `<em>Il CALCOLATORE si mette a cercare. Lo si sente brontolare.</em>`],
+  ["1:08", `<strong>CALCOLATORE</strong><br>È un classico… Milioni di occorrenze… Perfino Harry Potter! Nessun dubbio…`],
+  ["1:15", `<strong>CALCOLATORE, soddisfatto</strong><br>L’essere umano!`],
+  ["1:17", `<strong>REDATTORE</strong><br>Ancora niente capito. Dai qua.`],
+  ["1:20", `<em>Il REDATTORE scarabocchia qualcosa, lo invia, poi tutti tornano al loro letargo. Arriva un nuovo messaggio.</em>`],
+  ["1:26", `<strong>CODIFICATORE</strong><br>Un altro! «Chi è il più bello?»`],
+  ["1:32", `<strong>REDATTORE + CALCOLATORE</strong><br>Cosa?!`],
+  ["1:34", `<strong>CODIFICATORE</strong><br>Non lo so. Non è il mio lavoro, io. Cerca.`],
+  ["1:36", `<em>Il CALCOLATORE si mette al lavoro. Si vede che macina parecchio.</em>`],
+  ["1:41", `<strong>CALCOLATORE, soffrendo</strong><br>Classifica impossibile. Bellezza non universale. Manca un criterio.`],
+  ["1:48", `<em>Il CALCOLATORE continua a cercare, ma non esce niente di concludente. Comincia ad andare nel panico e finisce per lasciarsi sfuggire un gemito.</em>`],
+  ["1:56", `<strong>REDATTORE</strong><br>Tutto qui?`],
+  ["1:57", `<em>Il CALCOLATORE alza le spalle.</em>`],
+  ["1:58", `<strong>REDATTORE</strong><br>Come vuoi che lavori con questo, io?`],
+  ["2:00", `<em>Il tono sale tra i tre.</em>`],
+  ["2:00", `<strong>CALCOLATORE</strong><br>Sei tu quello a cui hanno insegnato a parlare bene!`],
+  ["2:02", `<strong>REDATTORE</strong><br>Ma sei tu quello a cui hanno mostrato tutto Internet!`],
+  ["2:04", `<strong>CALCOLATORE</strong><br>Ma per favore, resta educato, parlami in un altro modo!`],
+  ["2:06", `<strong>REDATTORE</strong><br>Ma tu resta educato e parla in un altro modo!`],
+  ["2:08", `<strong>CODIFICATORE</strong><br>Ma smettila!`],
+  ["2:09", `<strong>CODIFICATORE</strong><br>E se lavorassimo insieme?`],
+  ["2:12", `<strong>CODIFICATORE</strong><br>Bisogna prendere parola per parola.`],
+  ["2:14", `<strong>CALCOLATORE</strong><br>Sì, è così: bisogna prendere senza cercare di capire!`],
+  ["2:17", `<em>Il CALCOLATORE borbotta mentre cerca.</em>`],
+  ["2:17", `<strong>CALCOLATORE</strong><br>Prendere senza cercare di capire…<br>Prendere senza cercare di capire…<br>Tieni.`],
+  ["2:37", `<strong>REDATTORE</strong><br><em>Prende il foglio e legge.</em><br>È una definizione della bellezza e frasi fatte prese da un sacco di posti di Internet… OK.`],
+  ["2:43", `<em>Scrive qualcosa. Il CODIFICATORE legge da sopra la sua spalla.</em>`],
+  ["2:45", `<strong>CODIFICATORE, perplesso</strong><br>«Nessuna grazia esteriore è completa se la bellezza interiore non la vivifica.»`],
+  ["2:52", `<strong>CODIFICATORE + CALCOLATORE</strong><br>Non abbiamo capito niente. Invia!`]
+];
+
+/* (Plus utilisés dans le cadre H2 : INTRO, LINKS, NEXT_INTRO, NEXT_TEXT) */
+const INTRO = "";
+const LINKS = [];   /* pas de boutons : on passe aux cartes par Claudia à la fin */
+
+/* ---------- Nouveaux textes du cadre H2 (26 nov. 2026, brouillons de Claude) ---------- */
+/* Les étapes de la question, en haut de la colonne de Claudia (NOW = celle-ci) */
+const STEPS = ["Il video · 3 min", "Le carte"];                                   //
+const NOW = 1;
+/* « Pourquoi cette vidéo ? » : la réponse de Claudia */
+const WHY_LABEL = "Perché questo video?";                                               //
+const WHY_Q = "Perché non si vede che cosa succede <em>nella macchina</em>.";          // 27 nov. 2026 (avant : « Parce qu’une image se retient. »)
+const WHY_TEXT = "Il video lo mostra con tre personaggi: potrai servirtene per spiegarlo ai tuoi allievi. Le carte dicono poi che cosa rappresenta ognuno in una vera macchina.";   // 27 nov. 2026
+const BACK_LABEL = "D’accordo";                                                            //
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const frame = Frame.init({ guide: "Claudia", pose: "claudia", look: "champs toi", steps: STEPS, now: NOW, narrow: true });
+const { scorm } = frame;
+const video = $("#video");
+
+video.src = VIDEO_URL;
+/* the subtitles: in Italian on the Italian site, shown at once (the voices are French); in French elsewhere, on demand */
+const IT_SUBS = document.documentElement.lang === "it" && SUBTITLES_IT, EN_SUBS = document.documentElement.lang === "en" && SUBTITLES_EN;
+if (IT_SUBS) video.insertAdjacentHTML("beforeend", `<track kind="subtitles" src="${SUBTITLES_IT}" srclang="it" label="Italiano" default>`);
+else if (EN_SUBS) video.insertAdjacentHTML("beforeend", `<track kind="subtitles" src="${SUBTITLES_EN}" srclang="en" label="English" default>`);
+else if (SUBTITLES) video.insertAdjacentHTML("beforeend", `<track kind="subtitles" src="${SUBTITLES}" srclang="fr" label="Français">`);
+$("#title").innerHTML = TITLE; $("#info").innerHTML = INFO;
+$("#tx-title").innerHTML = TX_TITLE; $("#tx-help").innerHTML = TX_HELP;
+const sec = t => t.split(":").reduce((a, n) => a * 60 + Number(n), 0);
+$("#transcript").innerHTML = TRANSCRIPT.map(([t, text]) =>
+  `<p class="line"><button type="button" class="ts" data-t="${sec(t)}" aria-label="Vai a ${t} nel video">${t}</button><span>${text}</span></p>`).join("");
+
+/* ---------- Claudia: the start, « Pourquoi ? », the end ---------- */
+const start = () => frame.talk({ pose: "salue", say: START_Q, more: START_TEXT,
+  replies: [[START_LABEL, () => video.play().catch(() => {}), true], [WHY_LABEL, why]] });
+const why = () => frame.talk({ pose: "pense", say: WHY_Q, more: WHY_TEXT, replies: [[BACK_LABEL, start]] });
+const end = () => frame.talk({ pose: "ouvre", say: END_Q, keep: KEEP,
+  replies: [...(NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []), [AGAIN_LABEL, () => { video.currentTime = 0; video.play().catch(() => {}); }]] });
+
+// Transcript over the desk; the video keeps playing; the button, the cross or Esc opens and closes it
+const tx = $("#tx"), txOpen = $("#tx-open");
+function showTranscript(on) {
+  tx.hidden = !on;
+  txOpen.setAttribute("aria-expanded", on);
+  txOpen.querySelector("span").textContent = on ? TX_HIDE : TX_SHOW;
+  if (on) $("#tx-title").focus({ preventScroll: true });
+}
+showTranscript(false);
+txOpen.addEventListener("click", () => showTranscript(tx.hidden));
+$("#tx-close").addEventListener("click", () => { showTranscript(false); txOpen.focus(); });
+$("#transcript").addEventListener("click", e => {
+  const b = e.target.closest(".ts"); if (!b) return;
+  video.currentTime = Number(b.dataset.t);
+  video.play().catch(() => {});
+});
+
+// Resume where the learner stopped, saving the position every few seconds
+const resumeAt = parseFloat(scorm.get("cmi.core.lesson_location")) || 0;
+video.addEventListener("loadedmetadata", () => {
+  if (resumeAt > 1 && resumeAt < video.duration - 2) video.currentTime = resumeAt;
+}, { once: true });
+let lastSaved = 0;
+video.addEventListener("timeupdate", () => {
+  if (Math.abs(video.currentTime - lastSaved) < 5) return;
+  lastSaved = video.currentTime;
+  scorm.set("cmi.core.lesson_location", String(Math.floor(video.currentTime)));
+  if (++saves % 3 === 0) saveStats(); else scorm.commit();      // the viewing data every 15 s
+});
+
+/* ---------- Learning data (unchanged): what was really watched, in 5-second slices, plus pauses, jumps and transcript ----------
+   Kept in suspend_data during the attempt, and summarised as interaction lines:
+     video_vu_pct            % of the video watched at least once
+     video_temps_lecture     seconds actually played
+     video_passages_revus    passages watched more than once, e.g. "1:05-1:20 (x3)"
+     video_passages_sautes   passages never watched
+     video_pauses, video_sauts_avant, video_retours_arriere, video_transcription, video_fin_atteinte   counts */
+const SLICE = 5;
+let saved = {};
+try { saved = JSON.parse(scorm.get("cmi.suspend_data") || "{}"); } catch {}
+const stats = { p: 0, f: 0, b: 0, t: 0, e: 0, s: 0, ...saved };     // pauses, forward, back, transcript, ends, seconds
+let counts = [], lastSlice = -1, lastTime = 0, started = false, saves = 0;
+video.addEventListener("loadedmetadata", () => {
+  counts = Array.from({ length: Math.ceil(video.duration / SLICE) }, (_, i) => parseInt((stats.c || "")[i] || "0", 36));
+}, { once: true });
+video.addEventListener("play", () => { started = true; });
+video.addEventListener("timeupdate", () => {
+  if (video.seeking || seekFrom !== null) return;                 // jumping, not watching
+  const t = video.currentTime, d = t - lastTime;
+  if (!video.paused && d > 0 && d < 1.5) stats.s += d;           // normal playback (not a jump)
+  lastTime = t;
+  const i = Math.floor(t / SLICE);
+  if (!video.paused && counts.length && i !== lastSlice && i < counts.length) { counts[i] = Math.min(35, counts[i] + 1); lastSlice = i; }
+});
+// A jump: dragging the progress bar makes many small seeks, so they are grouped into one jump (from → to)
+let seekFrom = null, seekTimer = null;
+video.addEventListener("seeking", () => {
+  if (!started) return;                                           // the resume jump at load is not the learner's
+  if (seekFrom === null) seekFrom = lastTime;
+  clearTimeout(seekTimer);
+  lastSlice = -1;
+});
+video.addEventListener("seeked", () => {
+  if (seekFrom === null) return;
+  clearTimeout(seekTimer);
+  seekTimer = setTimeout(endJump, 600);
+});
+function endJump() {
+  clearTimeout(seekTimer);
+  if (seekFrom === null) return;
+  const d = video.currentTime - seekFrom;
+  if (d > 5) stats.f++; else if (d < -5) stats.b++;
+  seekFrom = null; lastTime = video.currentTime;
+}
+video.addEventListener("pause", () => { if (!video.ended && !video.seeking) stats.p++; saveStats(); });
+video.addEventListener("ended", () => { endJump(); stats.e++; lastSlice = -1; });
+txOpen.addEventListener("click", () => { if (tx.hidden) return; stats.t++; saveStats(); });   // counts openings only
+
+const clock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+function ranges(test) {                                           // consecutive slices that pass the test → "0:30-0:45 (x2), …"
+  const out = [];
+  counts.forEach((n, i) => {
+    if (!test(n)) return;
+    const last = out[out.length - 1];
+    if (last && last.to === i) { last.to = i + 1; last.max = Math.max(last.max, n); }
+    else out.push({ from: i, to: i + 1, max: n });
+  });
+  return out.map(r => `${clock(r.from * SLICE)}-${clock(Math.min(r.to * SLICE, video.duration))}${r.max > 1 ? ` (x${r.max})` : ""}`).join(", ") || "aucun";
+}
+function saveStats() {
+  if (!counts.length) return;
+  stats.c = counts.map(n => n.toString(36)).join("");
+  scorm.set("cmi.suspend_data", JSON.stringify({ ...stats, s: Math.round(stats.s) }));
+  scorm.record("video_vu_pct", Math.round(counts.filter(n => n > 0).length / counts.length * 100), { type: "numeric" });
+  scorm.record("video_temps_lecture", Math.round(stats.s), { type: "numeric", latency: stats.s });
+  scorm.record("video_passages_revus", ranges(n => n > 1));
+  scorm.record("video_passages_sautes", ranges(n => n === 0));
+  scorm.record("video_pauses", stats.p, { type: "numeric" });
+  scorm.record("video_sauts_avant", stats.f, { type: "numeric" });
+  scorm.record("video_retours_arriere", stats.b, { type: "numeric" });
+  scorm.record("video_transcription", stats.t, { type: "numeric" });
+  scorm.record("video_fin_atteinte", stats.e, { type: "numeric" });
+  scorm.commit();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveStats(); });
+
+/* ---------- Where Claudia is: the start (first visit), aside while the video plays, the end once it has been seen ---------- */
+let watched = scorm.get("cmi.core.lesson_status") === "completed";
+const drawSeen = () => { $("#seen").hidden = !watched; };
+drawSeen();
+if (watched) end();                                   // coming back after the video: the key points and the next page
+else if (resumeAt > 1) { start(); frame.aside(true); } // coming back in the middle: straight to the video
+else start();
+video.addEventListener("play", () => frame.aside(true));
+const early = $("#early");
+early.className = "f-next early"; (document.querySelector(".stage") || document.body).appendChild(early);   // where the guide's button sits
+if (NEXT_URL) { early.href = NEXT_URL; early.innerHTML = `${NEXT_LABEL} <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`; }
+const showEarly = () => { early.hidden = !NEXT_URL; };
+video.addEventListener("play", showEarly);
+if (watched || resumeAt > 1) showEarly();
+video.addEventListener("ended", () => {
+  scorm.set("cmi.core.lesson_location", "0");
+  scorm.set("cmi.core.lesson_status", "completed");
+  saveStats();
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  watched = true; drawSeen();
+  end(); frame.aside(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !tx.hidden) { showTranscript(false); txOpen.focus(); }
+});
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

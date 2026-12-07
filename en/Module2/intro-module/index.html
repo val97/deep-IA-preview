@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does generative AI work?</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The question's page as a path (27 Nov 2026; mockup site/design/mockups/fable-18-chemin-question.html; before: the
+     notebook and the class board side by side, old/index-avant-chemin.html). Left, the guide in her place: the question
+     as her big sentence (it never changes), one small line that says where the teacher is, and a button only when one way
+     on is left (« Question suivante »). Right, the path: 1 Comprendre (the two ways, equal: the guide proposes the
+     station, never one way over the other) and 2 Préparer une activité, both open; 3 Question suivante, one line, lit
+     when the question has « enough » (one way + one activity, rules of 26 Nov 2026). Look: « Pleins champs · clair et
+     vert » (pale mint behind what is for the class). */
+  .stage { display: grid; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
+  .cl { position: relative; overflow: hidden; padding: clamp(24px, 6.4vh, 56px) clamp(20px, 2.8vw, 40px) 0 clamp(24px, 4.4vw, 64px); }
+  .cl .who { font-size: calc(14.5 * var(--u)); font-weight: 800; color: var(--violet); }
+  .csay { margin-top: 6px; max-width: 10.5em; font-size: calc(39 * var(--u)); line-height: 1.03; font-weight: 800; letter-spacing: -.035em; color: var(--g-deep); text-wrap: balance; }
+  .cmore { position: relative; z-index: 1; margin-top: 14px; max-width: 21em; font-size: calc(17 * var(--u)); line-height: 1.4; }
+  .cl .f-go { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(14px, 3vh, 26px); min-height: 56px; padding: 0 26px; border: 0; border-radius: 10px;
+              background: var(--g-main); color: var(--g-deep); font: 800 calc(18 * var(--u)) Inter, sans-serif; white-space: nowrap; cursor: pointer; text-decoration: none; }
+  .cl .f-go:hover { background: var(--g-deep); color: #fff; }
+  .cfield { position: absolute; right: 0; bottom: 0; width: min(64%, 330px); height: 35%; border-radius: 16px 0 0 0; background: var(--lilac); }
+  /* 7 Dec 2026 (the user: the guide too low on big screens): she starts at most 450 px down, just under her text (as on a
+     1440×900 laptop, where 53 % is 450 px), and on taller screens she grows to fill her column instead of drifting down */
+  .ccast { --t: max(min(53%, 450px), calc(100% + 40px - 820px)); position: absolute; right: clamp(8px, 3.6vw, 56px); top: var(--t); height: min(max(min(70vh, 590px), calc(100% - var(--t) + 40px)), 820px); width: auto; pointer-events: none; }   /* 7 Dec 2026: on a very tall window the 820 px cap left the feet in the air: the top comes down, the guide stands on the edge */   /* at most 820 px: taller, her arm left the column */
+  .cr { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1.5px solid var(--hair); }
+  .st { position: relative; padding: clamp(12px, 2.4vh, 22px) clamp(20px, 4.4vw, 64px) clamp(12px, 2.4vh, 22px) clamp(18px, 3.8vw, 56px); border-bottom: 1.5px solid var(--hair); }
+  .st > h2, a.st { display: grid; grid-template-columns: 44px auto 1fr auto; align-items: center; column-gap: clamp(12px, 1.4vw, 20px); }
+  .st h2 i, a.st i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: calc(16 * var(--u)); font-weight: 800; color: var(--g-deep); background: var(--g-main); }
+  .st.done h2 i { background: var(--g-deep); color: #fff; }
+  .st h2 b, a.st b { font-size: calc(25.5 * var(--u)); font-weight: 800; letter-spacing: -.025em; color: var(--g-deep); white-space: nowrap; }
+  .st h2 span, a.st span { font-size: calc(14.5 * var(--u)); font-weight: 400; color: var(--soft); min-width: 0; }
+  .st.done h2 span { font-weight: 600; color: var(--g-deep); }
+  .sb { margin-top: clamp(8px, 1.6vh, 14px); padding-left: calc(44px + clamp(12px, 1.4vw, 20px)); }
+  .st2 { flex: 1; min-height: 0; background: var(--g-tint); display: flex; flex-direction: column; }
+  .st2 .sb { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }   /* under its title (7 Dec 2026: centred, the activities floated in an empty band on tall screens) */
+  /* 3 · the way out: one line; lit once the question has enough */
+  a.st { flex: none; text-decoration: none; color: inherit; }
+  a.st i { background: none; border: 2px dashed rgba(11, 81, 77, .45); }
+  a.st.on i { border: 0; background: var(--g-main); }
+  a.st em { font-style: normal; font-size: calc(24 * var(--u)); font-weight: 600; color: var(--g-deep); opacity: .5; }
+  a.st:hover { background: var(--g-tint); } a.st:hover em { opacity: 1; }
+  a.st[hidden] { display: none; }
+  /* 1 · the two ways: equal tiles, each with its picture */
+  .ways2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.2vw, 16px); }
+  .way { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 0 0 clamp(8px, 1.6vh, 14px); overflow: hidden; border-radius: 12px; border: 1.5px solid var(--hair); background: #fff; text-decoration: none; color: var(--ink); }
+  .way:hover { border-color: var(--g-deep); } .way:hover .go { opacity: 1; }
+  .way .wp { flex: 0 0 100%; width: 100%; height: clamp(54px, 13.5vh, 118px); object-fit: cover; object-position: center top; border-bottom: 1.5px solid var(--hair); }
+  .way > span.wt { flex: 1; min-width: 0; padding-left: clamp(12px, 1.4vw, 20px); }
+  .way b { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; white-space: nowrap; font-size: calc(19.5 * var(--u)); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .way small { display: block; margin-top: 2px; font-size: max(14px, calc(13.6 * var(--u))); line-height: 1.35; color: var(--ink); text-wrap: pretty; }   /* no « min » alone on a line (4 Dec 2026) */
+  .way .go { flex: none; margin-right: clamp(10px, 1.2vw, 16px); font-size: calc(24 * var(--u)); font-weight: 600; line-height: 1; color: var(--g-deep); opacity: .5; }   /* a chevron like the activities' (7 Dec 2026, « the commencer button can be replaced by › »); its words stay for screen readers */
+  .ok { padding: 3px 10px; border-radius: 8px; background: var(--g-deep); color: #fff; font-size: calc(11.5 * var(--u)); font-weight: 800; letter-spacing: 0; white-space: nowrap; }
+  .ok.on { background: none; color: var(--g-deep); box-shadow: inset 0 0 0 1.5px var(--g-deep); }   /* « En cours »: an outline, « Prête »: filled */
+  .fin { display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(6px, 1.4vh, 12px); min-height: 36px; font-size: calc(14.5 * var(--u)); color: var(--soft); text-decoration: none; }
+  .fin.shut svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }   /* closed until a way is done (27 Nov 2026) */
+  .fin .new { padding: 1px 8px; border-radius: 8px; background: var(--violet); color: #fff; font-size: calc(12.5 * var(--u)); font-weight: 800; }
+  .fin u { font-weight: 600; color: var(--violet); text-decoration-color: #C9A3FF; text-underline-offset: 4px; } .fin:hover u { text-decoration-color: var(--violet); }
+  /* 2 · the activities: one row each, the whole row is the link */
+  .ar { display: grid; grid-template-columns: var(--ap, 62px) 1fr auto; gap: clamp(12px, 1.6vw, 22px); align-items: center; padding: clamp(6px, 1.2vh, 10px) 0; border-top: 1.5px solid rgba(11, 81, 77, .2); text-decoration: none; color: var(--ink); }
+  .ar:last-child { border-bottom: 1.5px solid rgba(11, 81, 77, .2); }
+  .ar:hover { background: rgba(255, 255, 255, .55); }
+  .ap { width: var(--ap, 62px); height: var(--ap, 62px); border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 6px 18px rgba(11, 81, 77, .14); } .ap img { max-width: 84%; max-height: 84%; }
+  .ar b { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: calc(18.7 * var(--u)); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .ar small { display: block; margin-top: 2px; font-size: calc(14 * var(--u)); line-height: 1.38; }
+  .ar em { font-style: normal; font-size: calc(24 * var(--u)); font-weight: 600; color: var(--g-deep); opacity: .5; }
+  .ar .long { display: none; }
+  /* 4 Dec 2026 (Emilie: « où est le matériel ? »): the row opens the activity (its title link covers the row), and under it
+     « La fiche et le matériel » opens the activity's teacher page (the lesson and its PDFs) */
+  .ar { position: relative; } .ar-go { color: inherit; text-decoration: none; } .ar-go::after { content: ""; position: absolute; inset: 0; }
+  .ar:has(.ar-go:focus-visible) { outline: 3px solid var(--violet); outline-offset: -3px; } .ar-go:focus-visible { outline: none; }
+  /* on the duration line (4 Dec 2026, usability review 9: its own line made Module 1 taller than a 1280×720 screen) */
+  .ar-doc { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; margin-top: 0; padding: 3px 0;
+            font-size: calc(14.5 * var(--u)); font-weight: 700; color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+  .ar-doc:hover { color: var(--g-deep); } .ar-doc:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+  .ar-doc svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .few .ar { --ap: clamp(72px, 12vh, 104px); padding: clamp(10px, 2vh, 18px) 0; } .few .ar .long { display: block; max-width: 44em; margin-top: 4px; }   /* one or two activities: the room for their description */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .way:focus-visible, .ar:focus-visible, a.st:focus-visible, .fin:focus-visible { outline: 3px solid var(--violet); outline-offset: -3px; }
+  /* a short laptop screen: the pictures and the descriptions give way first */
+  @media (max-height: 780px) and (min-width: 761px) {
+    .few .ar .long { display: none; } .csay { font-size: calc(33 * var(--u)); }
+    .way .wp { height: clamp(40px, 8.5vh, 64px); } .st { padding-top: 10px; padding-bottom: 10px; } .sb { margin-top: 6px; }
+    .st h2 i, a.st i { width: 36px; height: 36px; } .st > h2, a.st { grid-template-columns: 36px auto 1fr auto; } .sb { padding-left: calc(36px + clamp(12px, 1.4vw, 20px)); }
+    .ar { --ap: 46px; padding: 5px 0; } .few .ar { --ap: 60px; padding: 8px 0; } .fin { margin-top: 2px; }
+    .way .go { min-height: 40px; } .cl .f-go { min-height: 48px; }
+  }
+  /* tablets (4 Dec 2026, UI review 2): two columns still, the guide's column narrower, so the page stays one screen with its guide */
+  @media (max-width: 1100px) and (min-width: 761px) and (orientation: landscape) {
+    .stage { grid-template-columns: minmax(240px, 30%) minmax(0, 1fr); }
+    .csay { font-size: calc(30 * var(--u)); } .cmore { font-size: calc(15 * var(--u)); }
+  }
+  /* phones, and tablets held upright (too narrow for two columns): one column, the page scrolls; the guide's figure steps aside */
+  @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+    body { overflow: auto; } .stage { display: block; height: auto; }
+    .cl { padding-bottom: 20px; } .ccast, .cfield { display: none; } .csay { max-width: none; }
+    .cr { border-left: 0; border-top: 1.5px solid var(--hair); } .st2 { display: block; }
+    .way .wp { height: 110px; }
+  }
+  @media (max-width: 640px) { .ways2 { grid-template-columns: 1fr; } .sb { padding-left: 0; } .st > h2, a.st { grid-template-columns: 44px 1fr auto; } .st h2 span, a.st span { grid-column: 2 / -1; } .st h2 b, a.st b { white-space: normal; } }
+  /* a path taller than the window (a short or zoomed window, 30 Nov 2026: station 2 ran over « Question suivante »): station 2
+     keeps its content's height and the column scrolls rather than overlap; before that, fitPath() below lets the
+     descriptions give way (.tight, the same as a short laptop screen), then the pictures (.tighter) */
+  .cr { overflow-y: auto; } .st2 { flex: 1 0 auto; }
+  .stage.nolong .few .ar .long, .stage.tight .few .ar .long { display: none; } .stage.tight .csay { font-size: calc(33 * var(--u)); }
+  .stage.tight .way .wp { height: clamp(40px, 8.5vh, 64px); } .stage.tight .st { padding-top: 10px; padding-bottom: 10px; } .stage.tight .sb { margin-top: 6px; }
+  .stage.tight .st h2 i, .stage.tight a.st i { width: 36px; height: 36px; } .stage.tight .st > h2, .stage.tight a.st { grid-template-columns: 36px auto 1fr auto; } .stage.tight .sb { padding-left: calc(36px + clamp(12px, 1.4vw, 20px)); }
+  .stage.tight .ar { --ap: 46px; padding: 5px 0; } .stage.tight .few .ar { --ap: 60px; padding: 8px 0; } .stage.tight .fin { margin-top: 2px; }
+  .stage.tighter .way .wp { display: none; } .stage.tighter .way { padding-top: clamp(8px, 1.6vh, 14px); }
+  /* big screens (7 Dec 2026, « can we use the space better? »): the two ways show their picture whole and the activities are
+     a little larger; fitPath() takes it back first when it does not fit */
+  .stage.big .way .wp { height: var(--wph, auto); aspect-ratio: 16 / 9; max-height: 30vh; }   /* --wph: what is left when the whole shape does not fit */
+  @media (min-width: 1500px) and (min-height: 860px) { .stage.big .ar { --ap: 76px; padding: clamp(10px, 1.5vh, 16px) 0; } }
+  /* 7 Dec 2026 (« in a small screen having the picture so small makes little sense »): a picture shows at a real size or not at all */
+  .stage.nopic .way .wp { display: none; } .stage.nopic .way { padding-top: clamp(8px, 1.6vh, 14px); }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="cl" aria-label="Claudia">
+    <p class="who">Claudia</p><h1 class="csay" id="say"></h1><p class="cmore" id="more" aria-live="polite"></p><span id="go"></span>
+    <span class="cfield" aria-hidden="true"></span><img class="ccast" id="guide" src="../../bienvenue/images/claudia-salue.png" alt="">
+  </section>
+  <section class="cr" aria-label="The question’s path">
+    <nav class="st st1" id="st1" aria-labelledby="h-me"></nav>
+    <nav class="st st2" id="st2" aria-labelledby="h-class"></nav>
+    <a class="st st3" id="st3" href="#" hidden></a>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifiez seulement cette partie.
+   La liste des parties (titres, durées, images) est dans site/src/parcours.js (parts de « fondements »).
+   ============================================================ */
+
+/* ---------- Les textes de l'ancien tableau (avant le 26 nov. 2026, old/index-avant-c.html), gardés tels quels.
+   Sur le site, la page lit les parties dans site/src/parcours.js ; ces textes ne sont plus affichés, sauf ceux repris plus bas. ---------- */
+const MODULE_TITLE = "How does generative AI work?";
+const WALL_TEXT = "Start where you like: there is no set order.";
+const OPTIONAL = "… or both!";      // sous « Vidéo ou Texte », au tableau
+// Les deux colonnes du tableau : pour qui, et pour quoi faire
+const COLUMNS = [["For the teacher", "Understanding AI"], ["For pupils", "Teaching AI"]];
+
+const PARTS = {
+  video:   { title: "Video", time: "≈ 10 min", href: "../../play.html?a=Module2/video-ia",
+             sum: "A sketch with the Encoder, the Calculator and the Writer: what happens when you ask a generative AI a question." },
+  texte:   { title: "Text", time: "≈ 8 min", href: "../../play.html?a=Module2/texte-ia",
+             sum: "Tokens, prediction, hallucinations, training: how a generative AI works, explained step by step." },
+  checkup: { title: "Test your knowledge", time: "", href: "../../play.html?a=Module2/quiz-fin",
+             sum: "A few questions to take stock of what you have learnt in this module." },
+  classe:  { title: "The Story Machine and A Request’s Journey", time: "4-6P", href: "../pages/activites.html",
+             sum: "Ready-to-use activities: your pupils play the parts of a generative AI and follow the journey of a request, from the question to the answer." }
+};
+
+/* « ? » : les diapos 19-20 de Bienvenue (x, y, w : position et largeur de la bulle) */
+const HELP = [
+  [{ who: "claudia", text: "Each module has two parts: for you, the teacher, what you need to understand AI at your own pace; and for your pupils, classroom activities to teach them AI.", x: 650, y: 700, w: 840 }],
+  [{ who: "leo", text: "And do I have to do everything: the video, the text…?", x: 700, y: 590, w: 520 },
+   { who: "claudia", text: "No! The video and the slides complement each other: take one, the other, or both. Then the activities are ready for your pupils.", x: 650, y: 715, w: 840 }]
+];
+
+const INTRO = "";
+const LINKS = [];
+
+/* ---------- La page de la question (version C, comme le module 1) ---------- */
+const QUESTION = "generative";
+/* La liste des parties (titres, durées) est dans site/src/parcours.js (parts de « generative »). */
+
+/* Ce que dit Claudia : la première fois, quand on revient, quand tout est fait */
+const FIRST_SAY = MODULE_TITLE;                                                           // l'ancien titre
+const FIRST_MORE = "In your notebook, what is for you. On the board, what is for your class.";   // (comme au module 1)
+const BACK_SAY = "Welcome back! Let’s pick up where you left off.";                        //
+/* Ce que dit le guide selon ce qui est fait (règles du 26 nov. 2026 : assez = un chemin pour toi + une activité pour ta classe ;
+   le guide propose ce qui manque). Brouillons */
+const READY_SAY = names => names.length > 1 ? `Your lessons ${names.join(" and ")} are ready.` : `Your lesson ${names[0]} is ready.`;   //
+const WAY_SAY = "Your way is done.";                                                   // un chemin « Pour toi » fini, pas encore d'activité
+const NEXT_ME = (t, m) => `Next, for you: ${t}${m ? ` (${m})` : ""}.`;                  // t = la partie proposée, m = sa durée
+const NEXT_CLASS = t => `Next, for your class: ${t}.`;                               //
+const ENOUGH_SAY = "You have the essentials of this question.";                                // un chemin + une activité
+const ENOUGH_MORE = "You can move on, or keep going here: everything stays open.";   //
+/* Les petits compteurs à côté de « Pour toi » et de « Pour ta classe » (à la place de « n sur N faits ») */
+const CNT_WAY_DONE = "way done", CNT_WAY_ON = "way started";                       //
+const CNT_READY = (n, total) => `${n} ${n > 1 ? "activities" : "activity"} ready of ${total}`;   //
+const ALL_SAY = "You have been through this question.";                                  //
+const ALL_MORE = "Your class has two activities ready. You can come back here whenever you like.";  //
+
+/* Le cahier : le nom des deux chemins, le mot entre eux, le petit mot de la fiche ; les images des parties.
+   Chaque chemin montre seulement sa première partie (la vidéo, le texte) : les cartes et le texte à trous viennent après. */
+const WAYS = ["To watch", "To read"];                                                    //
+const OR = "ou";
+const LAST = "To finish";                                                                //
+const LAST_SHUT = "after one way", LAST_OPEN = "open";                                // 27 nov. 2026 : le test s’ouvre quand un chemin est fait (la fin d’un chemin ramène ici)
+const PICS = { video: "images/part-video.jpg", texte: "images/part-texte.jpg" };          // une image de la vidéo, la diapositive 5
+
+/* Le tableau : une image de chaque activité, son temps et son niveau, et sa description
+   (les descriptions de la page « Activités pour ta classe », textseite-activites.html) */
+const ACT_META = { mh: "45&nbsp;min · 4–6P", pr: "20&nbsp;min · 4–6P" };
+const ACT_TEXT = {
+  mh: "A role play where the class becomes a machine: Authors ask for a story; an Encoder, a Calculator and a Writer make it… without ever understanding the request.",
+  pr: "After the video “Taking without understanding”, pupils rebuild the journey of a request by placing each step under the right role."
+};
+const SEE = "See the activity";
+const ACT_PICS = { mh: "../images-catalogue/machine-histoires.jpg", pr: "../parcours-requete-ecm/images/role-encodeur.jpg" };
+
+/* « Je dois tout faire ? » : la question, puis la réponse de Claudia (l'ancienne aide « ? », diapos 19-20 de Bienvenue) */
+const WHY_ASK = "Do I have to do everything?";                                              // (de la réplique de Léo)
+const WHY = "<p>No! The video and the slides complement each other: take one, the other, or both.</p><p>Then the activities are ready for your pupils.</p>";   // l'ancienne réponse de Claudia, en deux paragraphes
+const WHY_BACK = "Thank you!";                                                          //
+
+/* ---------- La page comme un chemin (27 nov. 2026) : trois étapes. Brouillons ---------- */
+const STATIONS = ["Understand", "Prepare an activity", "Next question"];              // le nom des trois étapes
+const ST_ME = "For you", ST_ME_HINT = "choose one";                                     // à côté de « Comprendre » (4 déc. 2026, utilisatrice ; avant : « un chemin suffit »)
+const DOC_LINK = "The sheet and materials";   // sous chaque activité : la page de l’activité (la séance, les PDF à imprimer)
+const DOC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const ST_CLASS = "For your class", ST_CLASS_HINT = "choose one";                        // à côté de « Préparer une activité » (4 déc. 2026, utilisatrice ; avant : « une activité suffit », pas compris par Emilie)
+const GO = "Start", GO_ON = "Continue", GO_AGAIN = "Review";                           // le bouton de chaque chemin
+const DONE_WAY = "Done", READY = "Ready", STARTED = "In progress", THEN = "then";   // STARTED 7 Dec 2026                                    //
+/* La petite ligne du guide, sous la question (la grande phrase est toujours la question) */
+const PICK_FIRST = "Choose your way, watch or read, then an activity for your class.";   // rien de fait
+const PICK_WAY = "Your way is still to do: watch or read.";                            // une activité prête, pas de chemin
+const PICK_ACT = "One activity for your class is still to do.";                                 // un chemin fait, pas d'activité
+const READY_SMALL = n => n > 1 ? `${n} activities are ready.` : "One activity is ready.";  //
+const END_HERE = "Finish";                                                                // la dernière question du parcours
+
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+/* Opened on its own (a bookmark, a direct link): back into the player, which holds the path (code review) */
+if (parent === window || !parent.DEEP) location.replace("../../play.html?a=Module2/intro-module");
+const D = parent.DEEP || { byId: () => ({ parts: [] }), isDone: () => false, suggest: () => null, load: () => ({ questions: [] }),
+  status: () => ({ done: new Set(), ways: [], cls: [], ready: [], wayDone: false, wayStarted: false, enough: false, all: false }) };   // the player's list (site/src/parcours.js); a stand-in while reopening
+const scorm = Shell.connect();
+const t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
+/* Where this question is in her path, next to the guide's name: « Anne · question 1 sur 3 » (4 Dec 2026, usability review 4) */
+const POS = (k, n) => `question ${k} of ${n}`;
+{ const mine = D.load().questions || [], k = mine.indexOf(QUESTION); if (k >= 0) document.querySelector(".cl .who").append(` · ${POS(k + 1, mine.length)}`); }
+const q = D.byId(QUESTION), parts = q.parts, ME = parts.filter(x => x.side === "me"), CLASS = parts.filter(x => x.side === "class");
+const play = x => `../../play.html?a=${x.a}`;
+const low = s => s.replace(/^./, c => c.toLowerCase());
+const clean = s => String(s || "").replace(/\s*✎/g, "");   // the drafts' mark is not shown
+
+/* ---------- Learning data (unchanged): each part opened (partie_<id>, once, with the time on this page), the order.
+   The page is « completed » once something is opened. ---------- */
+let opened = [];
+try { opened = JSON.parse(scorm.get("cmi.suspend_data") || "{}").opened || []; } catch {}
+function open(id) {
+  if (!opened.includes(id)) { scorm.record(`partie_${id}`, "ouverte", { latency: secs() }); opened.push(id); }
+  scorm.record("parties_ordre", opened.join(" "));
+  scorm.set("cmi.suspend_data", JSON.stringify({ opened }));
+  scorm.set("cmi.core.lesson_status", "completed");
+  scorm.commit();
+}
+document.addEventListener("click", e => { const a = e.target.closest("[data-part]"); if (a) open(a.dataset.part); });
+
+/* « Question suivante » lives in the player's bar (play.html: it saves the path and opens the bridge); this page shows it
+   as the last station and, once it is enough, as the guide's button. The bar's own copy is hidden on this page. */
+const barNext = (() => { try { const b = parent.document.getElementById("next"); return b && !b.hidden ? b : null; } catch { return null; } })();
+if (barNext) barNext.classList.add("inpage");
+const leave = e => { e.preventDefault(); barNext.click(); };
+const ARROW = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+function draw() {
+  const st = D.status(q), done = st.done, all = st.all, enough = st.enough;
+  const fait = on => on ? '<span class="sr"> · done</span>' : "";
+  const head = (id, n, ok, name, who, hint) => `<h2 id="${id}"><i aria-hidden="true">${ok ? "✓" : n}</i><b>${name}</b><span>${who}${hint ? ` · ${hint}` : ""}</span></h2>`;
+  /* 1 · Comprendre: the two ways as equals. A way opens on its first part not done yet (« Continuer »), or on its first part */
+  const ways = [1, 2].map(w => ME.filter(x => x.way === w)).filter(w => w.length), rest = ME.filter(x => !x.way);
+  const way = (w, i) => { const ok = w.every(y => done.has(y.id)), on = !ok && w.some(y => done.has(y.id)), to = ok ? w[0] : w.find(y => !done.has(y.id));
+    return `<a class="way${ok ? " made" : ""}" href="${play(to)}" target="_top" data-part="${to.id}">
+      ${PICS[w[0].id] ? `<img class="wp" src="${PICS[w[0].id]}" alt="">` : ""}
+      <span class="wt"><b>${WAYS[i] || w[0].t}${ok ? `<span class="ok">✓ ${DONE_WAY}</span>` : ""}</b><small>${w.map((y, k) => `${k ? low(y.t) : y.t}${clean(y.m) ? ` · ${clean(y.m)}` : ""}`).join(`, ${THEN} `)}</small></span>
+      <span class="go"><span class="sr">${ok ? GO_AGAIN : on ? GO_ON : GO}</span><span aria-hidden="true">›</span></span>${fait(ok)}</a>`; };
+  $("st1").className = `st st1${st.wayDone ? " done" : ""}`;
+  $("st1").innerHTML = head("h-me", 1, st.wayDone, STATIONS[0], ST_ME, st.wayDone ? CNT_WAY_DONE : st.wayStarted ? CNT_WAY_ON : ST_ME_HINT)
+    + `<div class="sb"><div class="ways2">${ways.map(way).join("")}</div>`
+    + rest.map(x => D.locked && D.locked(q, x)
+        ? `<span class="fin shut"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${LAST}: ${low(x.t)} <small>· ${LAST_SHUT}</small></span>`
+        : `<a class="fin${x.after && !done.has(x.id) ? " open" : ""}" href="${play(x)}" target="_top" data-part="${x.id}">${LAST}: <u>${low(x.t)}</u>${done.has(x.id) ? `<span class="ok">✓ ${DONE_WAY}</span>` : x.after ? `<span class="new">${LAST_OPEN}</span>` : ""}${fait(done.has(x.id))}</a>`).join("") + `</div>`;
+  /* 2 · Préparer une activité: one row each; with one or two activities, their description has the room */
+  $("st2").className = `st st2${st.ready.length ? " done" : ""}${CLASS.length <= 2 ? " few" : ""}`;
+  $("st2").innerHTML = head("h-class", 2, st.ready.length > 0, STATIONS[1], ST_CLASS, st.ready.length ? CNT_READY(st.ready.length, st.cls.length) : CLASS.length > 1 ? ST_CLASS_HINT : "")
+    + `<div class="sb">${CLASS.map(x => `<div class="ar">
+      <span class="ap"><img src="${ACT_PICS[x.id]}" alt=""></span>
+      <span><b><a class="ar-go" href="${play(x)}" target="_top" data-part="${x.id}">${x.t}</a>${done.has(x.id) ? `<span class="ok">✓ ${READY}</span>` : D.isStarted?.(x) ? `<span class="ok on">${STARTED}</span>` : ""}</b><small>${clean(x.m)}${x.doc ? ` · <a class="ar-doc" href="../pages/${x.doc}.html" target="_top" data-part="fiche_${x.id}">${DOC_ICON}${DOC_LINK}</a>` : ""}</small><small class="long">${ACT_TEXT[x.id] || ""}</small></span>
+      <em aria-hidden="true">›</em>${fait(done.has(x.id))}</div>`).join("")}</div>`;
+  /* 3 · Question suivante: one line, always there (the teacher leaves when she wants), lit once it is enough */
+  const s3 = $("st3");
+  if (barNext) { const [, name] = barNext.firstChild.textContent.trim().split(/\s*:\s*/);
+    s3.hidden = false; s3.className = `st st3${enough || all ? " on" : ""}`; s3.onclick = leave;
+    s3.innerHTML = `<i aria-hidden="true">3</i><b>${name ? STATIONS[2] : END_HERE}</b><span>${name || ""}</span><em aria-hidden="true">›</em>`; }
+
+  /* the guide: the question, then one small line on where the teacher is; a button only when one way on is left */
+  $("guide").src = `../../bienvenue/images/claudia-${enough || all ? "ouvre" : done.size ? "pointe" : "salue"}.png`;
+  $("say").innerHTML = FIRST_SAY.replace(/-/g, "\u2011");   // « utilise-t-on » stays in one piece
+  $("more").innerHTML = all ? `${ALL_SAY} ${ALL_MORE}` : enough ? `${ENOUGH_SAY} ${ENOUGH_MORE}`
+    : st.ready.length ? `${READY_SMALL(st.ready.length)} ${ways.length ? PICK_WAY : ""}` : st.wayDone ? `${WAY_SAY} ${CLASS.length ? PICK_ACT : ""}` : done.size ? BACK_SAY : PICK_FIRST;
+  $("go").replaceChildren();
+  if ((enough || all) && barNext) {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "f-go", innerHTML: `${barNext.firstChild.textContent.trim().split(/\s*:\s*/)[1] ? STATIONS[2] : END_HERE}${ARROW}` });
+    b.onclick = leave; $("go").appendChild(b);
+  }
+}
+draw();
+addEventListener("pageshow", e => { if (e.persisted) draw(); });   // back from an activity: the ticks are up to date
+/* fitPath: when the path is taller than its column, the descriptions give way, then the pictures (30 Nov 2026) */
+(() => {
+  const st = document.querySelector(".stage"), cr = document.querySelector(".cr"); let raf = 0;
+  const fit = () => { raf = 0; st.classList.remove("big", "nopic", "nolong", "tight", "tighter"); st.style.removeProperty("--wph"); if (innerWidth <= 760 || (innerWidth <= 1100 && innerHeight > innerWidth)) return;
+    {   // the pictures as large as the room allows (their whole shape at most); under 130 px they say nothing: none then
+      st.classList.add("big"); const over = cr.scrollHeight - cr.clientHeight, wp = st.querySelector(".way .wp");
+      if (over > 1) { const h = wp ? wp.getBoundingClientRect().height - over - 2 : 0; if (h >= 130) st.style.setProperty("--wph", `${Math.floor(h)}px`); else { st.classList.remove("big"); st.classList.add("nopic"); } }
+    }
+    for (const c of ["nolong", "tight", "tighter"]) { if (cr.scrollHeight <= cr.clientHeight + 1) break; st.classList.add(c); } };
+  const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  new ResizeObserver(later).observe(cr); new MutationObserver(later).observe(cr, { childList: true, subtree: true }); addEventListener("load", later);
+})();
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

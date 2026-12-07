@@ -1,0 +1,197 @@
+/* DEEP IA · the teacher page of a class activity (« La fiche et le matériel »), 4 Dec 2026. Built by site/fiches.py from
+   site/fiches/<slug>.json; the look approved on the mockup site/design/mockups/fiche-machine-histoires.html. */
+  :root {
+    --g-deep: #0B514D; --g-main: #77E5B6; --g-light: #BBF2DB; --g-tint: #E9FCF4;
+    --lilac: #E4CCFF; --lilac-tint: #F4EBFF; --violet: #600FBD; --violet-muted: #5E4A78;
+    --ink: #1F1F1F; --ink-soft: #4A4A4A; --hair: #E6E6E6; --page: #FBFBF9;
+    --gut: clamp(20px, 4vw, 48px);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 400 18px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); }
+  a { color: var(--g-deep); }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+  /* ✎ = a sentence Claude drafted, still to check: hidden on the site, shown (yellow) with ?brouillon in the address */
+  .dm { display: none; } mark { background: none; color: inherit; }
+  .brouillon .dm { display: inline; color: #8A6D00; } .brouillon mark, .brouillon .drafted { background: #FFF6C7; box-shadow: 0 0 0 2px #FFF6C7; border-radius: 2px; }
+
+  /* ---------- Top bar: the player's bar (4 Dec 2026, UI review 6: the sheet is opened from a question's page, so it has the
+     same bar and the same way back, « ‹ <question> » in violet; before: 64 px, a 22 px logo and « ← <full title> » in ink) ---------- */
+  .bar { position: sticky; top: 0; z-index: 5; height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 16px;
+         background: #fff; border-bottom: 1px solid var(--hair); }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.03em; color: var(--g-deep); text-decoration: none; white-space: nowrap; flex: none; margin-right: 8px; }
+  .logo b { color: var(--violet); font-weight: 800; }
+  .back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding-right: 16px; font-size: 15px; font-weight: 600; color: #600FBD; text-decoration: none; white-space: nowrap; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .back svg { width: 18px; height: 18px; }
+  .print { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; }
+  .print:hover { background: var(--g-tint); color: var(--g-deep); }
+  .print svg { width: 18px; height: 18px; }
+
+  /* ---------- First screen ---------- */
+  .top { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+  .intro { padding: clamp(28px, 5.5vh, 64px) clamp(24px, 4vw, 64px) clamp(28px, 4vh, 48px) var(--gut); display: flex; flex-direction: column; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--g-deep); text-wrap: balance; }
+  .meta { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 16px; color: var(--ink-soft); }
+  .meta span + span::before { content: "·"; margin-right: 16px; color: var(--ink-soft); }
+  .lead { margin: clamp(14px, 2.4vh, 22px) 0 0; max-width: 34em; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.5; color: var(--ink-soft); }
+
+  .acts { margin-top: clamp(24px, 4.4vh, 44px); display: grid; gap: 18px; justify-items: start; }
+  /* the quiet ways: plain links under the one button */
+  .quiet { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+  .quiet a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 16.5px; color: var(--g-deep); text-underline-offset: 4px; }
+  .quiet a span { font-weight: 400; color: var(--ink-soft); }
+  .quiet a.claudia { color: var(--violet); }
+  .quiet img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--lilac-tint); }
+  .btn { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 14px; min-height: 64px; padding: 10px 20px;
+         border-radius: 10px; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+  .btn svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .btn b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+  .btn small { display: block; margin-top: 1px; font-size: 14.5px; line-height: 1.35; font-weight: 400; }
+  .btn .go { font-size: 22px; transition: transform .2s; }
+  .btn:hover .go { transform: translateY(2px); }
+  .btn.main { background: var(--g-main); color: var(--g-deep); }
+  .btn.main:hover { background: var(--g-deep); color: #fff; }
+  .btn.second { background: #fff; color: var(--g-deep); border: 1.5px solid var(--g-deep); }
+  .btn.second small { color: var(--ink-soft); }
+  .btn.second:hover { background: var(--g-tint); }
+
+
+  /* The game, for a first look: the class side, on the mint wash (not a dark field: it must not outshout the title) */
+  .game { background: var(--g-tint); border-top-left-radius: 16px; padding: clamp(28px, 5vh, 56px) var(--gut) clamp(24px, 4vh, 44px) clamp(24px, 3.4vw, 52px); }
+  .game h2 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .chain { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 0; }
+  .chain li { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; padding: 10px 0; }
+  .chain li + li::before { content: ""; position: absolute; left: 37px; top: -9px; height: 18px; border-left: 2px dashed var(--g-deep); opacity: .45; }
+  .chain img { width: 76px; height: 54px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid #CFEFE1; padding: 4px; }
+  .chain p { margin: 0; font-size: 16px; line-height: 1.42; }
+  .chain b { color: var(--g-deep); font-size: 17px; } .chain p span { font-size: 14.5px; color: var(--ink-soft); }
+  .obs { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #CFEFE1; font-size: 15px; color: var(--ink-soft); }
+
+  /* The lesson at a glance: four hairline columns (as the home's steps), each saying what the class does */
+  .glance { padding: clamp(32px, 5vh, 56px) 0; border-top: 1px solid var(--hair); }
+  .glance h2 { margin: 0 0 18px; font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .glance h2 small { margin-left: 10px; font-size: 16px; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; }
+  .strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+  .strip li + li { border-left: 1px solid var(--hair); }
+  .strip a { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-content: start; height: 100%; padding: 6px 22px 10px; color: var(--ink); text-decoration: none; border-radius: 10px; }
+  .strip li:first-child a { padding-left: 0; }
+  .strip a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .strip i { font-style: normal; font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -.04em; color: var(--g-deep); }
+  .strip b { grid-column: 1 / -1; margin-top: 4px; font-size: 18px; line-height: 1.25; color: var(--g-deep); }
+  .strip em { align-self: end; padding-bottom: 3px; font-style: normal; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+  .strip span { grid-column: 1 / -1; font-size: 15.5px; line-height: 1.45; color: var(--ink-soft); }
+  .strip span:first-of-type { margin-top: 6px; }
+  /* « Avant la séance »: the text and the picture of the classroom side by side */
+  .before { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .before p { margin: 0; }
+  .setup { margin: 0; }
+  .setup button { all: unset; cursor: zoom-in; display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--hair); background: #fff; }
+  .setup button:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  .setup img { display: block; width: 100%; }
+  .setup figcaption { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
+
+  /* ---------- Below: for who wants it ---------- */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 var(--gut); }
+  .band { padding: clamp(44px, 7vh, 80px) 0; border-top: 1px solid var(--hair); }
+  .band h2 { margin: 0 0 18px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); scroll-margin-top: 80px; }
+  .band > .wrap > p { max-width: 42em; margin: 0 0 12px; }
+  /* The idea to keep: on the first screen, under the lead, a thin mint line (no box) */
+  .idea { margin-top: clamp(28px, 4vh, 40px); max-width: 34em; padding: 2px 0 2px 18px; border-left: 3px solid var(--g-main); }
+  .idea b { display: block; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+  .idea p { margin: 4px 0 0; font-size: clamp(17px, 1.35vw, 19.5px); line-height: 1.45; font-weight: 600; color: var(--g-deep); }
+
+  .step { display: grid; grid-template-columns: clamp(52px, 6vw, 76px) minmax(0, 1fr); gap: 0 clamp(14px, 2vw, 28px); padding: 28px 0; border-top: 1px solid var(--hair); scroll-margin-top: 80px; }
+  .step:first-of-type { border-top: 0; padding-top: 4px; }
+  .step .n { font-size: clamp(44px, 5vw, 64px); font-weight: 800; line-height: .9; letter-spacing: -.04em; color: var(--g-deep); }
+  .step h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .step h3 small { font-size: 16px; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; margin-left: 8px; }
+  .step .what { margin: 6px 0 0; max-width: 42em; }
+  .step .ask { margin: 10px 0 0; font-size: 19px; font-weight: 600; color: var(--g-deep); }
+  .keep { margin: 16px 0 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--g-main); max-width: 42em; display: grid; gap: 6px; }
+  .keep p { margin: 0; font-size: 16.5px; }
+  .keep b { color: var(--g-deep); }
+  .keep .cut b { color: var(--ink-soft); }
+
+  details { margin-top: 14px; }
+  summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; font-size: 16.5px; color: var(--g-deep);
+            list-style: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g-tint); text-decoration: none; font-weight: 800; }
+  details[open] summary::before { content: "–"; }
+  .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; padding: 10px 0 4px; }
+  .detail h4 { margin: 14px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+  .detail p, .detail li { font-size: 16px; line-height: 1.5; margin: 0 0 8px; }
+  .detail ul { margin: 0; padding-left: 0; list-style: none; }
+  .detail li b { color: var(--g-deep); }
+  .detail .say p { color: var(--g-deep); }
+  .detail .think p.kid { font-style: italic; margin-bottom: 2px; }
+  .detail .think p.fact { color: var(--ink-soft); }
+  .words { grid-column: 1 / -1; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 16px; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  .words b { color: var(--g-deep); } .words .no b { color: #8A2B2B; }
+
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); }
+  .two > div { padding-top: 4px; }
+  .list { margin: 0; padding-left: 1.1em; } .list li { margin-bottom: 10px; max-width: 34em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; padding: 0; list-style: none; }
+  .tags li { padding: 7px 14px; border-radius: 8px; background: var(--g-tint); color: var(--g-deep); font-size: 15.5px; font-weight: 600; }
+  .small { font-size: 15.5px; color: var(--ink-soft); }
+
+  /* The written record, for the pupils: the green field again, small */
+  .trace { background: var(--g-deep); color: #fff; border-radius: 16px; padding: clamp(24px, 3.4vw, 40px); }
+  .trace h2 { color: #fff; }
+  .trace h2 small { display: block; margin-top: 4px; font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--g-light); }
+  .trace ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; font-size: 19px; line-height: 1.5; max-width: 40em; }
+  .trace ol li::marker { color: var(--g-main); font-weight: 800; }
+
+  .more { display: flex; flex-wrap: wrap; gap: 12px; }
+  .more a { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; border: 1.5px solid var(--hair); border-radius: 10px; text-decoration: none; font-weight: 600; background: #fff; }
+  .more a:hover { border-color: var(--g-deep); background: var(--g-tint); }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--hair); font-size: 15px; color: var(--ink-soft); }
+
+  /* The picture, large */
+  dialog { border: 0; padding: 0; border-radius: 16px; max-width: min(1200px, 94vw); background: #fff; }
+  dialog::backdrop { background: rgba(11, 81, 77, .7); }
+  dialog img { display: block; width: 100%; height: auto; }
+  dialog button { position: absolute; top: 10px; right: 10px; min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: var(--g-deep); color: #fff; font: 700 16px Inter, sans-serif; padding: 0 14px; cursor: pointer; }
+
+  @media (max-width: 960px) {
+    .top { grid-template-columns: 1fr; min-height: 0; }
+    .game { border-radius: 0; } .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } .strip li:nth-child(3) { border-left: 0; } .strip li:nth-child(3) a { padding-left: 0; }
+    .acts { margin-top: 0; }
+    .detail, .two, .before { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .bar .print { display: none; }
+    .bar { gap: 6px; } .back { font-size: 14.5px; line-height: 1.25; padding: 4px 8px; }
+    .strip { grid-template-columns: 1fr; } .strip li + li { border-left: 0; border-top: 1px solid var(--hair); } .strip a { padding: 14px 0; }
+    .step { grid-template-columns: 1fr; } .step .n { font-size: 40px; margin-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    .bar, .acts, .setup, .more, footer, summary { display: none !important; }
+    .top { display: block; min-height: 0; } .game { border-radius: 0; }
+    .band { padding: 24px 0; break-inside: auto; } .step { break-inside: avoid; }
+    .draft { background: none; box-shadow: none; }
+  }
+
+  /* ---------- 4 Dec 2026: what the one template needs beyond the mockup ---------- */
+  /* the game as pictures (2 or 3 side by side) instead of a chain of roles */
+  .pics { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; }
+  .pics img { display: block; width: 100%; aspect-ratio: var(--r, 4 / 3); object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid #CFEFE1; padding: 8px; }
+  .pics p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.4; } .pics b { color: var(--g-deep); }
+  .game .note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #CFEFE1; font-size: 15.5px; line-height: 1.45; color: var(--ink-soft); }
+  /* what must come out of a step */
+  .out { margin: 12px 0 0; max-width: 42em; font-size: 16.5px; } .out b { color: var(--g-deep); }
+  .keep span:first-child { font-weight: 700; color: var(--g-deep); }
+  /* the detail of a step: the page's own HTML, set plainly */
+  .dbody { padding: 6px 0 4px; max-width: 46em; font-size: 16px; line-height: 1.5; }
+  .dbody p, .dbody li { margin: 0 0 8px; }
+  .dbody ul, .dbody ol { margin: 0 0 8px; padding-left: 1.2em; }
+  .dbody > div > span:first-child, .dbody > span { display: block; margin: 14px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+  .dbody b { color: var(--g-deep); }
+  .sec ul { margin: 0; padding-left: 1.1em; } .sec li { margin-bottom: 10px; max-width: 40em; } .sec p { max-width: 42em; margin: 0 0 12px; }
+  .sec b, .sec span { font-weight: inherit; }
+  .trace ol.one { list-style: none; padding-left: 0; }
+  .h-eval { margin-top: 28px !important; font-size: clamp(22px, 2vw, 26px) !important; }

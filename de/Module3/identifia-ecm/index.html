@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identif'IA Stufe 1</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<!--
+  Identif'IA niveau 1, matériel éducatif (ECM), dans le cadre H2 depuis le 26 nov. 2026 (comme La Machine à Histoires, module 2) ;
+  avant : old/index-avant-h2.html (mise en page de Robot dessine 1 : colonne de Léo, jeu à droite, tiroir « Pour comprendre »).
+  Le jeu, ses textes et ses données sont les mêmes ; le plateau garde sa taille d'origine et est mis à l'échelle du pupitre.
+  Les textes sont tous dans la partie CONTENU du script, plus bas ; les nouveaux libellés du cadre sont marqués.
+-->
+<style>
+  /* Identif'IA in the H2 frame. Léo stays beside the work as tutor: what you do now (his line), « Demande à Léo »
+     (Pourquoi cette étape ? · Les élèves pensent · Ce que le jeu simplifie · Peu de temps ?), the way on as the one mint button.
+     8 screens: ? Pourquoi · Avant la séance · the 5 steps · ✓ Fin (the lesson sheet). Mockup: site/design/mockups/activite-identifia.html. */
+
+  .desk { display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .desk h2.dt { font-size: calc(15 * var(--u)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--violet); }
+  /* the game: the old board at its own size (BOARD_W × BOARD_H), scaled to the space left on the desk */
+  .boardwin { position: relative; flex: 1; min-height: 120px; }
+  .game { position: absolute; left: 0; top: 0; transform-origin: 0 0; font: 400 22px/1.4 Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-direction: column; }
+  .game button { font: inherit; color: inherit; cursor: pointer; }
+  .game > .board { height: 100%; }
+  .under { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .under .grow { flex: 1; }
+  #acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  #acts .chip { min-height: 44px; font-size: calc(16 * var(--u)); }
+  #consigne { flex: 0 1 auto; max-width: min(640px, 70%); rotate: .8deg; }   /* beside the game's buttons, under the board */
+  .under { align-items: flex-end; }
+  .card-consigne[hidden] { display: none; }
+  .desk > .card-consigne { align-self: flex-start; max-width: 560px; flex: none; }   /* at the top of the desk, as in Module 1: always in the same place (user, 26 Nov 2026) */
+  .rotate { display: none; }
+  /* ? Pourquoi: the notions */
+  .notions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ncard { padding: 18px 20px; } .ncard:nth-child(2) { rotate: .6deg; } .ncard:nth-child(3) { rotate: -.4deg; }
+  .ncard h3 { font-size: calc(21 * var(--u)); color: var(--g-deep); margin-bottom: 6px; } .ncard p { font-size: calc(17 * var(--u)); line-height: 1.45; }
+  .after { font-size: calc(15 * var(--u)); color: var(--soft); }
+  /* Avant la séance */
+  .plan { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .stepc { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--hair); background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .stepc:hover { border-color: var(--g-deep); }
+  .stepc .sn { display: flex; align-items: center; gap: 8px; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .stepc .sn i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); border: 2px solid var(--g-deep); }
+  .stepc.done .sn i { background: var(--g-deep); color: #fff; }
+  .stepc h3 { font-size: calc(18 * var(--u)); line-height: 1.25; color: var(--g-deep); } .stepc p { font-size: calc(15 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .stepc .short { align-self: flex-start; margin-top: 2px; padding: 1px 8px; border-radius: 999px; border: 1.5px dashed var(--soft); font-size: calc(11 * var(--u)); font-weight: 700; color: var(--soft); }
+  .total { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--g-deep); text-align: right; margin-top: -6px; }
+  .prep { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .mat { padding: 14px 16px; } .mat h3 { font-size: calc(19 * var(--u)); color: var(--g-deep); margin-bottom: 8px; }
+  .mat ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: calc(17 * var(--u)); line-height: 1.4; }
+  .side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .thumb { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 0; cursor: pointer; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); rotate: -1deg; text-align: left; }
+  .thumb img { width: 84px; height: auto; border-radius: 4px; }
+  .pdfs { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* ✓ Fin: « Ce que l'activité simplifie » */
+  .simp { width: 100%; border-collapse: collapse; font-size: calc(14 * var(--u)); line-height: 1.4; background: #fff; }
+  .simp th { text-align: left; padding: 8px 10px; font-size: calc(13 * var(--u)); color: var(--g-deep); border-bottom: 2px solid var(--g-deep); }
+  .simp th.ai, .simp td.ai { background: var(--lilac-tint); }
+  .simp td { padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .simp td .st { display: block; font-size: calc(12 * var(--u)); color: var(--soft); }
+  .scroll { min-height: 0; overflow: auto; }
+  /* the last screen: the lesson as a sheet (as in Modules 1 and 2) */
+  .lesson { --u: clamp(1px, calc(.08px + .1vh), 1.9px);   /* 7 Dec 2026: was 1.35px at most, the sheet stayed laptop-sized on big screens */ display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px); grid-template-rows: auto 1fr; gap: 6px clamp(20px, 2.6vw, 36px); align-self: start; padding: clamp(18px, 3vh, 28px) clamp(20px, 2.6vw, 32px); rotate: -.3deg; }
+  .ls-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--g-tint); }
+  .ls-head h2 { font-size: clamp(1.3rem, 3vh, 1.7rem); color: var(--g-deep); }
+  .ls-head span { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .ls-steps::before { content: ""; position: absolute; left: 17px; top: 24px; bottom: 24px; width: 2px; background: var(--g-hell); }
+  .ls-step { position: relative; width: 100%; display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 6px 10px 6px 0; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .ls-step:hover { background: var(--g-tint); }
+  .ls-step i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--g-deep); background: #fff; border: 2px solid var(--g-deep); }
+  .ls-step.done i { background: var(--g-deep); color: #fff; }
+  .ls-body { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .ls-body b { font-size: clamp(16px, 2.2vh, 18px); color: var(--g-deep); }
+  .ls-body small { font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ls-found { grid-column: 1 / -1; font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--soft); }
+  .ls-say { grid-column: 1 / -1; margin-top: 2px; padding: 4px 8px; border-radius: 8px; background: var(--g-tint); font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--g-deep); }
+  .ls-say em { display: inline; margin-right: 4px; font-style: normal; font-size: calc(12 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .ls-mat { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; gap: 10px; padding-left: clamp(16px, 2vw, 28px); border-left: 2px dashed var(--hair); }
+  .ls-mat h3 { font-size: calc(13 * var(--u)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--violet); }
+  .ls-sheet { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; border: 1.5px solid var(--hair); background: #fff; font: 700 calc(15 * var(--u)) Inter, sans-serif; color: var(--g-deep); cursor: pointer; }
+  .ls-sheet:hover { border-color: var(--g-deep); }
+  .ls-sheet img { width: 100%; max-height: 26vh; object-fit: contain; box-shadow: var(--paper-shadow); rotate: 1.5deg; }
+  .ls-mat .tool { justify-content: center; }
+  /* the printed cards, large */
+  .lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(11, 81, 77, .45); display: grid; place-items: center; padding: 24px; }
+  .lightbox[hidden] { display: none; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: var(--paper-shadow); background: #fff; }
+  .lightbox .x { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: #fff; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  /* short screens (laptops at 720 px): the plan without its summaries, smaller papers, so each screen stays whole */
+  @media (max-height: 800px) and (min-width: 761px) {
+    .stepc p { display: none; } .stepc { padding: 8px 10px; }
+    .mat { padding: 10px 14px; } .mat ul { font-size: calc(14 * var(--u)); gap: 4px; }
+    .thumb { padding: 6px 10px 6px 6px; font-size: calc(14 * var(--u)); } .thumb img { width: 60px; }
+    .side .card-consigne p { font-size: calc(14 * var(--u)); }
+    .notions .ncard p { font-size: calc(14 * var(--u)); line-height: 1.4; }
+    .lesson { padding: 14px 18px; gap: 4px 20px; } .ls-head { padding-bottom: 6px; } .ls-steps { gap: 0; } .ls-step { padding-block: 3px; }
+    .ls-found { display: none; } .ls-say { font-size: calc(13 * var(--u)); margin-top: 0; padding: 3px 8px; }
+    .ls-sheet img { max-height: 18vh; } .ls-mat { gap: 6px; }
+  }
+  @media (max-height: 640px) and (min-width: 761px) { .ls-say { display: none; } .ls-found { display: block; } }
+  @media (max-width: 1100px) { .notions { grid-template-columns: 1fr; } .plan { grid-template-columns: repeat(3, minmax(0, 1fr)); } .prep { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .lesson { grid-template-columns: 1fr; } .ls-mat { grid-row: auto; grid-column: 1; padding-left: 0; border-left: 0; } }
+  /* tablets held upright: the board is small, as before the activity asks to turn the tablet (ROTATE_MSG) */
+  @media (orientation: portrait) and (max-width: 1024px) { .rotate { display: block; padding: 10px 12px; border-radius: 10px; background: var(--lilac-tint); color: var(--violet); font-size: calc(14 * var(--u)); font-weight: 700; } }
+  @media (max-width: 760px) {
+    .boardwin { flex: none; }
+    .card-consigne { max-width: none; }
+    .plan { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---------- The game's own look (the old page's board, unchanged, scoped to .game) ---------- */
+  .game {
+    --g-tint:#E9FCF4; --g-hell:#BBF2DB; --g-main:#77E5B6; --g-dunkel:#16AAA1; --g-deep:#0B514D;
+    --l-tint:#F4EBFF; --l-hell:#E4CCFF; --l-main:#A85CFF; --l-deep:#600FBD;
+    --red:#C4314F;
+    --page:#FBFBF9; --card:#FFFFFF; --grau:#F7F7F7; --hair:#E6E6E6; --g3:#BFBFBF; --soft:#595959; --ink:#1F1F1F;
+    --r:8px;
+    --head:60px;      /* la hauteur du bandeau du haut, avec le titre de l'écran (avant le 18 nov. 2026 : 96 px, avec le nom de l'activité) */
+    --foot:66px;      /* la hauteur de la barre du bas (avant : 104 px) ; l'écran prend le reste : 900 − 72 − 76 = 752 px */
+    --dash:#8C8C8C;   /* les traits pointillés et les points creux de la ligne de la leçon (3,3 : 1 sur blanc) */
+  }
+  .game .acts:empty { display: none; }
+  .game .board { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .game .board.g-fade > * { animation: g-fade .35s both; }
+  @keyframes g-fade { from { opacity: 0; } }
+  .game .blabel { font: 500 17px/1.3 "Inter", system-ui, sans-serif; color: var(--soft); }
+  .game .foundbox { padding: 12px 18px; border-radius: var(--r); background: var(--g-tint); border: 1.5px solid var(--g-hell); font-size: 21px; line-height: 1.35; }
+  .game .foundbox b { display: block; font: 600 17px/1.3 "Inter", system-ui, sans-serif; color: var(--g-deep); margin-bottom: 2px; }
+  @keyframes g-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  /* Étape 4 : la trace écrite, comme une page de cahier */
+  .game .tboard { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; }
+  .game .tshow { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: var(--r); background: var(--grau); animation: g-fade .4s both; }
+  .game .tshow .pt { margin: 0; font: 600 17px/1.3 "Inter", system-ui, sans-serif; color: var(--soft); }
+  .game .tshow img { display: block; max-width: 100%; object-fit: contain; }
+  .game .tfix { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 24px; line-height: 1.35; }
+  .game .tfix del { color: var(--red); }
+  .game .tfix .arr { width: 30px; height: 30px; color: var(--soft); }
+  .game .tfix b { padding: 10px 16px; background: var(--g-tint); border: 1.5px solid var(--g-dunkel); border-radius: var(--r); color: var(--g-deep); }
+  .game .tpair { display: flex; gap: 16px; }
+  .game .tpair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; background: #fff; border: 1px solid #d6d3c8; border-radius: 4px; }
+  .game .tpair figcaption { font-size: 18px; font-weight: 600; color: var(--soft); }
+  .game .trace { min-height: 0; background: #fff; border: 1px solid #d6d3c8; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.10); padding: 20px 28px 22px; }
+  .game .trace .pt { margin: 0 0 14px; font: 600 17px/1.3 "Inter", system-ui, sans-serif; color: var(--soft); }
+  .game .trace ol { margin: 0; padding: 0 0 0 32px; display: grid; gap: 14px; }
+  .game .trace li { font-size: 23px; line-height: 1.42; }
+  .game .trace li::marker { font-family: "Inter", system-ui, sans-serif; font-weight: 600; color: var(--g-deep); }
+  .game .trace li b { color: var(--g-deep); }
+  .game .trace li.todo { color: var(--hair); }
+  .game .trace li.todo::marker { color: var(--hair); }
+  .game .trace li.new { animation: g-fade .5s cubic-bezier(.16, 1, .3, 1) both; }
+  .game .idb { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .game .idb.wide { grid-template-columns: 1.55fr 1fr; }
+  .game .idb .col1 { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .game .legend { padding: 16px 24px 20px; background: #fff; border: 1px solid #d6d3c8; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.10); }
+  .game .legend .pt, .game .hints .pt { margin: 0 0 6px; font: 600 17px/1.3 "Inter", system-ui, sans-serif; color: var(--soft); }
+  .game .legend .lt { font-size: 30px; line-height: 1.3; font-weight: 500; }
+  .game .empty { color: var(--g3); font-size: 22px; } .game .empty.big { margin: auto; color: var(--soft); }
+  .game .pairs { display: grid; gap: 8px; }
+  .game .pair { display: flex; align-items: center; gap: 14px; padding: 6px 10px 6px 6px; background: var(--g-tint); border: 1px solid var(--g-hell); border-radius: var(--r); animation: g-fade .4s both; }
+  .game .pair img { width: 84px; height: 56px; object-fit: cover; border-radius: 4px; }
+  .game .pair b { display: block; font-size: 19px; font-weight: 600; color: var(--g-deep); } .game .pair span { display: block; font-size: 16px; line-height: 1.3; color: var(--soft); }
+  .game .pcards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .game .pcard { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 10px; border: 1px solid #d6d3c8; border-radius: 6px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.08); text-align: center; transition: transform .15s, box-shadow .15s; }
+  .game .pcard:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
+  .game .pcard img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+  .game .pcard .pn { font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .game .pcard .pd { font-size: 15px; line-height: 1.3; color: var(--soft); }
+  .game .pcard.sel { outline: 4px solid var(--l-main); outline-offset: 2px; }
+  .game .pcard.no { border-color: var(--red); animation: g-shake .4s; }
+  .game .pcard.used { opacity: .3; cursor: default; box-shadow: none; }
+  @keyframes g-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  /* Étape 2 : les indices, les 3 colonnes, les cartes à ranger */
+  .game .hints { flex: none; padding: 10px 18px 12px; background: var(--grau); border-radius: var(--r); }
+  .game .hints ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .game .hints li { font-size: 18px; line-height: 1.35; } .game .hints b { color: var(--g-deep); }
+  .game .cols3 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .game .ccol { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px 12px; border: 2px dashed var(--g3); border-radius: 12px; background: #fff; text-align: left; cursor: default; }
+  .game .cols3.picking .ccol { cursor: pointer; border-color: var(--g-dunkel); } .game .cols3.picking .ccol:hover { background: var(--g-tint); border-style: solid; }
+  .game .ch { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; }
+  .game .cdot { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 2px; }
+  .game .cin { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+  .game .mini { width: calc(50% - 4px); display: flex; flex-direction: column; gap: 3px; font-size: 15px; font-weight: 600; line-height: 1.2; animation: g-fade .4s both; }
+  .game .mini img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; border: 1px solid var(--hair); }
+  .game .foundbox.prop { flex: none; font-size: 19px; padding: 10px 16px; }
+  .game .todo2 { flex: none; display: flex; align-items: center; gap: 14px; }
+  .game .todo2 .blabel { flex: none; }
+  .game .trow { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .game .trow .pcard { padding: 6px 6px 8px; } .game .trow .pcard img { aspect-ratio: 2 / 1; } .game .trow .pcard .pn { font-size: 17px; }
+  /* Étapes 3 et 4 : le tableau des 24 cartes */
+  .game .wall { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+  .game .wcard { min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 4px 5px; border: 1px solid #d6d3c8; border-radius: 5px; background: #fff; text-align: center; }
+  .game .wcard img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 3px; }
+  .game .wcard span { font-size: 13.5px; font-weight: 600; line-height: 1.15; }
+  .game .wcard:hover { border-color: var(--g-dunkel); }
+  .game .wcard.seen { background: var(--g-tint); border-color: var(--g-hell); }
+  .game .wcard.sel { outline: 4px solid var(--l-main); outline-offset: 1px; }
+  .game .qcol { justify-content: flex-start; }
+  .game .qcard { display: flex; gap: 14px; align-items: center; padding: 8px; background: #fff; border: 1px solid #d6d3c8; border-radius: 6px; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .game .qcard img { width: 150px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+  .game .qcard b { display: block; font-size: 22px; font-weight: 600; } .game .qcard span { display: block; font-size: 17px; line-height: 1.3; color: var(--soft); }
+  .game .qa { border: 1.5px solid var(--g-deep); border-radius: var(--r); background: #fff; }
+  .game .qa.on { border-color: var(--g-hell); background: var(--g-tint); }
+  .game .qq { width: 100%; min-height: 58px; padding: 10px 16px; border: 0; background: none; text-align: left; font-size: 20px; font-weight: 600; color: var(--g-deep); }
+  .game .qa:not(.on) .qq:hover { background: var(--g-tint); }
+  .game .qr { padding: 0 16px 14px; font-size: 20px; line-height: 1.4; animation: g-fade .35s both; }
+  .game .tagd { display: inline-block; padding: 2px 10px; margin-right: 4px; border-radius: 999px; font-size: 17px; font-weight: 600; background: #fff; border: 1px solid var(--g-hell); color: var(--g-deep); }
+  .game .tagd.place { color: #8A4B00; border-color: #F2C98B; }
+  .game .three { margin: 0; padding: 0 0 0 28px; display: grid; gap: 10px; }
+  .game .three li { font-size: 21px; } .game .three li::marker { font-weight: 600; color: var(--g-deep); }
+  .game .three li > * { vertical-align: middle; } .game .three img { width: 72px; height: 48px; object-fit: cover; border-radius: 4px; margin-right: 12px; }
+  .game .three li.todo { color: var(--g3); }
+  /* Étape 5 : les cartes montrées à côté de la trace écrite */
+  .game .tpair { display: flex; gap: 18px; }
+  .game .tpair figure { margin: 0; width: 210px; padding: 8px; background: #fff; border: 1px solid #d6d3c8; border-radius: 6px; }
+  .game .tpair img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; }
+  .game .tpair figcaption { margin-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; }
+  .game .tpair .cdot { width: 14px; height: 14px; }
+  /* few items on the desk (notions, plan, material): the group sits in the middle of the desk, not against the top
+     (layout brief, 26 Nov 2026); the Consigne card stays at the top. Only here: other pages' desks are grids. */
+  .desk > :first-child:not(.card-consigne):not(.rotate) { margin-top: auto; }
+  .desk > :last-child:not(.card-consigne) { margin-bottom: auto; }
+  /* ---------- « Pleins champs » and the step screen of Parcours d'une requête, carried here (27 Nov 2026; recipe
+     site/design/2026-11-27-recette-modules-1-3.md): the game on the left, three cards for the teacher on the right, no guide
+     on the step screens and on « Avant la séance »; the steps are in the player's bar. The game itself is unchanged.
+     Before: old/index-avant-cartes.html. ---------- */
+  .rotate { display: none; }
+  @media (orientation: portrait) and (max-width: 1024px) { .rotate { display: block; padding: 10px 12px; border-radius: 10px; background: var(--lilac-tint); color: var(--violet); font-size: calc(14 * var(--u)); font-weight: 700; } }
+  .under { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .under .grow { flex: 1; }
+  #acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  #acts:empty { display: none; }
+  .ph { display: flex; align-items: baseline; gap: 14px; font-size: calc(20 * var(--u)); font-weight: 800; letter-spacing: -.02em; color: var(--g-deep); }
+  .prep { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(18px, 2.4vw, 32px); }
+  .mat { padding: 0; }
+  .mat ul { list-style: none; padding: 0; gap: 0; margin-top: 8px; border-top: 1.5px solid rgba(11, 81, 77, .22); font-size: calc(15 * var(--u)); line-height: 1.38; }
+  .mat li { padding: 7px 0; border-bottom: 1.5px solid rgba(11, 81, 77, .22); } .mat li b { color: var(--g-deep); }
+  .thumb { text-decoration: none; padding: 8px 14px 8px 8px; background: #fff; }
+  .desk .side .tool { min-height: 44px; padding: 0 14px; border: 1.5px solid rgba(11, 81, 77, .4); border-radius: 10px; background: none; text-decoration: none; }
+  .desk .side .tool:hover { border-color: var(--g-deep); }
+  .pdfs { flex-direction: column; align-items: flex-start; }
+  .desk.stepdesk { padding-bottom: 12px; }
+  .stepdesk .under { min-height: 60px; justify-content: flex-start; } .stepdesk .under .grow { display: none; }
+  .stepdesk #acts { justify-content: flex-start; }
+  .desk.stepdesk > .cons-slot { flex: none; }
+  /* the step screen: the game on the left, the cards for the teacher on the right, no guide */
+  body.stepmode .bubble, body.stepmode .guide { display: none; }
+  .stage { transition: none; }   /* the two sides swap between the guide's screens and the step screens: no slide */
+  body.inbar .stepline { display: none; }   /* on the site, the steps are in the player's bar */
+  body.stepmode .tutor { justify-content: center; padding-bottom: clamp(14px, 2.4vh, 26px); overflow: auto; }
+  body.stepmode .stepline { position: absolute; left: clamp(18px, 2.4vw, 32px); top: 12px; }
+  @media (min-width: 761px) {
+    body.stepmode { --cw: clamp(400px, 31vw, 760px); }   /* one width on every screen (4 Dec 2026, UI review 9): the same as --gw */
+    body.stepmode .stage { grid-template-columns: minmax(0, 1fr) var(--cw); transition: none; }
+    body.stepmode .desk { grid-column: 1; grid-row: 1; }
+    body.stepmode .tutor { grid-column: 2; grid-row: 1; }
+    body.stepmode .f-next { right: calc(var(--cw) + clamp(18px, 3vw, 40px)); }
+  }
+  @media (max-width: 760px) { body.stepmode .desk { order: -1; } }
+  .cons-slot > .now { margin: 4px 0 8px; max-width: 26em; font-size: calc(29 * var(--u)); line-height: 1.06; font-weight: 800; letter-spacing: -.03em; color: var(--g-deep); text-wrap: balance; }
+  .cons-slot > .now:empty { display: none; }
+  .cons-slot > .now.long { font-size: calc(23 * var(--u)); line-height: 1.12; letter-spacing: -.02em; max-width: 34em; }
+  @media (max-height: 760px) and (min-width: 761px) { .cons-slot > .now { font-size: calc(25 * var(--u)); } .cons-slot > .now.long { font-size: calc(20 * var(--u)); } .notice { font-size: calc(15.5 * var(--u)); } }
+  .notice { margin: 0; max-width: 46em; font-size: calc(17 * var(--u)); line-height: 1.42; font-style: italic; color: var(--ink); }
+  .notice .lab { display: block; font-style: normal; font-size: calc(13 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .notice.blank { visibility: hidden; }
+  /* « Avant la séance » as a step screen, in the middle of the screen */
+  .desk.desk:has(> .prep) { justify-content: safe center; gap: clamp(10px, 2.2vh, 26px); padding-bottom: 84px; }
+  .desk.desk.desk:has(> .prep) > :first-child, .desk.desk:has(> .prep) > :last-child { margin-top: 0; margin-bottom: 0; }   /* beats the « few items » rule above */
+  .desk:has(> .prep) .cons-slot .now { margin: 0; }
+  @media (min-height: 801px) { .mat ul { font-size: calc(16 * var(--u)); } .mat li { padding: 9px 0; } }
+  .pnote { margin-top: 10px; font-size: calc(15 * var(--u)); color: var(--ink); }
+  /* « Pour toi »: white cards with a coloured edge (the user's choice, 27 Nov 2026) */
+  .cards { display: grid; gap: 12px; }
+  .cards[hidden] { display: none; }
+  .chead { font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--violet); }
+  .ec { position: relative; border-radius: 10px; background: #fff; border-left: 6px solid; box-shadow: 0 4px 14px rgba(31, 31, 31, .07); }
+  .ec.co { border-color: var(--violet); } .ec.pe, .ec.pl { border-color: var(--g-deep); }
+  .eh { position: relative; display: block; width: 100%; padding: 12px 44px 13px 16px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .eh:hover .ch { color: var(--g-deep); }
+  .el { display: block; font-size: calc(13.5 * var(--u)); font-weight: 800; letter-spacing: .01em; } .co .el { color: var(--violet); } .pe .el, .pl .el { color: var(--g-deep); }
+  .et { display: block; margin-top: 3px; font-size: calc(15.5 * var(--u)); line-height: 1.38; }
+  .ec .ch { position: absolute; right: 16px; top: 12px; font-size: calc(22 * var(--u)); line-height: 1; font-weight: 600; color: var(--soft); }
+  .ec .ch.x { top: 13px; font-size: calc(14 * var(--u)); text-decoration: underline; text-underline-offset: 4px; }
+  .ec.open .eh { padding-right: 80px; padding-bottom: 4px; }
+  .eb { padding: 0 20px 16px 16px; max-height: calc(100vh - 330px); overflow: auto; font-size: calc(15 * var(--u)); line-height: 1.4; }
+  .eb h4 { margin: 10px 0 2px; font-size: calc(13.5 * var(--u)); font-weight: 800; color: var(--g-deep); }
+  .eb h4 small { font-weight: 400; color: var(--soft); }
+  .eb p + p { margin-top: 6px; } .eb b, .et b { color: var(--g-deep); }
+  .eb .q { font-size: calc(18 * var(--u)); line-height: 1.3; font-weight: 800; letter-spacing: -.01em; color: var(--g-deep); }
+  .eb .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; } .eb .links:empty { display: none; }
+  .eb .links button { min-height: 36px; padding: 0; border: 0; background: none; font: 600 calc(14.5 * var(--u)) Inter, sans-serif; color: var(--violet); text-decoration: underline 2px #C9A3FF; text-underline-offset: 5px; cursor: pointer; }
+  .eb .links button:hover { text-decoration-color: var(--violet); }
+  @media (pointer: coarse) { .eb .links button { min-height: 44px; } }
+  /* « Revenir en arrière »: a small arrow just left of the way on. In a step it undoes the last move (the last dot first);
+     when there is none, it opens the screen before. */
+  .undo { position: fixed; z-index: 5; right: clamp(18px, 3vw, 40px); bottom: 16px; width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid rgba(11, 81, 77, .4); background: none; color: var(--g-deep); cursor: pointer; display: grid; place-items: center; }
+  .undo[hidden] { display: none; } .undo:hover { border-color: var(--g-deep); background: rgba(255, 255, 255, .6); }
+  .undo svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .undo { right: auto !important; left: 16px; bottom: 12px; background: #fff; } }
+  /* « ? Pourquoi »: the notions one open at a time (the styles of La Machine à Histoires); the examples stay in the open sheet */
+  .nsplit { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: clamp(14px, 2vw, 26px); align-items: stretch; }
+  .ntabs { display: flex; flex-direction: column; gap: 8px; }
+  .ntab { flex: 1; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border: 0; border-left: 6px solid transparent; border-radius: 6px; background: rgba(255, 255, 255, .6); color: var(--g-deep); font: inherit; text-align: left; cursor: pointer; }
+  .ntab:hover { background: #fff; }
+  .ntab .nn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--g-deep); font-size: calc(14 * var(--u)); font-weight: 800; }
+  .ntab b { font-size: calc(16 * var(--u)); line-height: 1.22; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+  .ntab[aria-selected="true"] { background: #fff; border-left-color: var(--g-deep); box-shadow: 0 6px 18px rgba(11, 81, 77, .12); }
+  .ntab[aria-selected="true"] .nn { background: var(--g-deep); color: #fff; }
+  .nstack { display: grid; min-width: 0; } .nstack > .nopen { grid-area: 1 / 1; } .nstack > .nopen.off { visibility: hidden; }
+  .nopen { position: relative; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 14px); padding: clamp(16px, 2.6vh, 26px) clamp(20px, 2.6vw, 34px) clamp(14px, 2.2vh, 22px); rotate: -.3deg; }
+  .nopen h3 { padding-right: 4.5em; font-size: calc(23 * var(--u)); line-height: 1.15; letter-spacing: -.02em; color: var(--g-deep); text-wrap: balance; }
+  .nopen .exs { margin-top: 0; }
+  .ncount { position: absolute; right: clamp(18px, 2.2vw, 30px); top: clamp(16px, 2.6vh, 26px); font-size: calc(14 * var(--u)); font-weight: 700; color: var(--soft); }
+  .ndef { max-width: 46ch; font-size: calc(17 * var(--u)); line-height: 1.48; text-wrap: pretty; }
+  .nnext { margin-top: auto; align-self: flex-end; min-height: 36px; padding: 0; border: 0; background: none; font: 600 calc(16 * var(--u)) Inter, sans-serif; color: var(--g-deep); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .desk > .after:last-child { color: var(--ink); max-width: 46em; }
+  @media (max-height: 760px) and (min-width: 761px) {
+    .ntab { padding: 6px 14px 6px 10px; } .ntab b { font-size: calc(14.5 * var(--u)); }
+    .nopen { gap: 6px; padding: 14px 22px 10px; } .nopen h3 { font-size: calc(19 * var(--u)); } .ncount { top: 14px; }
+    .ndef { max-width: none; font-size: calc(14.5 * var(--u)); line-height: 1.4; } .nnext { min-height: 28px; }
+    .desk > .after:last-child { font-size: calc(14 * var(--u)); }
+  }
+  @media (max-width: 1100px) { .nsplit { grid-template-columns: 1fr; } .ntabs { flex-direction: row; flex-wrap: wrap; } .ntab { grid-template-columns: 1fr; align-content: start; } .ntab .nn { display: none; } }
+  /* Léo on the right on her own screens too (« ? Pourquoi », « Ta séance »): during the steps « Pour toi » is on the right
+     and the class's side on the left, so the two sides no longer swap between screens. */
+  @media (min-width: 761px) {
+    body:not(.stepmode) { --gw: clamp(400px, 31vw, 760px); }   /* = --cw */
+    body:not(.stepmode) .stage { grid-template-columns: minmax(0, 1fr) var(--gw); }
+    body:not(.stepmode) .desk { grid-column: 1; grid-row: 1; }
+    body:not(.stepmode) .tutor { grid-column: 2; grid-row: 1; }
+    body:not(.stepmode) .f-next { right: calc(var(--gw) + clamp(18px, 3vw, 40px)); }
+  }
+  /* Identif'IA (27 Nov 2026): the game's pieces straight on the green ground, as in Parcours d'une requête: no white board
+     around them; each piece that needs a surface keeps its own (white, or a light veil for the hints and the cards shown). */
+  .notice#consigne { rotate: none; max-width: 46em; flex: none; }
+  .game .board { background: none; border: 0; padding: 0; overflow: visible; }
+  .game .hints, .game .tshow { background: rgba(255, 255, 255, .7); }
+  .game .pair, .game .foundbox { background: #fff; }
+  .desk.stepdesk > .cons-slot { flex: none; }
+  /* UI review (27 Nov 2026): the game is drawn at 1176 px and shrunk to the desk, so its text shrinks too.
+     Step 5: the trace écrite as large as the board allows, in the middle, not a tall empty page (as in Robot dessine 1).
+     Steps 3 and 4: the names under the pictures larger. */
+  .game .tboard { align-items: start; grid-template-columns: 1.4fr 1fr; }
+  .game .trace { padding: 28px 36px 30px; } .game .trace .pt { font-size: 22px; }
+  .game .trace ol { gap: 20px; } .game .trace li { font-size: 32px; line-height: 1.38; }
+  .game .wall { gap: 10px; } .game .wcard { gap: 4px; padding: 4px 4px 6px; } .game .wcard span { font-size: 19px; line-height: 1.12; }
+  /* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-*.md), the eight layout fixes she approved: */
+  /* the game is drawn at 1176 px and shrunk: its own text is set larger so it reads at about 15-21 px on a laptop */
+  .game .blabel { font-size: 22px; }
+  .game .legend .pt, .game .hints .pt, .game .trace .pt, .game .tshow .pt { font-size: 20px; }
+  .game .hints li { font-size: 24px; }
+  .game .pair b { font-size: 24px; } .game .pair span { font-size: 20px; }
+  .game .pcard .pn { font-size: 24px; } .game .trow .pcard .pn { font-size: 21px; }
+  .game .mini { font-size: 19px; }
+  .game .foundbox b { font-size: 20px; } .game .foundbox.prop { font-size: 23px; }
+  .game .qcard b { font-size: 26px; } .game .qcard span { font-size: 21px; }
+  .game .qq, .game .qr { font-size: 24px; } .game .tagd { font-size: 20px; }
+  .game .three li { font-size: 26px; } .game .three img { width: 96px; height: 64px; }
+  .game .tpair figcaption { font-size: 22px; } .game .ch { font-size: 26px; }
+  /* steps 3 and 4: six even columns, no photo becomes a sliver */
+  .game .idb.wide { grid-template-columns: 2fr 1fr; }
+  .game .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .game .wcard span { hyphens: auto; overflow-wrap: break-word; }
+  /* step 5: the group in the middle, the trace wider, the two figures straight on the green */
+  .desk.stepdesk > .cons-slot { margin-top: auto; } .desk.stepdesk > .under { margin-top: auto; }
+  .game .tboard { grid-template-columns: 1.6fr 1fr; } .game .tshow { background: none; padding-top: 0; justify-content: flex-start; }   /* the photos start level with the white trace (7 Dec 2026) */
+  /* step 1 (7 Dec 2026, the user: « the images are not proportional »): stretched to fill the column, the cards became tall
+     strips and each photo was cut differently. Now every photo keeps one shape (3:2, cropped the same way), the four cards
+     stay together in the middle of their column, and the cards' side is a little wider. */
+  .game .idb:not(.wide) { grid-template-columns: 1fr 1.4fr; }
+  .game .idb > .col1:last-child .pcards { flex: none; }
+  /* the two columns on one line (7 Dec 2026, the user: « things need to be aligned »): the caption has its label above its box,
+     as the cards do, so the labels share one line and the boxes the next; the whole group sits in the middle of the height */
+  .game .idb:not(.wide) { align-content: center; align-items: start; }
+  .game .idb .pcard img { flex: none; aspect-ratio: 3 / 2; object-fit: cover; }   /* 3:2: two rows fit the board at every size */
+  /* step 3: the opened answers white, not mint on mint */
+  .game .qa, .game .qa.on { background: #fff; } .game .qa.on { border-color: var(--g-hell); } .game .qa.on .qq { color: var(--ink); }
+  /* placeholders that can be seen */
+  .game .trace li.todo, .game .trace li.todo::marker, .game .three li.todo { color: #9A9A9A; }
+  /* ---------- A steadier step screen (critique 4 Dec 2026: « things move a lot »): the sentence and its Consigne keep the
+     tallest height they had in the step, their text set at the bottom, next to the game, so the game no longer moves at every
+     move; the role path keeps its place when empty; the way on keeps one width (the undo arrow stops sliding). ---------- */
+  @media (min-width: 761px) {
+    .desk.stepdesk > .cons-slot { display: flex; flex-direction: column; justify-content: flex-end; }
+    .desk.stepdesk > .rolebar:empty { display: flex; visibility: hidden; }
+    body.stepmode .f-next { min-width: min(23em, 40vw); justify-content: center; }
+  }
+  /* « Ta séance » (4 Dec 2026, UI review 7): what to say is set off by a thin line, not a box inside the sheet (as in the
+     « Pour toi » cards), and « Consigne » is no longer small capitals: one look for it in every activity */
+  .desk .lesson .ls-say { background: none; border-radius: 0; padding: 0 0 0 10px; border-left: 2px solid var(--g-main); }
+  .desk .lesson .ls-say em { font-size: calc(14 * var(--u)); letter-spacing: 0; text-transform: none; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" id="desk" aria-label="Dein Pult"></section>
+</main>
+<div class="lightbox" id="lightbox" hidden><button type="button" class="x" id="lb-close" aria-label="Schliessen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lb-img" src="" alt=""></div>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifie seulement cette partie.
+   D'après le guide « Identif'IA » (le PDF « Identif'ia activités DEEP IA », 9 nov. 2026, dans Module3/identifia/media) : 4 étapes
+   (Associer cartes et légendes · Les machines fonctionnent-elles toutes avec de l'IA ? · Que fait la machine pour nous ? · Les plus utiles).
+   Cette version a 5 étapes : la trace écrite (les 3 phrases de conclusion de l'étape 2 du guide) est l'étape 5.
+   Mise en page de Robot dessine 1 / La Machine à Histoires (STYLE-GUIDE.md § 5), 23 nov. 2026. Léo remplace Anne.
+   11 écrans : 4 écrans pour toi (pourquoi, les notions, préparer la séance, le plan), les 5 étapes, ce que l'activité simplifie, la fin.
+   On passe à l'écran suivant SEULEMENT avec la flèche → en bas.
+   Les espaces avant : ? ! ; » et après « , et les apostrophes ’ sont mis tout seuls à l'affichage (fonction nb).
+   TEXTES À VÉRIFIER PAR L'ÉQUIPE : le récit de Léo est un BROUILLON.
+   Photos des cartes : Canva, sauf Tri des déchets (actu.fr), Chanteuse IA (Xania Monet), Filtres photo (media.io), comme sur les cartes.
+   ============================================================ */
+const TITLE = "Identif'IA Stufe 1";
+const GUIDE_PDF = "media/de/seance-identifia.pdf";      // la page enseignant·e à imprimer
+const CARDS_PDF = "media/cartes-identifia.pdf";    // les 24 cartes et leurs légendes, à imprimer
+const CARDS_IMG = "images/cartes-identifia.png";   // une page des cartes, vue en grand depuis « Préparer la séance » et la fin
+
+/* Les boutons (1 à 3 mots) */
+const BTN = {
+  prev: "Vorheriger Bildschirm", next: "Nächster Bildschirm", plan: "Lektionsplan", close: "Schliessen",
+  nextStep: "Nächster Schritt", finish: "Beenden",
+  write: n => `Zeile schreiben ${n}`,                                           // étape 5
+  guide: "Leitfaden (PDF)", sheetPdf: "Die Karten (PDF)", sheet: "Karten ansehen", sheetShort: "Karten ansehen", again: "Lektion neu beginnen"
+};
+const ROTATE_MSG = "Dreh dein Tablet ins Querformat, um die Aktivität zu machen.";
+
+/* ---------- Écran 1 : Avant de commencer. Le récit de Léo : BROUILLON pour l'équipe.
+   Mets TALE_DRAFT à "" quand le texte est validé : l'étiquette disparaît. ---------- */
+const TALE_DRAFT = "";
+const TALE = [
+  "«Er ist zu intelligent!», hat Lina zu mir gesagt und auf ihren Taschenrechner gezeigt. Für meine Schülerinnen und Schüler ist alles mit Bildschirm oder Knöpfen eine KI.",
+  "Doch viele Maschinen <b>folgen einer Regel</b> – von Menschen im Voraus geschrieben. Andere haben mit Beispielen gelernt: Sie <b>erkennen</b> eine Stimme, ein Gesicht, ein Bild oder <b>passen sich</b> uns an. Und oft sieht man die KI nicht einmal.",
+  "Also gehen wir von Maschinen aus dem Alltag aus, auf Fotos. Wir ordnen sie: mit KI, manchmal, ohne KI. Dann fragen wir uns, was sie für uns tun: <b>helfen sie uns</b>, oder <b>machen sie es an unserer Stelle</b> ?"
+];
+const IDEA_LABEL = "Die Idee, die rüberkommen soll";
+const IDEA = "Eine Maschine kann Dinge können, hat aber nicht dieselbe Intelligenz wie der Mensch. Man muss sie einsetzen und dabei ihre Vorteile und Grenzen kennen.";   // le guide
+
+/* ---------- Écran 2 : les notions de la séance ---------- */
+const NOTIONS_TITLE = "Die Begriffe der Lektion";
+const NOTIONS = [
+  { term: "Mit oder ohne KI", def: "Eine Maschine ohne KI <b>folgt einer Regel</b> – von Menschen im Voraus geschrieben (der Taschenrechner). Eine Maschine mit KI wurde mit Beispielen trainiert: Sie <b>erkennt</b> eine Stimme, ein Gesicht, ein Bild, oder sie <b>passt sich</b> uns an (der Übersetzer)." },
+  { term: "Erkennen, vorhersagen, empfehlen, erzeugen", def: "Was eine KI tut: ein Gesicht erkennen, Staus vorhersagen, ein Video empfehlen, eine Stimme erzeugen. Viele KIs sind für <b>eine bestimmte Aufgabe</b> trainiert (ein Gesicht erkennen, Abfall sortieren). Chatbots können viel mehr, aber sie wissen nicht alles." },
+  { term: "Eine oft unsichtbare KI", def: "Rechtschreibkorrektur, Videovorschläge, Spracherkennung: Die Kinder nutzen schon KIs, ohne es zu wissen. Ein Roboter hingegen funktioniert auch ganz gut <b>ohne KI</b>." },
+  { term: "Überlassen", def: "Einer Maschine eine Aufgabe überlassen. Sie kann <b>uns helfen</b> (wir behalten die Kontrolle) oder <b>es an unserer Stelle machen</b>. Überlassen hat seinen Preis: Was wir nicht mehr selbst tun, können wir vielleicht bald nicht mehr." }
+];
+const NOTIONS_AFTER = "In «Identif’IA Stufe 2» (8–12 Jahre) ordnen wir die Nutzungen anders: Die KI erkundet, unterstützt oder ersetzt.";
+
+/* ---------- Avant la fin : ce que l'activité simplifie (step = le texte affiché ; at = les étapes où la carte revient dans « Pour comprendre ») ---------- */
+const SIMP_TITLE = "Weiterführend: was die Aktivität vereinfacht";
+const SIMP_HEAD = ["In der Aktivität", "Warum wir vereinfachen", "In einer echten Maschine"];
+const SIMP = [
+  { game: "Ein Foto der Maschine", step: "Schritt 1", at: [1], why: "Die Kinder erkennen den Gegenstand und was er tut, ohne Bildschirm.",
+    ai: "Die KI sieht man nicht: Sie ist ein Programm, oft auf einem Server weit weg vom Gegenstand.", risk: "die Kinder können glauben, die KI stecke «im» Gegenstand, den man sieht." },
+  { game: "Drei Spalten: mit KI, manchmal, ohne KI", step: "Schritt 2", at: [2], why: "Eine einfache Ordnung, die man besprechen und verschieben kann.",
+    ai: "Die Grenze ist unscharf: Derselbe Gegenstand kann mit oder ohne KI existieren, und die KI ist oft nur ein kleiner Teil der Maschine." },
+  { game: "Drei Hinweise zum Entscheiden", step: "Schritt 2", at: [2], why: "Ein Kriterium, das Kinder von 6–8 Jahren anwenden können.",
+    ai: "Eine KI wurde mit Beispielen trainiert: Sie findet darin Regelmässigkeiten. Ein Programm ohne KI folgt Regeln, die Menschen eine nach der anderen geschrieben haben.",
+    risk: "«sie passt sich mir an» reicht nicht immer: Auch ein einfaches Programm kann sich je nach Uhrzeit oder Temperatur ändern." },
+  { game: "Sie hilft uns, oder sie macht es an unserer Stelle", step: "Schritt 3", at: [3], why: "Zwei Spalten, um über das Überlassen zu sprechen.",
+    ai: "Dazwischen gibt es viele Abstufungen: Die Maschine schlägt vor und der Mensch wählt, oder sie handelt allein und der Mensch kann wieder übernehmen." },
+  { game: "Die nützlichsten, für uns", step: "Schritt 4", at: [4], why: "Die Kinder gehen von ihrem Leben aus.",
+    ai: "Die Vorteile einer KI haben ihren Preis: Energie, Daten, die über uns gesammelt werden, mögliche Fehler." },
+  { game: "Drei Sätze zum Abschreiben", step: "Schritt 5", at: [5], why: "Kurze Sätze, die Kinder von 6–8 Jahren schreiben können.",
+    ai: "Wie eine Maschine mit Beispielen lernt, erleben die Kinder in Modul 1 («Der Roboter lernt zeichnen»)." }
+];
+const SIMP_AFTER = "Eine KI «weiss» nicht, was sie tut: Sie findet Regelmässigkeiten in Beispielen. Der Mensch wählt, was er ihr überlässt.";
+
+/* ---------- Écran 4 : le plan de la leçon (ess = Essentiel ; sinon « Peut se raccourcir ») ---------- */
+const STEPS = [
+  { n: 1, title: "Karten und Legenden zuordnen", min: 10, ess: true, found: "Jede Gruppe findet die Karte zur Legende, die an der Wandtafel vorgelesen wird, und sagt, wozu die Maschine dient." },
+  { n: 2, title: "Mit oder ohne KI?", min: 10, ess: true, found: "Die Karten kommen in drei Spalten: mit KI, manchmal, ohne KI. Warum?" },
+  { n: 3, title: "Was macht die Maschine für uns?", min: 10, ess: true, found: "Hilft sie uns, oder macht sie es an unserer Stelle? Und wenn sie kaputtginge?" },
+  { n: 4, title: "Die nützlichsten", min: 10, ess: false, found: "Jede Gruppe wählt 3 Maschinen und sagt, warum." },
+  { n: 5, title: "Bilanz ziehen", min: 5, ess: true, found: "Die Klasse schreibt drei Sätze: ohne KI, unsichtbar, eine zusätzliche Funktion." }
+];
+const TAGS = { ess: "Wesentlich", short: "Kann gekürzt werden" };
+const PLAN_TITLE = "klick auf einen Schritt, um ihn zu öffnen";
+const PLAN_SUB = "5 Schritte · 45 min";   // 10 + 10 + 10 + 10 + 5
+const DONE_MARK = "erledigt ✓";
+/* Avant la séance */
+const BEFORE_TITLE = "Vor der Lektion: Druck die Karten aus";
+const BEFORE_MAT = [
+  ["Die Karten Identif’IA", "24 illustrierte Karten und ihre Legenden, doppelt: einige Karten pro Gruppe, die Legenden für die Wandtafel."],
+  ["Die Wandtafel", "drei Spalten: mit KI (grüner Punkt), manchmal (oranger Punkt), ohne KI (roter Punkt), und die drei Hinweise darüber."],
+  ["Magnete oder Klebemasse", "zum Aufhängen der Karten und Legenden."],
+  ["Organisation", "Gruppen zu 3 oder 4; jeder Austausch in der ganzen Klasse."]
+];
+const BEFORE_SAY = "«Hier sind Maschinen aus dem Alltag. Was macht jede für uns?»";
+const BEFORE_NOTE = "Sag nicht im Voraus, welche Maschinen eine KI haben: Die Kinder besprechen es in Schritt 2, mit den Hinweisen.";
+/* La séance en 25 minutes : 5 + 8 + 5 + 3 + 4 = 25 */
+const SHORT_TITLE = "Die Lektion in 25 Minuten";
+const SHORT_BTN = "Wenig Zeit? <span>Die Lektion in 25 Minuten</span> ›";
+const SHORT = [
+  ["1 · 5 min", "lies 4 Legenden, eine pro Gruppe."],
+  ["2 · 8 min", "ordne 3 Karten mit den Hinweisen: den Taschenrechner, den Übersetzer, die Heizung."],
+  ["3 · 5 min", "eine Karte, die zwei Fragen."],
+  ["4 · 3 min", "nur eine Wahl pro Gruppe, in einem Satz."],
+  ["5 · 4 min", "die drei Sätze: Lies sie mit der Klasse, die Kinder schreiben sie ab."]
+];
+const SHORT_KEEP = "Nicht kürzen: die Hinweise und «Warum?» (2), «Hilft sie uns, oder macht sie es an unserer Stelle?» (3), der Hefteintrag (5).";
+const LONG = "<b>Mehr Zeit? + 10 min.</b> Bei einer «manchmal»-Karte (Saugroboter, Auto, Heizung): «Was macht die Maschine ohne KI? Was fügt die KI hinzu? Ist das nützlich, oder eher nicht?»";   // le guide, étape 2
+/* Les mots à dire et à éviter */
+const WORDS_TITLE = "Wörter, die du brauchst, und Wörter, die du vermeidest";
+const WORDS_USE = "sie folgt einer Regel · sie erkennt · sie passt sich an · mit KI, ohne KI, manchmal · sie hilft uns · sie macht es an unserer Stelle";
+const WORDS_AVOID = "sie ist intelligent · sie denkt · sie weiss · sie will · sie versteht";
+const LINK_LABEL = "Und danach";
+const LINK_TEXT = "«Intelligent sein»: Kann eine Maschine intelligent sein wie wir? «Meine ideale Maschine»: Jedes Kind erfindet die Maschine, die ihm helfen würde.";
+
+/* Le bandeau du haut de chaque écran : [le titre, à gauche ; l'info en gris, à droite] */
+const WHERE = {
+  intro: ["Bevor es losgeht", "Warum diese Aktivität"],
+  notions: [NOTIONS_TITLE, "Bevor es losgeht"],
+  prep: ["Die Lektion vorbereiten", "Was du ausdrucken musst"],
+  plan: ["Der Lektionsplan", `${PLAN_SUB} · ${PLAN_TITLE}`],
+  simp: [SIMP_TITLE, ""],
+  end: ["Ende der Lektion", "Zum Merken"],
+  step: s => [`Schritt ${s.n}: ${s.title}`, `${s.min} min`]
+};
+const CLASSE_LABEL = "In der Klasse";
+const SAY_LABEL = "Auftrag:";
+
+/* ---------- « Pour comprendre » : le tiroir ---------- */
+const ME_TITLE = "Zum Verstehen";
+const ME_INTRO = "Was dir hilft, diesen Schritt zu verstehen und zu erklären.";
+const ME_TABS = { why: "Zum Verstehen", ideas: "Zum Verstehen", simp: "Zum Verstehen" };
+const ME_HEADS = { why: "Warum", ideas: "Die Kinder denken", simp: "Das Spiel vereinfacht" };
+const ME_SHORT = { why: "Der Schritt", ideas: "Die Kinder denken", simp: "Was das Spiel vereinfacht" };
+const ME_LBL = { keep: "Wesentlich", cut: "Kann gekürzt werden", idea: "Häufige Vorstellung", fact: "Tatsächlich", ask: "Frag", use: "Sag:", avoid: "Vermeide:",
+  simpIntro: "Die Vereinfachungen dieses Schritts. Die ganze Übersicht findest du am Ende der Lektion.",
+  why2: "Warum", ai: "Echte Maschine", more: "Weiterführend",
+  anne: "Was Léo macht", because: "Warum sie das denken", risk: "Achtung",
+  useT: "Sag", avoidT: "Vermeide", kidSays: "Ein Kind sagt:", inGame: "Im Spiel", flipHint: "Umdrehen ›",
+  simpFlip: "Jede Karte zeigt, was das Spiel macht. Dreh sie um: Was passiert in einer echten Maschine?",
+  guess: "Was würdest du antworten? Überleg, dann dreh die Karte um.", turn: "Karte umdrehen ›", nextIdea: "Nächste Idee ›",
+  ideaN: (i, n) => `Vorstellung ${i} von ${n}` };
+/* Pour chaque étape (1 à 5) : why ; anne = ce que fait Léo (BROUILLON) ; keep / cut ; ideas (idea, because facultatif, fact) ; ask ; use / avoid ; more */
+const HELP = [
+  { why: "Vor dem Ordnen schauen die Kinder, was jede Maschine tut. Wer die Legende liest, muss die Aufgabe beschreiben («sie übersetzt», «sie sortiert») statt den Gegenstand: Erst so kann man danach sagen, ob sie eine KI hat.",
+    anne: "Ich lasse zuerst sagen, wozu die Maschine dient, bevor wir über KI sprechen.",
+    keep: "jede Gruppe findet ihre Karte und sagt, wozu die Maschine dient.", cut: "lies nur 4 Legenden, eine pro Gruppe.",
+    ideas: [{ idea: "«Das ist ein Roboter, also ist es eine KI.»", because: "In Filmen und Zeichentrickfilmen sprechen und denken Roboter.",
+              fact: "Ein Roboter kann gut ohne KI funktionieren: Der Industrieroboter wiederholt programmierte Bewegungen, der Operationsroboter folgt den Händen der Ärztin oder des Arztes." },
+            { idea: "«Der Taschenrechner ist super intelligent: Er kann alles rechnen.»", because: "Er macht schnell und richtig, was für uns schwierig ist.",
+              fact: "Er wendet Rechenregeln an, die im Voraus geschrieben wurden. Schnell und richtig heisst nicht unbedingt KI." }],
+    ask: "«Was macht diese Maschine für uns? Woher weisst du das?»", use: "sie dient zum · sie übersetzt · sie erkennt · sie sortiert", avoid: "sie weiss, sie denkt, sie will",
+    more: "Von KI spricht man, wenn die Maschine mit Beispielen trainiert wurde: Sie erkennt, sagt voraus, empfiehlt oder erzeugt etwas." },
+  { why: "Ordnen zwingt zum Begründen. Die drei Hinweise geben ein einfaches Kriterium: Eine Maschine, die von Menschen geschriebenen Regeln folgt, hat keine KI; eine Maschine, die mit Beispielen gelernt hat, eine Stimme, ein Gesicht, ein Bild zu erkennen oder sich an uns anzupassen, hat eine. Die Spalte «manchmal» zeigt, dass derselbe Gegenstand mit oder ohne KI existieren kann.",
+    anne: "Ich gebe die Antwort nicht: Ich frage «Warum?» und verweise auf die Hinweise.",
+    keep: "die drei Hinweise an der Wandtafel und «Warum?» bei jeder Karte.", cut: "ordne nur 3 Karten: den Taschenrechner, den Übersetzer, die Heizung.",
+    ideas: [{ idea: "«Sie läuft von allein, also hat sie eine KI.»", because: "Automatisch und intelligent sehen sich ähnlich.",
+              fact: "Die U-Bahn fährt allein, aber sie folgt ihren Schienen und ihrem Fahrplan: Sie ist automatisch, ohne KI." },
+            { idea: "Eine Gruppe sagt bei der Heizung «mit KI», eine andere «ohne KI».",
+              fact: "Beide haben ein bisschen recht: Ein Thermostat folgt einer Regel; eine «intelligente» Heizung lernt deine Gewohnheiten. Sie kommt zu «manchmal»." }],
+    ask: "«Folgt sie einer Regel, die im Voraus geschrieben wurde, oder hat sie mit Beispielen gelernt?»", use: "sie folgt einer Regel · sie erkennt · sie passt sich an · mit KI · ohne KI · manchmal", avoid: "sie ist intelligent, sie überlegt",
+    more: "Frag bei einer «manchmal»-Karte: «Was macht die Maschine ohne KI? Was fügt die KI hinzu? Ist das nützlich, oder eher nicht?»" },
+  { why: "Wir gehen von «wie sie funktioniert» zu «was sie für uns ändert». Sie hilft uns, oder sie macht es an unserer Stelle: Das ist der Grad des Überlassens. Und wenn sie kaputtginge: Das ist, was wir ohne sie noch können.",
+    anne: "Ich stelle die zwei Fragen immer in derselben Reihenfolge, damit die Kinder sie selbst übernehmen.",
+    keep: "die zwei Fragen, zu 2 oder 3 Karten.", cut: "nur eine Karte, von der Klasse gewählt.",
+    ideas: [{ idea: "«Wenn sie es an unserer Stelle macht, ist es besser: Wir müssen nichts mehr tun.»", because: "Das ist oft praktischer.",
+              fact: "Überlassen hat seinen Preis: Was wir nicht mehr selbst tun, können wir vielleicht bald nicht mehr (den Weg ohne GPS finden, im Kopf rechnen)." },
+            { idea: "«Wenn sie kaputtgeht, können wir gar nichts mehr machen.»",
+              fact: "Fast immer geht es auch anders: langsamer, von Hand, mit jemandem. Die Kinder finden es selbst heraus." }],
+    ask: "«Hilft sie uns, oder macht sie es an unserer Stelle? Und wenn sie kaputtginge, was würden wir tun?»", use: "sie hilft uns · sie macht es an unserer Stelle · überlassen · ohne sie würden wir …", avoid: "sie ersetzt uns, ohne sie geht es nicht",
+    more: "Wenn der Mensch etwas überlässt, hat das einen Grund: Die Aufgabe ist gefährlich oder unmöglich, zu gross oder zu schnell, mühsam, oder es ist praktischer, sie abzugeben." },
+  { why: "Es gibt nicht nur eine richtige Antwort: Wichtig ist die Begründung. Wer wählt, muss die Vorteile und Grenzen jeder Maschine vergleichen.",
+    anne: "Ich schreibe an die Wandtafel das «weil» jeder Gruppe, nicht nur die Maschine.",
+    keep: "jede Gruppe stellt ihre Wahl in einem Satz vor: «Für uns ist am nützlichsten … weil …»", cut: "nur eine Wahl pro Gruppe.",
+    ideas: [{ idea: "«Am nützlichsten ist die, die am meisten kann.»",
+              fact: "Nützlich für wen, und wofür? Die Drohne kann wenig, aber sie hilft, vermisste Menschen zu finden." },
+            { idea: "«Es gibt eine richtige Antwort, und die Lehrerin kennt sie.»", because: "In der Schule sucht man oft die richtige Antwort.",
+              fact: "Hier können zwei Gruppen verschieden wählen und beide recht haben: Was zählt, ist das «weil»." }],
+    ask: "«Nützlich für wen? Warum? Und was würden wir ohne sie tun?»", use: "nützlich für · weil · ein Vorteil · eine Grenze", avoid: "das ist die beste, sie ist lieb",
+    more: "Man sollte die KI nur allein entscheiden lassen, wenn wenig auf dem Spiel steht (Ampeln, Abfallsortierung). Je mehr es Menschen betrifft (Gesundheit, Sicherheit), desto mehr muss ein Mensch das letzte Wort behalten." },
+  { why: "Die Kinder haben geordnet und diskutiert; jetzt benennen wir, was sie herausgefunden haben. Die drei Sätze stammen aus dem Leitfaden. Ohne diesen Moment behalten sie das Spiel, nicht die Idee.",
+    anne: "Ich lasse jeden Satz mit einem Beispiel ergänzen, das die Klasse findet.",
+    keep: "die drei Sätze an der Wandtafel, von den Kindern abgeschrieben.", cut: "schreib die drei Sätze selbst und lies sie mit der Klasse.",
+    ideas: [{ idea: "«KI ist ein Roboter, der spricht.»", because: "Filme, Zeichentrickfilme, smarte Lautsprecher.",
+              fact: "Viele KIs sind unsichtbar: Rechtschreibkorrektur, Videovorschläge, Spracherkennung." },
+            { idea: "«Es gibt eine KI, die alles kann.»",
+              fact: "Viele KIs sind für eine bestimmte Aufgabe trainiert: Die KI, die ein Gesicht erkennt, übersetzt keinen Text." }],
+    ask: "«Nenn ein Beispiel für eine KI, die du nutzt, ohne sie zu sehen.»", use: "mit KI · ohne KI · unsichtbar · sie erkennt · sie passt sich an", avoid: "die KI weiss alles, sie denkt",
+    more: "Viele KIs sind für eine bestimmte Aufgabe trainiert (ein Gesicht erkennen, Abfall sortieren). Chatbots können viel mehr, aber sie wissen nicht alles." }
+];
+
+/* ---------- Le jeu ---------- */
+/* Les 3 colonnes du tableau (dot = la couleur du rond) et les 3 indices écrits au-dessus (le guide) */
+const COLUMNS = [
+  { id: "ia", label: "Mit KI", dot: "#1F8F5A" },
+  { id: "parfois", label: "Manchmal", dot: "#E0861F" },
+  { id: "ohne", label: "Ohne KI", dot: "#C4314F" }
+];
+/* 30 nov. 2026 (sa remarque : « reconnaît une voix… → IA » seul n'a pas de sens) : un indice par colonne, dans leur ordre.
+   Reconnaître n'est pas le critère, apprendre avec des exemples l'est (le guide : « … ou elle a appris avec des exemples »);
+   « parfois » reprend le guide : « la colonne parfois sert quand cela dépend du modèle ». Avant : old/index-avant-indices.html */
+const HINTS = [
+  "Sie hat mit Beispielen gelernt, eine Stimme, ein Gesicht, ein Bild oder unsere Gewohnheiten zu erkennen → <b>mit KI</b>.",   //
+  "Es hängt vom Modell ab → <b>manchmal</b>.",   // (le guide)
+  "Sie folgt einer Regel, die im Voraus geschrieben wurde → <b>ohne KI</b>."
+];
+
+/* Les 24 cartes, dans l'ordre des cartes imprimées : nom, légende (desc), image images/c-<id>.jpg,
+   col = la colonne proposée (ia / parfois / sans), why = pourquoi ;
+   del = « aide » (elle nous aide) ou « place » (elle fait à notre place), delWhy, panne = « Et si elle tombait en panne ? »
+   Vérifié le 23 nov. 2026 : le GPS et la voiture passent dans « parfois » (calculer un trajet suit une règle ; la voiture fait partie des exemples « parfois » du guide). */
+const CARDS = [
+  { id: "frigo", name: "Smarter Kühlschrank", desc: "Erkennt, was in deinem Kühlschrank fehlt, und bestellt es", col: "parfois", why: "Er kann nur die Kälte messen oder erkennen, welche Lebensmittel fehlen.",
+    del: "place", delWhy: "Er bestellt die Einkäufe an unserer Stelle.", panne: "Man schreibt wieder eine Einkaufsliste, wie früher." },
+  { id: "chirurgien", name: "Operationsroboter", desc: "Führt Operationen aus, gesteuert von einer Ärztin oder einem Arzt", col: "ohne", why: "Er folgt den Bewegungen der Ärztin oder des Arztes, die ihn steuern.",
+    del: "aide", delWhy: "Er hilft der Ärztin oder dem Arzt: Sie oder er steuert.", panne: "Die Ärztin oder der Arzt operiert selbst: Sie oder er muss das immer können." },
+  { id: "mars", name: "Mars-Rover", desc: "Erkundet den Planeten Mars", col: "parfois", why: "Er wird meist von der Erde aus gesteuert, findet aber manchmal allein seinen Weg zwischen den Felsen.",
+    del: "place", delWhy: "Er geht an unserer Stelle dorthin, wo Menschen nicht hinkönnen.", panne: "Niemand kann hinfahren und ihn reparieren: Die Mission ist zu Ende." },
+  { id: "aspirateur", name: "Saugroboter", desc: "Putzt die Böden deiner Wohnung", col: "parfois", why: "Die einfachsten folgen Regeln; andere erkennen Hindernisse und merken sich den Grundriss der Wohnung.",
+    del: "place", delWhy: "Er putzt an unserer Stelle, auch wenn niemand da ist.", panne: "Man nimmt wieder den Staubsauger oder den Besen." },
+  { id: "traducteur", name: "Übersetzer", desc: "Übersetzt automatisch in jede beliebige Sprache", col: "ia", why: "Er wurde mit Millionen von übersetzten Texten trainiert.",
+    del: "aide", delWhy: "Er hilft uns, einander zu verstehen; wir können die Sprache trotzdem noch lernen.", panne: "Man macht Gesten, schaut im Wörterbuch nach, fragt jemanden, der beide Sprachen spricht." },
+  { id: "voiture", name: "Selbstfahrendes Auto", desc: "Plant deine Routen, parkt ohne Hilfe oder hilft beim Fahren", col: "parfois", why: "Ein Auto fährt ohne KI. Die KI fügt die Hilfe beim Parkieren und Fahren hinzu: Sie erkennt die Strasse, die Schilder und die Fussgängerinnen und Fussgänger.",
+    del: "aide", delWhy: "Es hilft der Fahrerin oder dem Fahrer, die aufmerksam bleiben müssen.", panne: "Man fährt selbst und liest die Schilder." },
+  { id: "drone", name: "Drohne", desc: "Überwacht ein Gebiet oder sucht vermisste Menschen", col: "ia", why: "Sie erkennt Personen auf ihren Bildern.",
+    del: "aide", delWhy: "Sie hilft den Rettungskräften, schneller zu suchen; retten müssen sie die Menschen selbst.", panne: "Die Rettungskräfte suchen zu Fuss oder mit dem Helikopter, langsamer." },
+  { id: "recommandations", name: "Empfehlung", desc: "Empfiehlt Videos zum Anschauen", col: "ia", why: "Sie hat gelernt, was du schaust, und schlägt ähnliche Videos vor.",
+    del: "place", delWhy: "Sie wählt an unserer Stelle aus, was wir schauen.", panne: "Man sucht selbst, was man schauen will … oder macht etwas anderes!" },
+  { id: "educatif", name: "Lernroboter", desc: "Lässt Kinder Robotik lernen", col: "ohne", why: "Er macht genau, was das Kind programmiert hat.",
+    del: "aide", delWhy: "Er hilft beim Lernen: Das Kind schreibt das Programm.", panne: "Man programmiert auf Papier, oder ein anderes Kind spielt den Roboter." },
+  { id: "calculatrice", name: "Taschenrechner", desc: "Kann komplizierte Rechnungen ausführen", col: "ohne", why: "Er wendet Rechenregeln an, die im Voraus geschrieben wurden: 2 + 2 gibt immer 4.",
+    del: "aide", delWhy: "Er rechnet, aber wir wissen, welche Rechnung nötig ist.", panne: "Man rechnet von Hand oder im Kopf: Das ist langsamer, aber man kann es noch." },
+  { id: "discussion", name: "Chatbot", desc: "Kann sich über jedes beliebige Thema unterhalten", col: "ia", why: "Er bildet seine Sätze aus Milliarden von Textbeispielen.",
+    del: "place", delWhy: "Er kann ein echtes Gespräch mit jemandem ersetzen.", panne: "Man spricht mit echten Menschen, sucht in Büchern." },
+  { id: "metro", name: "U-Bahn", desc: "Fährt auf Schienen nach Fahrplan", col: "ohne", why: "Sie folgt ihren Schienen und ihrem Fahrplan: oft automatisch, aber ohne KI.",
+    del: "place", delWhy: "Sie fährt uns: Wir müssen nichts lenken.", panne: "Man nimmt den Bus oder das Velo, geht zu Fuss … oder wartet." },
+  { id: "gps", name: "GPS", desc: "Plant die Strecke, um ans Ziel zu kommen", col: "parfois", why: "Den kürzesten Weg berechnen folgt einer Regel. Staus aus den Fahrten vieler Menschen vorhersagen, das ist KI.",
+    del: "aide", delWhy: "Es zeigt uns den Weg; wir wählen, wohin wir gehen.", panne: "Man liest eine Karte, folgt den Schildern, fragt nach dem Weg." },
+  { id: "usine", name: "Industrieroboter", desc: "Trägt schwere Pakete und bringt sie an den richtigen Ort", col: "ohne", why: "Er wiederholt die Bewegungen, die man ihm programmiert hat.",
+    del: "place", delWhy: "Er trägt die schweren Lasten anstelle der Arbeiterinnen und Arbeiter.", panne: "Menschen tragen die Pakete: Das ist langsamer und anstrengender." },
+  { id: "enceinte", name: "Smarter Lautsprecher", desc: "Kann ein Gespräch führen oder andere Geräte steuern", col: "ia", why: "Er erkennt deine Stimme und was du verlangst.",
+    del: "place", delWhy: "Er macht Dinge an unserer Stelle: Musik einschalten, Licht …", panne: "Man schaltet Musik oder Licht selbst ein." },
+  { id: "visage", name: "Gesichtserkennung", desc: "Entsperrt das Handy, wenn es dein Gesicht erkennt", col: "ia", why: "Sie erkennt ein Gesicht.",
+    del: "aide", delWhy: "Sie hilft uns, das Handy schneller zu entsperren.", panne: "Man tippt einen Code ein." },
+  { id: "feux", name: "Ampeln", desc: "Ändert die Grünphase, damit alle besser vorwärtskommen", col: "parfois", why: "Eine einfache Zeitschaltung, oder Ampeln, die sich dem Verkehr anpassen, den sie beobachten.",
+    del: "place", delWhy: "Sie regeln an unserer Stelle, wie lange es grün ist.", panne: "Eine Polizistin oder ein Polizist regelt den Verkehr, oder alle passen sehr gut auf." },
+  { id: "chauffage", name: "Intelligente Heizung", desc: "Regelt die Heizung selbst, damit es warm ist, ohne Energie zu verschwenden", col: "parfois", why: "Ein Thermostat folgt einer Regel; eine «intelligente» Heizung lernt deine Gewohnheiten.",
+    del: "place", delWhy: "Sie regelt die Temperatur an unserer Stelle: Wir müssen nicht mehr daran denken.", panne: "Man stellt die Heizung selbst ein … oder zieht einen Pullover an." },
+  { id: "serveur", name: "Serviceroboter", desc: "Kann Essen bringen und Bestellungen aufnehmen", col: "parfois", why: "Er folgt einer Strecke; manche erkennen auch Bestellungen, die laut gesagt werden.",
+    del: "place", delWhy: "Er bringt das Essen anstelle einer Kellnerin oder eines Kellners.", panne: "Kellnerinnen und Kellner bringen das Essen, wie immer." },
+  { id: "tri", name: "Abfallsortierung", desc: "Erkennt Glas, Metall, Papier und Plastik und sortiert sie", col: "ia", why: "Sie erkennt die Materialien auf Bildern.",
+    del: "place", delWhy: "Sie sortiert den Abfall an unserer Stelle.", panne: "Menschen sortieren von Hand: Das ist langsamer und mühsamer." },
+  { id: "diagnostic", name: "Doktor-Helfer", desc: "Erkennt, was auf Bildern, Analysen und Röntgenbildern auffällig ist", col: "ia", why: "Sie erkennt auf medizinischen Bildern, was auffällig ist.",
+    del: "aide", delWhy: "Sie hilft der Ärztin oder dem Arzt, die das letzte Wort behalten.", panne: "Die Ärztin oder der Arzt schaut die Bilder selbst an: Das dauert länger, aber sie oder er kann es." },
+  { id: "chanteuse", name: "KI-Sängerin", desc: "Erzeugt eine Stimme und Musik", col: "ia", why: "Sie erzeugt eine Stimme und Musik, die nie aufgenommen wurden.",
+    del: "place", delWhy: "Sie singt anstelle einer echten Sängerin.", panne: "Man hört echten Musikerinnen und Musikern zu … oder singt selbst!" },
+  { id: "filtres", name: "Fotofilter", desc: "Kann ein Foto verändern, damit es anders aussieht", col: "parfois", why: "Eine einfache Farbänderung, oder ein Gesicht, das von der KI verwandelt wird.",
+    del: "place", delWhy: "Sie verändern das Foto an unserer Stelle, mit einem Klick.", panne: "Man lässt das Foto, wie es ist, oder bearbeitet es selbst." },
+  { id: "cameras", name: "Überwachungskameras", desc: "Erkennt Gesichter, Unfälle, Brände …", col: "parfois", why: "Manche zeichnen nur auf; andere erkennen Gesichter oder Unfälle.",
+    del: "place", delWhy: "Sie überwachen an unserer Stelle, Tag und Nacht.", panne: "Menschen überwachen … oder man sieht nicht, was passiert." }
+];
+
+/* Étape 1 : les cartes d'un groupe, et l'ordre dans lequel leurs légendes sont lues au tableau */
+const GROUP_CARDS = ["aspirateur", "traducteur", "calculatrice", "chauffage"];
+const LEGEND_ORDER = ["traducteur", "calculatrice", "chauffage", "aspirateur"];
+const S1_LABELS = { legend: "Die Legende an der Wandtafel", group: "Die Karten deiner Gruppe", board: "An der Wandtafel", left: n => `noch ${n}` };
+const SAY1 = {
+  pick: { now: "Wie eine Gruppe: Lies die Legende und klick dann auf die passende Karte.", say: "«Welche Gruppe hat die Maschine, die das macht? Kommt und hängt sie auf.»" },
+  wrong: "Diese Maschine macht etwas anderes. Lies die Legende nochmals.",
+  next: name => `Ja: ${name}. Die nächste Legende steht an der Wandtafel.`,
+  end: { now: "Die vier Karten hängen mit ihrer Legende an der Wandtafel.", say: "«Wozu dient diese Maschine? Habt ihr sie schon gesehen?»" }
+};
+
+/* Étape 2 : les 4 cartes du groupe, à ranger dans les colonnes */
+const S2_LABELS = { hints: "Die Hinweise an der Wandtafel", todo: "Zum Ordnen", yours: "Deine Wahl", ours: "Unser Vorschlag", same: "OK" };
+const SAY2 = {
+  pick: { now: "Klick auf eine Karte und dann auf die Spalte, in die deine Klasse sie legen würde.", say: "«In welche Spalte legt ihr sie? Warum?»" },
+  col: "Klick jetzt auf eine Spalte.",
+  placed: { now: "Die Karte hängt an der Wandtafel. Wenn die Klasse nicht einverstanden ist, besprecht ihr es mit den Hinweisen.", say: "«Wer ist nicht einverstanden? Welcher Hinweis hilft euch?»" },
+  end: { now: "Die vier Karten sind geordnet. Frag bei einer «manchmal»-Karte, was die KI hinzufügt.", say: "«Was macht die Heizung ohne KI? Was fügt die KI hinzu?»" }
+};
+
+/* Étape 3 : les questions, sur une carte du tableau (toutes les cartes y sont) */
+const S3_LABELS = { wall: "Die Wandtafel: Klick auf eine Karte", q1: "Hilft sie uns, oder macht sie es an unserer Stelle?", q2: "Und wenn sie kaputtginge, was würden wir tun?",
+  del: { aide: "Sie hilft uns", place: "Sie macht es an unserer Stelle" }, empty: "Wähl eine Karte an der Wandtafel.", count: (n, k) => `${n} / ${k} Karten besprochen` };
+const S3_NEED = 2;   // cartes discutées (les deux questions ouvertes) pour finir l'étape
+const SAY3 = {
+  pick: { now: "Klick auf eine Karte an der Wandtafel und stell dann die zwei Fragen, der Reihe nach.", say: "«Hilft sie uns, oder macht sie es an unserer Stelle? Und wenn sie kaputtginge, was würden wir tun?»" },
+  more: "Öffne auch die andere Frage.",
+  again: "Wähl eine andere Karte an der Wandtafel.",
+  end: { now: "Die Kinder sehen, dass es fast immer auch ohne die Maschine geht: langsamer, von Hand, mit jemandem.", say: "«Was könnten wir nicht mehr, wenn wir alles den Maschinen überlassen würden?»" }
+};
+
+/* Étape 4 : choisir 3 machines */
+const S4_LABELS = { wall: "Klick auf 3 Maschinen", mine: "Die Wahl der Gruppe", slot: "…", say: "Die Gruppe sagt in einem Satz:", because: "Für uns ist am nützlichsten … weil …" };
+const SAY4 = {
+  pick: { now: "Wie eine Gruppe: Wähl 3 Maschinen, die nützlichsten für dich und für die anderen.", say: "«Wählt die 3 Situationen, die für euch und für die anderen am nützlichsten sind. Sagt, warum.»" },
+  end: { now: "Jede Gruppe stellt ihre Wahl in einem Satz vor. Es gibt nicht nur eine richtige Antwort: Wichtig ist die Begründung.", say: "«Für uns ist am nützlichsten … weil …»" }
+};
+
+/* Étape 5 : la trace écrite (les 3 phrases du guide). q = la question à poser ; a = la ligne à écrire ; show = les cartes montrées à côté */
+const TRACE_LABEL = "Der Hefteintrag";
+const TRACE = [
+  { show: ["calculatrice", "metro"], q: "«Haben alle Maschinen eine KI?»", a: "Nicht alle Maschinen haben&nbsp;<b>KI</b>, zum Beispiel der Taschenrechner: Er <b>folgt einer Regel</b>." },
+  { show: ["traducteur", "recommandations"], q: "«Wo versteckt sich die KI, ohne dass wir sie sehen?»", a: "KI ist oft <b>unsichtbar</b> : Wir sehen sie nicht im Übersetzer oder in den Videos, die uns empfohlen werden." },
+  { show: ["chauffage", "aspirateur"], q: "«Was fügt die KI der Heizung hinzu?»", a: "Manchmal <b>fügt die KI eine zusätzliche Funktion hinzu</b> : Die intelligente Heizung lernt unsere Gewohnheiten." }
+];
+const SAY5 = {
+  line: n => ({ now: `Stell die Frage, hör dir die Antworten an und schreib dann Zeile ${n} an die Wandtafel.` }),
+  end: { now: "Der Hefteintrag ist vollständig: Die Kinder schreiben ihn in ihr Heft ab.", say: "«Heute habt ihr gesucht, wo sich die KI versteckt und was sie für uns tut.»" }
+};
+
+/* ---------- La fin : les 3 lignes à retenir ---------- */
+const END_TITLE = "Deine Lektion ist bereit.";
+const TAKEAWAY = [
+  "Nicht alle Maschinen sind KIs: Viele folgen einer Regel, die im Voraus geschrieben wurde. Von KI spricht man, wenn die Maschine mit Beispielen trainiert wurde: Sie erkennt, sagt voraus, empfiehlt oder erzeugt.",
+  "Viele KIs sind unsichtbar, und viele sind für eine bestimmte Aufgabe trainiert.",
+  "Eine Maschine kann uns helfen oder es an unserer Stelle machen. Überlassen hat seinen Preis: Der Mensch entscheidet, was er abgibt und was er behält."
+];
+const INTRO = "";
+const LINKS = [];
+
+/* ---------- Le cadre H2 (26 nov. 2026) : les écrans regroupés comme dans La Machine à Histoires (module 2).
+   ? Pourquoi (le récit, les notions) · Avant la séance (le matériel, le plan) · les 5 étapes · ✓ Fin (la séance sur une feuille).
+   Les textes ci-dessus restent ceux de l'activité ; seuls ces libellés sont nouveaux (✎ brouillons de Claude, repris du module 2).
+   Plus affichés dans le cadre H2 : WHERE, CLASSE_LABEL, SAY_LABEL, ME_TITLE, ME_INTRO, ME_TABS, ME_SHORT, PLAN_TITLE, BTN.prev/next/plan/close, SHORT_BTN. ---------- */
+const SCREEN_LABELS = { why: "Warum", prep: "Vor der Lektion", end: "Ende" };          //
+const WHY_Q = "Bevor wir beginnen, meine Geschichte.";                                       // ? Pourquoi : la grande ligne de Léo ; son récit (TALE) suit
+const WHY_NEXT = "Vor der Lektion";                                                      // le bouton vert
+const PREP_NEXT = "Schritt 1 starten";                                                 // (✎ Avant la séance : Léo dit BEFORE_TITLE, puis BEFORE_NOTE)
+const BACK_LABEL = "Zurück zu Schritt";                                                   //
+const BACK_PREP = "Zurück";                                                              //
+/* dans les cartes « Pour toi » (27 nov. 2026) : une idée, une simplification à la fois */
+const NEXT_IDEA = (i, n) => `Nächste Idee (${i} von ${n})`;
+const NEXT_CARD = (i, n) => `Nächste Vereinfachung (${i} von ${n})`;
+/* 27 nov. 2026, comme dans le module 2 (Parcours d’une requête) : les cartes « Pour toi » à droite du jeu, la barre du haut,
+   la flèche de retour. Avant : les boutons « Demande à Léo » dans sa bulle (ME_CHIPS, ASK_LEAD, SHORT_CHIP), dans old/index-avant-cartes.html. */
+const CONSIGNE_LABEL = "Auftrag";   // 27 nov. 2026 : une seule étiquette partout ; avant : « À dire à ta classe »
+const NOTICE_LABEL = "Auftrag";     // sur l'écran d'étape
+const CARDS_HEAD = "Für dich", CARD_CO = "KI verstehen", CARD_PE = "Für den Unterricht", CARD_CLOSE = "Schliessen";   //
+const PE_THINK = "Die Kinder denken", PE_WORDS = "Die Wörter";                                //
+const WHY_STEP = "Warum dieser Schritt";                                                    //
+const STEP_OF = (n, of) => `Schritt ${n} von ${of}`;                                           // dans la barre du haut
+const PLAN_BTN = "Der Lektionsplan", PLAN_GROUPS = ["Vor der Lektion", "In der Klasse", "Danach"], PLAN_ITEMS = { why: "Warum diese Aktivität", prep: "Vorbereiten" };   // le menu « Le plan »
+const PLAN_HEAD = "Der Plan", PREP_HEAD = "Vorzubereiten";                                       // sur « Avant la séance »
+const BACK_STEP = "Zurück", BACK_SCREEN = "Vorheriger Bildschirm";                      // la petite flèche à gauche du bouton vert
+const TO_STEP = (n, title) => `<small>Schritt ${n} ·</small> ${title}`, TO_SHEET = "Deine Lektion ansehen";   // le bouton vert dit ce qui vient
+const NOTION_NEXT = "Nächster Begriff ›";                    // (comme dans La Machine à Histoires)
+const NOTION_COUNT = (i, n) => `${i} von ${n}`;             //
+const SIMP_BTN = "Was die Aktivität vereinfacht", SIMP_BACK = "Übersicht schliessen";        // Fin
+const BACK_TO_Q = "Zurück zu «Wann einsetzen?»";   // 27 nov. 2026 : le même nom que le lien de retour de la barre du haut (comme dans le module 2) ; avant : « Retour à la question »
+const BACK_URL = "../../play.html?a=Module3/intro-module";              // la page de la question (le site la remplace)
+const SHEET_HEAD = "Deine Lektion";                                                          //
+const SHEET_META = min => `${min}&nbsp;min · 2.⁠–⁠4. Klasse`;                                        //
+const MATERIAL = "Das Material";                                                          //
+const OPEN_STEP = "Schritt nochmals ansehen";                                                      //
+/* ============================================================ */
+
+/* ---------- French typography at display time: ’, and a non-breaking space before : ? ! ; » and after « ---------- */
+const NB = " ";   // espace insécable
+/* German (7 Dec 2026): no space inside « » or before : ; ? ! (the page code has some around placeholders) */
+const deSp = s => String(s).replace(/«(\s|&nbsp;|\u00a0|\u202f)+/g, "«").replace(/(\s|&nbsp;|\u00a0|\u202f)+([»?!:;])/g, "$2");
+const nb = s => document.documentElement.lang === "de" ? deSp(s) : String(s)
+  .replace(/([A-Za-zÀ-ÿŒœ])'(?=[A-Za-zÀ-ÿŒœ])/g, "$1’")
+  .replace(/« /g, "«" + NB).replace(/ ([»?!:;])/g, NB + "$1");
+const $ = s => document.querySelector(s);
+const put = (el, html) => { el.innerHTML = nb(html); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${{ pdf: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>' }[k]}</svg>`;
+
+/* ---------- Learning data (Interaktionsbericht, unchanged) ----------
+     intro_vue          the screens for the teacher seen, e.g. "1 2 3 4" (1 = pourquoi, 2 = les notions, 3 = préparer la séance, 4 = le plan, 5 = ce que l'activité simplifie)
+                        since 26 Nov 2026: 1 and 2 on « ? Pourquoi », 3 and 4 on « Avant la séance », 5 from « ✓ Fin »
+     associations       step 1: the cards clicked, in order (correct = the 4 legends matched without a wrong click)
+     colonne_<carte>    step 2: the column chosen for each card of the group (correct = the column of our proposal)
+     cartes_discutees   step 3: the cards whose two questions were opened
+     plus_utiles        step 4: the 3 machines chosen
+     trace_ecrite       step 5: "3" once the three lines are written
+     pourtoi_ouvert, idees_retournees, simp_retournees: « Pour toi », since 27 Nov 2026 three cards beside the game (simp = « Pour
+                        comprendre l'IA », idees = « Pour enseigner », pourquoi = « Pourquoi cette étape »)
+     notions_ouvertes   « ? Pourquoi »: the notions opened, in order, e.g. "1 3 2" (27 Nov 2026, as in La Machine à Histoires)   NEW
+   Completed when step 5 is done (the trace écrite written). New (26 Nov 2026, as in Modules 1 and 2): lesson_location = the screen. */
+const rec = (id, v, opt) => { scorm.record(id, v, opt); scorm.commit(); };
+
+/* ---------- The cards: a photo and the name (as printed), small on the wall ---------- */
+const card = id => CARDS.find(c => c.id === id);
+const colOf = id => COLUMNS.find(c => c.id === id);
+const pcard = (c, { attr = "", cls = "", legend = false } = {}) => `<button type="button" class="pcard ${cls}" ${attr}><img src="images/c-${c.id}.jpg" alt=""><span class="pn">${c.name}</span>${legend ? `<span class="pd">${c.desc}</span>` : ""}</button>`;
+const dot = col => `<span class="cdot" style="background:${colOf(col).dot}"></span>`;
+function wall(attrName, selected = new Set(), marked = new Set()) {
+  return `<div class="wall">${CARDS.map(c => `<button type="button" class="wcard ${selected.has(c.id) ? "sel" : ""} ${marked.has(c.id) ? "seen" : ""}" ${attrName}="${c.id}" aria-pressed="${selected.has(c.id)}">
+    <img src="images/c-${c.id}.jpg" alt=""><span>${c.name}</span></button>`).join("")}</div>`;
+}
+
+/* ============ Step 1: a legend is read on the board, the group finds its card ============ */
+const S1 = { k: 0, tries: [], msg: null };
+function r1() {
+  const finished = S1.k === LEGEND_ORDER.length, on = finished ? null : card(LEGEND_ORDER[S1.k]);
+  const matched = LEGEND_ORDER.slice(0, S1.k).map(card);
+  board(`<div class="idb">
+    <div class="col1">
+      ${on ? `<p class="blabel">${S1_LABELS.legend}</p><div class="legend"><p class="lt">${on.desc}</p></div>` : ""}
+      <p class="blabel">${S1_LABELS.board}</p>
+      <div class="pairs">${matched.map(c => `<div class="pair"><img src="images/c-${c.id}.jpg" alt=""><div><b>${c.name}</b><span>${c.desc}</span></div></div>`).join("") || `<p class="empty">…</p>`}</div>
+    </div>
+    <div class="col1"><p class="blabel">${S1_LABELS.group}${finished ? "" : ` · ${S1_LABELS.left(LEGEND_ORDER.length - S1.k)}`}</p>
+      <div class="pcards">${GROUP_CARDS.map(id => { const c = card(id), used = LEGEND_ORDER.indexOf(id) < S1.k;
+        return pcard(c, { attr: `data-match="${id}" ${used ? "disabled" : ""}`, cls: used ? "used" : S1.tries.at(-1) === id && S1.msg === SAY1.wrong ? "no" : "" }); }).join("")}</div></div></div>`);
+  if (!finished) return classe({ now: S1.msg || SAY1.pick.now, say: SAY1.pick.say });
+  classe(SAY1.end);
+}
+function s1click(e) {
+  const b = e.target.closest("[data-match]"); if (!b || b.disabled || S1.k >= LEGEND_ORDER.length) return;
+  const id = b.dataset.match, want = LEGEND_ORDER[S1.k];
+  S1.tries.push(id);
+  if (id !== want) { S1.msg = SAY1.wrong; return render(); }
+  S1.k++;
+  S1.msg = S1.k < LEGEND_ORDER.length ? SAY1.next(card(id).name) : null;
+  if (S1.k === LEGEND_ORDER.length) { rec("associations", S1.tries.join(" "), { result: S1.tries.length === LEGEND_ORDER.length ? "correct" : "wrong" }); finishStep(1); }
+  render();
+}
+
+/* ============ Step 2: the three columns and the hints; each card goes into the column the class chooses, then our proposal ============ */
+const S2 = { sel: null, placed: {}, last: null, msg: null };
+function r2() {
+  const left = GROUP_CARDS.filter(id => !S2.placed[id]), finished = !left.length;
+  const last = S2.last && card(S2.last), mine = last && S2.placed[last.id];
+  board(`<div class="hints"><p class="pt">${S2_LABELS.hints}</p><ul>${HINTS.map(h => `<li>${h}</li>`).join("")}</ul></div>
+    <div class="cols3 ${S2.sel ? "picking" : ""}">${COLUMNS.map(col => `<button type="button" class="ccol" data-col="${col.id}" ${S2.sel ? "" : "tabindex=\"-1\""}>
+      <span class="ch">${dot(col.id)}${col.label}</span>
+      <span class="cin">${GROUP_CARDS.filter(id => S2.placed[id] && card(id).col === col.id).map(id => `<span class="mini"><img src="images/c-${id}.jpg" alt=""><span>${card(id).name}</span></span>`).join("")}</span></button>`).join("")}</div>
+    ${last ? `<div class="foundbox prop"><b>${last.name} · ${mine === last.col ? `${S2_LABELS.same}: ${colOf(last.col).label}` : `${S2_LABELS.yours}: ${colOf(mine).label} · ${S2_LABELS.ours}: ${colOf(last.col).label}`}</b>${last.why}</div>` : ""}
+    ${finished ? "" : `<div class="todo2"><p class="blabel">${S2_LABELS.todo}</p><div class="trow">${left.map(id => pcard(card(id), { attr: `data-pick="${id}" aria-pressed="${S2.sel === id}"`, cls: S2.sel === id ? "sel" : "" })).join("")}</div></div>`}`);
+  if (!finished) return classe(S2.last && !S2.sel ? SAY2.placed : { now: S2.msg || SAY2.pick.now, say: SAY2.pick.say });
+  classe(SAY2.end);
+}
+function s2click(e) {
+  const p = e.target.closest("[data-pick]"), c = e.target.closest("[data-col]");
+  if (p) { S2.sel = S2.sel === p.dataset.pick ? null : p.dataset.pick; S2.msg = S2.sel ? SAY2.col : null; return render(); }
+  if (c && S2.sel) {
+    const id = S2.sel, choice = c.dataset.col;
+    S2.placed[id] = choice; S2.last = id; S2.sel = null; S2.msg = null;
+    rec(`colonne_${id}`, choice, { result: choice === card(id).col ? "correct" : "wrong" });
+    if (GROUP_CARDS.every(g => S2.placed[g])) finishStep(2);
+    render();
+  }
+}
+
+/* ============ Step 3: a card of the board, then the two questions in order ============ */
+const S3 = { on: null, open: {}, msg: null };   // open[id] = Set of the questions opened (1, 2)
+const discussed = () => Object.values(S3.open).filter(s => s.size === 2).length;
+function r3() {
+  const c = S3.on && card(S3.on), o = c ? S3.open[c.id] : new Set();
+  const qa = (q, k, ans) => `<div class="qa ${o.has(k) ? "on" : ""}"><button type="button" class="qq" data-q="${k}" aria-expanded="${o.has(k)}">${q}</button>${o.has(k) ? `<div class="qr">${ans}</div>` : ""}</div>`;
+  board(`<div class="idb wide">
+    <div class="col1"><p class="blabel">${S3_LABELS.wall} · ${S3_LABELS.count(discussed(), S3_NEED)}</p>${wall("data-card", new Set(c ? [c.id] : []), new Set(Object.keys(S3.open).filter(k => S3.open[k].size === 2)))}</div>
+    <div class="col1 qcol">${c ? `<div class="qcard"><img src="images/c-${c.id}.jpg" alt=""><div><b>${c.name}</b><span>${c.desc}</span></div></div>
+      ${qa(S3_LABELS.q1, 1, `<b class="tagd ${c.del}">${S3_LABELS.del[c.del]}</b> ${c.delWhy}`)}${qa(S3_LABELS.q2, 2, c.panne)}`
+      : `<p class="empty big">${S3_LABELS.empty}</p>`}</div></div>`);
+  if (discussed() >= S3_NEED && !(c && o.size < 2)) return classe(SAY3.end);
+  classe({ now: S3.msg || SAY3.pick.now, say: SAY3.pick.say });
+}
+function s3click(e) {
+  const w = e.target.closest("[data-card]"), q = e.target.closest("[data-q]");
+  if (w) { S3.on = w.dataset.card; S3.open[S3.on] ||= new Set(); S3.msg = null; return render(); }
+  if (q && S3.on) {
+    S3.open[S3.on].add(+q.dataset.q);
+    const n = discussed();
+    S3.msg = S3.open[S3.on].size < 2 ? SAY3.more : n < S3_NEED ? SAY3.again : null;
+    rec("cartes_discutees", Object.keys(S3.open).filter(k => S3.open[k].size === 2).join(" "));
+    if (n >= S3_NEED) finishStep(3);
+    render();
+  }
+}
+
+/* ============ Step 4: the group chooses the 3 most useful machines ============ */
+const S4 = { chosen: [] };
+function r4() {
+  const full = S4.chosen.length === 3;
+  board(`<div class="idb wide">
+    <div class="col1"><p class="blabel">${S4_LABELS.wall}</p>${wall("data-useful", new Set(S4.chosen))}</div>
+    <div class="col1 qcol"><p class="blabel">${S4_LABELS.mine}</p><ol class="three">${[0, 1, 2].map(k => { const c = S4.chosen[k] && card(S4.chosen[k]);
+      return c ? `<li><img src="images/c-${c.id}.jpg" alt=""><b>${c.name}</b></li>` : `<li class="todo">${S4_LABELS.slot}</li>`; }).join("")}</ol>
+      ${full ? `<div class="foundbox"><b>${S4_LABELS.say}</b>${S4_LABELS.because}</div>` : ""}</div></div>`);
+  classe(full ? SAY4.end : SAY4.pick);
+}
+function s4click(e) {
+  const w = e.target.closest("[data-useful]"); if (!w) return;
+  const id = w.dataset.useful, k = S4.chosen.indexOf(id);
+  if (k >= 0) S4.chosen.splice(k, 1); else if (S4.chosen.length < 3) S4.chosen.push(id); else return;
+  if (S4.chosen.length === 3) { rec("plus_utiles", S4.chosen.join(" ")); finishStep(4); }
+  render();
+}
+
+/* ============ Step 5: the class writes the trace écrite, one line at a time ============ */
+const S5 = { shown: 0, fresh: false };
+function r5() {
+  const k = Math.min(S5.shown, TRACE.length - 1);
+  board(`<div class="tboard"><div class="trace"><p class="pt">${TRACE_LABEL}</p><ol>${TRACE.map((t, j) => j < S5.shown
+    ? `<li class="${S5.fresh && j === S5.shown - 1 ? "new" : ""}">${t.a}</li>` : `<li class="todo">…</li>`).join("")}</ol></div>
+    <div class="tshow" aria-live="polite"><div class="tpair">${TRACE[k].show.map(id => { const c = card(id);
+      return `<figure><img src="images/c-${id}.jpg" alt=""><figcaption>${dot(c.col)}${c.name}</figcaption></figure>`; }).join("")}</div></div></div>`);
+  S5.fresh = false;
+  if (S5.shown < TRACE.length) return classe({ now: SAY5.line(S5.shown + 1).now, say: TRACE[S5.shown].q }, [["write", BTN.write(S5.shown + 1)]]);
+  classe(SAY5.end);
+}
+function writeLine() {
+  if (S5.shown >= TRACE.length) return;
+  S5.shown++; S5.fresh = true;
+  if (S5.shown === TRACE.length) { rec("trace_ecrite", String(S5.shown)); finishStep(5); }
+  render();
+}
+
+/* « Revenir en arrière » (27 Nov 2026, as in Robot dessine 1): before each move in a step, a copy of the step's state; if the
+   move changed it, the copy goes in HIST. The arrow undoes the last move; with nothing to undo, it opens the screen before (on every screen but the first).
+   A wrong answer is not a move. Data already sent stay sent. */
+const STATE = { 1: S1, 2: S2, 3: S3, 4: S4, 5: S5 }, HIST = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+const snap = n => structuredClone(STATE[n]);
+const sig = o => JSON.stringify({ ...o, msg: 0, fresh: 0, tries: 0, sel: 0 }, (k, v) => v instanceof Set ? [...v] : v);
+function tracked(fn) {
+  const n = SCREENS[cur].step; if (!n) return fn();
+  const before = snap(n), b = sig(before);
+  fn();
+  if (SCREENS[cur].step === n && sig(snap(n)) !== b) { HIST[n].push(before); drawBack(); }
+}
+const canUndo = n => !!(n && HIST[n].length);
+function back() {
+  const n = SCREENS[cur].step;
+  if (!canUndo(n)) return go(cur - 1);
+  const o = HIST[n].pop();
+  o.msg = null; if (n === 2) o.sel = null; if (n === 5) o.fresh = false;
+  Object.assign(STATE[n], o); render();
+}
+document.body.insertAdjacentHTML("beforeend", `<button type="button" class="undo" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`);
+$("#back").addEventListener("click", back);
+function drawBack() {
+  const b = $("#back"), n = SCREENS[cur].step, f = document.getElementById("f-next");
+  b.hidden = cur === 0;   // every screen but the first (user, 27 Nov 2026: « allow me to go one step back »)
+  const label = nb(canUndo(n) ? BACK_STEP : BACK_SCREEN); b.title = label; b.setAttribute("aria-label", label);
+  b.style.right = f ? `${Math.round(innerWidth - f.getBoundingClientRect().left + 10)}px` : "";
+}
+addEventListener("resize", drawBack);
+
+
+/* ---------- Screens: ? Pourquoi · Avant la séance · the 5 steps · ✓ Fin (before 26 Nov 2026: 11 screens) ---------- */
+const SCREENS = [{ id: "why" }, { id: "prep" }, ...STEPS.map(s => ({ id: "step", step: s.n })), { id: "end" }];
+const MARKS = { why: "?", prep: "✎", end: "✓" };
+const stepAt = n => 1 + n, LAST = STEPS.length;
+let cur = 0;
+const seen = new Set(), done = new Set(), introSeen = new Set();
+const frame = Frame.init({ guide: "Léo", pose: "leo", now: 1, onStep: k => go(k - 1), look: "champs",
+  steps: SCREENS.map(S => S.step ? { mark: S.step, label: `Schritt ${S.step} · ${STEPS[S.step - 1].min}&nbsp;min` } : { mark: MARKS[S.id], label: SCREEN_LABELS[S.id] }) });
+const { scorm } = frame;
+$("#tutor").insertAdjacentHTML("beforeend", `<div class="cards" id="cards" aria-label="${CARDS_HEAD}" hidden></div>`);
+const BAR = (() => { try { return parent !== window && parent.DEEP_BAR || null; } catch { return null; } })();
+if (BAR) document.body.classList.add("inbar");
+const talk = t => frame.talk({ ...t, say: nb(t.say || ""), more: nb(t.more || ""), keep: (t.keep || []).map(nb), replies: (t.replies || []).map(([l, a, g]) => [nb(l), a, g]) });
+const INTRO_CODE = { intro: 1, notions: 2, prep: 3, plan: 4, simp: 5 };   // the numbers recorded in intro_vue (unchanged)
+const sawIntro = (...ids) => { const before = introSeen.size; ids.forEach(id => introSeen.add(INTRO_CODE[id])); if (introSeen.size > before) rec("intro_vue", [...introSeen].sort().join(" ")); };
+
+const isDone = k => k !== cur && (SCREENS[k].step ? done.has(SCREENS[k].step) : seen.has(k));
+const canNext = () => { const S = SCREENS[cur]; if (S.id === "end") return false; return S.step ? done.has(S.step) : true; };
+function drawSteps() {
+  const state = k => ({ done: isDone(k - 1), can: seen.has(k - 1) || !!SCREENS[k - 1].step });
+  frame.steps(cur + 1, state);
+  if (!BAR) return;
+  const S = SCREENS[cur], total = STEPS.reduce((t, s) => t + s.min, 0);
+  const item = k => { const X = SCREENS[k], st = state(k + 1); return { k, mark: X.step || MARKS[X.id], label: nb(X.step ? STEPS[X.step - 1].title : PLAN_ITEMS[X.id] || SHEET_HEAD), min: X.step ? STEPS[X.step - 1].min : 0, on: k === cur, done: st.done, can: st.can }; };
+  BAR.set({ title: TITLE, label: S.step ? STEP_OF(S.step, LAST) : S.id === "end" ? SHEET_HEAD : SCREEN_LABELS[S.id], min: S.step ? STEPS[S.step - 1].min : 0,
+    of: LAST, filled: S.step || (S.id === "end" ? LAST : 0), planBtn: PLAN_BTN, go: k => go(k),
+    plan: [{ head: PLAN_GROUPS[0], items: [0, 1].map(item) }, { head: PLAN_GROUPS[1], min: total, items: STEPS.map(s => item(stepAt(s.n))) }, { head: PLAN_GROUPS[2], items: [item(SCREENS.length - 1)] }] });
+}
+function go(i) {
+  try { scorm.set("cmi.core.lesson_location", String(i)); scorm.commit(); } catch {}   // the screen, for coming back (as in Modules 1 and 2)
+  closeLb(false);
+  cur = i; seen.add(i); me = null;
+  const S = SCREENS[i];
+  $("#desk").scrollTop = 0;
+  const two = !!S.step || S.id === "prep";   // the step screens and « Avant la séance »: the work on the left, the cards on the right, no guide
+  document.body.classList.toggle("stepmode", two); $("#cards").hidden = !two; $("#desk").classList.toggle("stepdesk", !!S.step);
+  if (S.id === "why") { sawIntro("intro", "notions"); drawWhy(); }
+  else if (S.id === "prep") { sawIntro("prep", "plan"); drawPrep(); }
+  else if (S.id === "end") drawEnd(false);
+  else { drawStepDesk(); render(); }
+  drawSteps(); drawBack();
+}
+function finishStep(n) {
+  if (done.has(n)) return;
+  done.add(n);
+  if (n === LAST && scorm.get("cmi.core.lesson_status") !== "completed") { scorm.set("cmi.core.lesson_status", "completed"); scorm.commit(); }
+  drawSteps();
+}
+
+/* ---------- A step: the board (the game, scaled to the desk), its buttons under it, the Consigne card; Léo says what you do ---------- */
+const BOARD_W = 1176, BOARD_H = 620, BOARD_H_MAX = 980;   // the board's own width; its height follows the desk
+function drawStepDesk() {
+  $("#desk").innerHTML = `<p class="rotate">${nb(ROTATE_MSG)}</p><div class="cons-slot" id="cons-slot"><h2 class="now" id="now"></h2><p class="notice" id="consigne"><b class="lab">${NOTICE_LABEL}</b><span id="consigne-t"></span></p></div><div class="boardwin" id="win"><div class="game" id="game" style="width:${BOARD_W}px;height:${BOARD_H}px"><div class="board" id="board" aria-label="Das Spiel"></div></div></div>
+    <div class="under"><span class="grow"></span><div id="acts" aria-label="Spielaktionen"></div></div>`;
+  fit();
+  // the Consigne card above the board changes height with each step's text: fit the board again (layout brief, 26 Nov 2026)
+  if (window.ResizeObserver) { fitRO?.disconnect(); fitRO = new ResizeObserver(() => fit()); fitRO.observe($("#cons-slot")); }
+}
+var fitRO = null;   // var: drawStepDesk can run before this line (Frame.init calls it)
+function fit() {   // the board keeps its width (scaled to the desk) and takes all the height left on the desk (since 26 Nov 2026: no empty band under it)
+  const win = $("#win"), g = $("#game"); if (!win || !g) return;
+  const phone = innerWidth <= 760;
+  win.style.flex = ""; win.style.height = "";
+  const W = win.clientWidth, s = Math.min(1.6, W / BOARD_W);   // up to 1.6× on big screens (7 Dec 2026: at 1, the board stayed small on a 2560 px screen)
+  const fill = SCREENS[cur].step !== 5;   // UI review, 27 Nov 2026: step 5 is not stretched to the whole height, the trace stays close to its sentence
+  const h = phone || !fill ? BOARD_H : Math.min(BOARD_H_MAX, Math.max(BOARD_H, win.clientHeight / s));
+  const s2 = phone ? s : Math.min(s, win.clientHeight / h);
+  g.style.height = `${h}px`;
+  g.style.transform = `scale(${s2})`;
+  g.style.left = `${Math.max(0, (W - BOARD_W * s2) / 2)}px`;
+  win.style.flex = "none"; win.style.height = `${h * s2}px`;
+}
+addEventListener("resize", fit);
+
+let last = null, me = null;   // the step's current line and buttons; the « Pour toi » card open (null = none)
+const nextLabel = () => { const n = SCREENS[cur].step; return n === LAST ? TO_SHEET : TO_STEP(n + 1, STEPS[n].title); };
+/* one button to go on, bottom-right: while the step is not done it carries the moment's action, when there is exactly one */
+const mainAct = () => { if (canNext()) return null; const p = last.acts.filter(a => (a[2] || "primary") === "primary"); return p.length === 1 ? p[0] : null; };
+function classe(t, acts = []) {
+  last = { t, acts };
+  const m = mainAct();
+  put($("#acts"), acts.filter(a => a !== m).map(([act, label, kind = "primary"]) => `<button type="button" class="chip ${kind === "primary" ? "go" : ""}" data-act="${act}">${label}</button>`).join(""));
+  showStep();
+}
+function showStep() {
+  const { t } = last;
+  put($("#now"), t.now || ""); $("#now").classList.toggle("long", $("#now").textContent.length > 110);
+  $("#consigne").classList.toggle("blank", !t.say); put($("#consigne-t"), t.say || "");
+  const m = mainAct();
+  talk({ pose: "ouvre", say: "", wait: !canNext() && !m ? nextLabel() : "",   // the frame only keeps the way on, greyed out until the step is done
+    replies: canNext() ? [[nextLabel(), () => go(cur + 1), true]] : m ? [[m[1].replace(/\s*›$/, ""), () => tracked(() => ACT[m[0]]()), true]] : [] });
+  drawCards(); fit(); drawBack();
+}
+function board(html) { put($("#board"), html); }
+function render() { const n = SCREENS[cur].step; if (!n) return; [r1, r2, r3, r4, r5][n - 1](); }
+
+/* ---------- « Pour toi »: three cards beside the game, for the whole step (as in Parcours d'une requête, 27 Nov 2026).
+   « Pour comprendre l'IA »: what the game simplifies (SIMP, one at a time), then « Pour aller plus loin ».
+   « Pour enseigner »: what pupils think (one at a time), the question to ask, the words. « Pourquoi cette étape »: HELP[n].why.
+   Closed, a card shows its line (HELP[n].teaser). The learning data keep their names: pourtoi_ouvert (n:simp, n:idees,
+   n:pourquoi), idees_retournees, simp_retournees. ---------- */
+const TAB_KEY = { co: "simp", pe: "idees", why: "pourquoi" };
+const meOpened = [], ideaSeen = new Set(), simpSeen = new Set();
+function openMe(tab) {
+  if (me && me.tab === tab) { me = null; return drawCards(); }
+  const n = SCREENS[cur].step, item = `${n}:${TAB_KEY[tab]}`;
+  if (n && TAB_KEY[tab] && !meOpened.includes(item)) { meOpened.push(item); rec("pourtoi_ouvert", meOpened.join(" ")); }
+  me = { tab, k: 0 }; drawCards();
+}
+const cardHead = (open, k, label, tease) => `<button type="button" class="eh" data-card="${k}" aria-expanded="${open === k}"><span class="el">${label}</span>${open || !tease ? "" : `<span class="et">${tease}</span>`}<span class="ch${open === k ? " x" : ""}" aria-hidden="true">${open === k ? CARD_CLOSE : "›"}</span></button>`;
+const cardCls = (open, k) => open === k ? " open" : open ? " shut" : "";
+/* « Pour toi »: a carousel inside a card (user, 27 Nov 2026: the pupils' ideas were « mixed in one card »; « maybe as a carousel
+   in the card? »; « the card shouldn't change dimension and the points should be below the idea »). All the slides lie in the
+   same place and only the current one shows, so the card keeps the height of the longest; ‹ • • • › under the slide. What is for
+   the whole step (« Demande », « Les mots », « Pour aller plus loin ») comes after the carousel. Styles in shared/frame.css. */
+const IDEA_PREV = "Vorherige Idee", IDEA_NEXT = "Nächste Idee";                          // the arrows, read aloud
+const SIMP_PREV = "Vorherige Vereinfachung", SIMP_NEXT = "Nächste Vereinfachung";      //
+const carousel = (head, slides, k, prev, next, [lp, ln]) => `<div class="car">${head ? `<h4>${head}</h4>` : ""}<div class="slides">${slides.map((s, j) =>
+  `<div class="slide${j === k ? "" : " off"}"${j === k ? "" : ' aria-hidden="true"'}>${s}</div>`).join("")}</div>${slides.length < 2 ? "" : `<div class="carnav">
+  <button type="button" data-card="${prev}" aria-label="${lp}" title="${lp}"${k === 0 ? " disabled" : ""}>‹</button><span class="dots" aria-label="${k + 1} von ${slides.length}">${slides.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</span><button type="button" data-card="${next}" aria-label="${ln}" title="${ln}"${k === slides.length - 1 ? " disabled" : ""}>›</button></div>`}</div>`;
+const ideaSlide = d => `<p class="q">${d.idea}</p>${d.because ? `<p><b>${ME_LBL.because}:</b> ${d.because}</p>` : ""}<p><b>${ME_LBL.fact}:</b> ${d.fact}</p>`;
+const simpSlide = r => `<h4>${ME_LBL.inGame}</h4><p class="q">${r.game}</p><p><b>${ME_LBL.ai}:</b> ${r.ai}</p>${r.risk ? `<p><b>${ME_LBL.risk}:</b> ${r.risk}</p>` : ""}`;
+function drawCards() {
+  if (SCREENS[cur].id === "prep") return drawPrepCards();
+  const n = SCREENS[cur].step; if (!n) return;
+  const h = HELP[n - 1], open = me ? me.tab : "", rows = SIMP.filter(x => x.at.includes(n)), tz = h.teaser || {};
+  let co = "";
+  if (rows.length || h.more) {
+    let body = "";
+    if (open === "co") {
+      const k = Math.min(me.k, Math.max(0, rows.length - 1)), r = rows[k], lastRow = k >= rows.length - 1;
+      if (r && !simpSeen.has(`${n}:${k}`)) { simpSeen.add(`${n}:${k}`); rec("simp_retournees", [...simpSeen].join(" ")); }
+      body = `${rows.length ? carousel("", rows.map(simpSlide), k, "prev", "next", [SIMP_PREV, SIMP_NEXT]) : ""}${h.more ? `<h4>${ME_LBL.more}</h4><p>${h.more}</p>` : ""}`;   // the simplifications as a carousel; « Pour aller plus loin » under it
+    }
+    co = `<article class="ec co${cardCls(open, "co")}">${cardHead(open, "co", CARD_CO, tz.simp || "")}${body ? `<div class="eb">${body}</div>` : ""}</article>`;
+  }
+  let peBody = "";
+  if (open === "pe") {
+    const k = Math.min(me.k, h.ideas.length - 1), d = h.ideas[k];
+    if (!ideaSeen.has(`${n}:${k}`)) { ideaSeen.add(`${n}:${k}`); rec("idees_retournees", [...ideaSeen].join(" ")); }
+    peBody = `${carousel(PE_THINK, h.ideas.map(ideaSlide), k, "prev", "next", [IDEA_PREV, IDEA_NEXT])}
+      <h4>${ME_LBL.ask}</h4><p>${h.ask}</p><h4>${PE_WORDS}</h4><p><b>${ME_LBL.useT}:</b> ${h.use}</p><p><b>${ME_LBL.avoidT}:</b> ${h.avoid}</p>`;
+  }
+  const pe = `<article class="ec pe${cardCls(open, "pe")}">${cardHead(open, "pe", CARD_PE, `${PE_THINK}: ${h.ideas[0].idea}`)}${peBody ? `<div class="eb">${peBody}</div>` : ""}</article>`;
+  const whyCard = `<article class="ec pl${cardCls(open, "why")}">${cardHead(open, "why", WHY_STEP, "")}${open === "why" ? `<div class="eb"><p>${h.why}</p></div>` : ""}</article>`;
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>${co}${pe}${whyCard}`);
+}
+function drawPrepCards() {
+  const open = me ? me.tab : "";
+  const card = (k, kind, label, tease, body) => `<article class="ec ${kind}${cardCls(open, k)}">${cardHead(open, k, label, tease)}${open === k ? `<div class="eb">${body()}</div>` : ""}</article>`;
+  put($("#cards"), `<p class="chead">${CARDS_HEAD}</p>
+    ${card("plan", "pe", PLAN_HEAD, PLAN_SUB, () => `<p>${PLAN_SUB}</p>${STEPS.map(x => `<h4>${x.n} · ${x.title} <small>${x.min}&nbsp;min${x.ess ? "" : ` · ${TAGS.short}`}${done.has(x.n) ? ` · ${DONE_MARK}` : ""}</small></h4><p>${x.found}</p>`).join("")}`)}
+    ${card("short", "pe", SHORT_TITLE, "", () => `${SHORT.map(([t, d]) => `<p><b>${t}</b>&nbsp;: ${d}</p>`).join("")}<p>${SHORT_KEEP}</p><p>${LONG}</p>`)}
+    ${card("words", "co", WORDS_TITLE, "", () => `<p><b>${ME_LBL.useT}:</b> ${WORDS_USE}</p><p><b>${ME_LBL.avoidT}:</b> ${WORDS_AVOID}</p><p><b>${LINK_LABEL}:</b> ${LINK_TEXT}</p>`)}`);
+}
+$("#cards").addEventListener("click", e => {
+  const b = e.target.closest("[data-card]"); if (!b) return;
+  if (b.dataset.card === "next") { me.k++; return drawCards(); }
+  if (b.dataset.card === "prev") { me.k = Math.max(0, me.k - 1); return drawCards(); }
+  openMe(b.dataset.card);
+});
+
+/* ============ ? Pourquoi · Avant la séance · ✓ Fin ============ */
+/* The notions, one open at a time (27 Nov 2026, as in La Machine à Histoires): the titles on the left, the open notion as a sheet
+   on the right, its examples inside it. The texts are unchanged. notions_ouvertes: the notions opened, e.g. "1 3 2". */
+let nAt = 0; const nSeen = [1];
+function drawNotions(focus = false) {
+  const sheet = (c, k) => { const on = k === nAt;
+    return `<article class="nopen paper${on ? "" : " off"}" role="tabpanel" aria-labelledby="ntab-${k}"${on ? "" : ' aria-hidden="true" inert'}><span class="ncount">${NOTION_COUNT(k + 1, NOTIONS.length)}</span><h3>${c.term}</h3><p class="ndef">${c.def}</p>
+      ${c.yes ? `<div class="exs"><div class="ex yes"><b>${c.yes[0]}</b>${c.yes[1]}</div><div class="ex no"><b>${c.no[0]}</b>${c.no[1]}</div></div>` : ""}
+      ${k < NOTIONS.length - 1 ? `<button type="button" class="nnext" data-notion="${k + 1}">${NOTION_NEXT}</button>` : ""}</article>`; };
+  put($("#desk"), `<h2 class="dt">${NOTIONS_TITLE}</h2>
+    <div class="nsplit"><div class="ntabs" role="tablist" aria-label="${esc(NOTIONS_TITLE)}">${NOTIONS.map((x, k) =>
+      `<button type="button" class="ntab" role="tab" id="ntab-${k}" aria-selected="${k === nAt}" data-notion="${k}"><span class="nn" aria-hidden="true">${k + 1}</span><b>${x.term}</b></button>`).join("")}</div>
+    <div class="nstack">${NOTIONS.map(sheet).join("")}</div></div>
+    <p class="after">${NOTIONS_AFTER}</p>`);
+  if (focus) $(`#ntab-${nAt}`).focus({ preventScroll: true });
+}
+function openNotion(k) {
+  nAt = k;
+  if (!nSeen.includes(k + 1)) { nSeen.push(k + 1); rec("notions_ouvertes", nSeen.join(" ")); }
+  drawNotions(true);
+}
+function drawWhy() {
+  drawNotions();
+  const tale = () => talk({ pose: "ouvre", say: WHY_Q, more: `${TALE_DRAFT ? `<p><b>${TALE_DRAFT}</b></p>` : ""}${TALE.map(p => `<p>${p}</p>`).join("")}`,
+    replies: [[WHY_NEXT, () => go(1), true], [IDEA_LABEL, () => talk({ pose: "pense", say: IDEA_LABEL, more: IDEA, replies: [[BACK_PREP, tale]] })]] });
+  tale();
+}
+function drawPrep() {
+  /* « Avant la séance » like a step screen (27 Nov 2026, as in Parcours d'une requête): left, what to print, the cards, the PDFs
+     and the sentence that opens the lesson; right, « Pour toi »: the plan, the short lesson, the words. No guide. */
+  put($("#desk"), `<div class="cons-slot"><h2 class="now">${BEFORE_TITLE}</h2></div>
+    <div class="prep">
+      <div class="mat"><h3 class="ph">${PREP_HEAD}</h3><ul>${BEFORE_MAT.map(([b, t]) => `<li><b>${b}</b>&nbsp;: ${t}</li>`).join("")}</ul><p class="pnote">${BEFORE_NOTE}</p></div>
+      <div class="side">
+        <button type="button" class="thumb paper" data-act="sheet"><img src="${CARDS_IMG}" alt="">${BTN.sheetShort}</button>
+        <div class="pdfs"><a class="tool" href="${CARDS_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.sheetPdf}</a><a class="tool" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></div>
+      </div></div>
+    <p class="notice pstart"><b class="lab">${CONSIGNE_LABEL}</b>${BEFORE_SAY}</p>`);
+  talk({ pose: "ouvre", say: "", replies: [[PREP_NEXT, () => go(stepAt(1)), true]] });
+  drawPrepCards();
+}
+function drawEnd(table) {
+  if (table) {
+    sawIntro("simp");
+    put($("#desk"), `<h2 class="dt">${SIMP_TITLE}</h2><div class="scroll"><table class="simp"><thead><tr><th>${SIMP_HEAD[0]}</th><th>${SIMP_HEAD[1]}</th><th class="ai">${SIMP_HEAD[2]}</th></tr></thead>
+      <tbody>${SIMP.map(s => `<tr><td>${s.game}<span class="st">${s.step}</span></td><td>${s.why}</td><td class="ai">${s.ai}</td></tr>`).join("")}</tbody></table></div><p class="after">${SIMP_AFTER}</p>`);
+  } else {
+    const SAYS = { 1: SAY1.pick.say, 2: SAY2.pick.say, 3: SAY3.pick.say, 4: SAY4.pick.say, 5: TRACE[0].q };   // each step's first line to the class
+    const total = STEPS.reduce((t, s) => t + s.min, 0);
+    put($("#desk"), `<article class="lesson paper">
+      <header class="ls-head"><h2>${SHEET_HEAD}</h2><span>${SHEET_META(total)}</span></header>
+      <ol class="ls-steps">${STEPS.map(s => `<li><button type="button" class="ls-step ${done.has(s.n) ? "done" : ""}" data-goto="${stepAt(s.n)}" title="${OPEN_STEP}">
+        <i>${done.has(s.n) ? "✓" : s.n}</i><span class="ls-body"><b>${s.title}</b><small>${s.min}&nbsp;min</small><span class="ls-found">${s.found}</span>
+        ${SAYS[s.n] ? `<span class="ls-say"><em>${CONSIGNE_LABEL}</em> ${SAYS[s.n]}</span>` : ""}</span></button></li>`).join("")}</ol>
+      <aside class="ls-mat"><h3>${MATERIAL}</h3>
+        <button type="button" class="ls-sheet" data-act="sheet"><img src="${CARDS_IMG}" alt="">${BTN.sheet}</button>
+        <a class="tool" href="${CARDS_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.sheetPdf}</a><a class="tool" href="${GUIDE_PDF}" target="_blank" rel="noopener">${icon("pdf")}${BTN.guide}</a></aside>
+    </article>`);
+  }
+  talk({ pose: "ouvre", say: END_TITLE, keep: TAKEAWAY.map(t => `<span>${t}</span>`),
+    replies: [[BACK_TO_Q, BACK_URL, true], table ? [SIMP_BACK, () => drawEnd(false)] : [SIMP_BTN, () => drawEnd(true)], [BTN.again, again]] });
+}
+
+/* ---------- The printed cards, large ---------- */
+let lbOpener = null;
+function openLb(btn) { lbOpener = btn || document.activeElement; $("#lb-img").src = CARDS_IMG; $("#lb-img").alt = nb("Die Karten Identif'IA"); $("#lightbox").hidden = false; setTimeout(() => $("#lb-close").focus({ preventScroll: true }), 30); }
+function closeLb(refocus = true) { if ($("#lightbox").hidden) return; $("#lightbox").hidden = true; if (refocus && lbOpener && document.contains(lbOpener)) lbOpener.focus({ preventScroll: true }); }
+
+/* ---------- Clicks ---------- */
+function again() {
+  Object.assign(S1, { k: 0, tries: [], msg: null }); Object.assign(S2, { sel: null, placed: {}, last: null, msg: null });
+  Object.assign(S3, { on: null, open: {}, msg: null }); S4.chosen = []; Object.assign(S5, { shown: 0, fresh: false });
+  done.clear(); seen.clear(); for (const k in HIST) HIST[k].length = 0;
+  nAt = 0;
+  go(0);
+}
+const ACT = { again, sheet: b => openLb(b), write: () => writeLine() };
+$("#desk").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]");
+  if (a && !a.disabled) return tracked(() => ACT[a.dataset.act](a));
+  const nt = e.target.closest("[data-notion]"); if (nt) return openNotion(+nt.dataset.notion);
+  const g = e.target.closest("[data-goto]"); if (g && !g.disabled) return go(+g.dataset.goto);
+  const n = SCREENS[cur].step; if (!n) return;
+  tracked(() => [s1click, s2click, s3click, s4click][n - 1]?.(e));
+});
+$("#lb-close").addEventListener("click", () => closeLb());
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeLb(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+
+/* Coming back: where the teacher was (completed: the last screen), as in Modules 1 and 2 */
+{ const saved = parseInt(scorm.get("cmi.core.lesson_location"), 10), lastScr = SCREENS.length - 1;
+  go(scorm.get("cmi.core.lesson_status") === "completed" ? lastScr : saved >= 0 && saved <= lastScr ? saved : 0); }
+</script>
+<script>
+/* A steadier step screen (4 Dec 2026): the sentence + Consigne slot starts with room for a 2-line sentence and a 3-line Consigne
+   (its label line counted), and only grows within a step (measured after every change) */
+(() => {
+  const desk = document.getElementById("desk"); if (!desk) return;
+  let key = "", max = 0;
+  const hold = () => {
+    const slot = desk.querySelector(":scope > .cons-slot");
+    if (!slot) return;
+    if (innerWidth <= 760 || !desk.classList.contains("stepdesk")) { slot.style.minHeight = ""; key = ""; max = 0; return; }
+    const k = (document.querySelector('[aria-current="step"]') || {}).textContent || "";
+    if (k !== key) {   // a new step: room from the start for a 2-line sentence and a 3-line Consigne, so the first long one does not move the game
+      key = k; slot.style.minHeight = "";
+      const lh = el => { if (!el) return 0; const cs = getComputedStyle(el); return parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3; };
+      const now = slot.querySelector(".now"), con = slot.querySelector(".notice"), m = el => el ? parseFloat(getComputedStyle(el).marginTop) + parseFloat(getComputedStyle(el).marginBottom) : 0;
+      max = Math.ceil(2 * lh(now) + m(now) + 4 * lh(con) + m(con)); slot.style.minHeight = `${max}px`;
+    }
+    const need = [...slot.children].reduce((s, c) => { if (!c.offsetHeight) return s; const cs = getComputedStyle(c); return s + c.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+    if (need > max) { max = Math.ceil(need); slot.style.minHeight = `${max}px`; }
+  };
+  new MutationObserver(hold).observe(desk, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", () => { key = ""; hold(); });
+})();
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>

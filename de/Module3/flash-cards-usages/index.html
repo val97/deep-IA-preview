@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="de" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../../deep-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Karten – Für alles oder für nichts?</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The Module 3 cards in the H2 frame (since 26 Nov 2026; before: old/index-avant-h2.html). Léo introduces them, steps aside
+     on the first move (nothing in the middle), and comes back after « Terminer » with the key points.
+     Kept from the Module 3 version: the pile (one card at a time, turned with the corner, a click or a swipe) and the optional note. */
+  .desk { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: clamp(16px, 2.6vh, 28px); }
+  body:not(.aside) .desk { padding-bottom: 76px; }      /* Léo's way on sits bottom-right */
+  @media (min-width: 1900px) and (min-height: 1000px) { .pile { zoom: 1.3; } } @media (min-width: 2300px) and (min-height: 1300px) { .pile { zoom: 1.6; } }   /* 7 Dec 2026: the card grows as a whole on big screens */
+  .pile { position: relative; flex: 1; min-height: 0; width: min(100%, 600px); max-height: 640px; touch-action: pan-y; }
+  .pile .under { position: absolute; inset: 0; border-radius: 14px; background: #fff; box-shadow: var(--paper-shadow); transform-origin: 50% 100%; }
+  .pile .under.u1 { transform: translateY(10px) scaleX(.955); }
+  .pile .under.u2 { transform: translateY(20px) scaleX(.91); background: #F3F3F0; }
+  #slot { position: absolute; inset: 0; }
+  .card { position: absolute; inset: 0; perspective: 2200px; }
+  .card .inner { position: relative; width: 100%; height: 100%; transition: transform .6s var(--ease); transform-style: preserve-3d; cursor: pointer; }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          display: flex; flex-direction: column; box-shadow: var(--paper-shadow); transition: box-shadow .25s; }
+  .inner:hover .face { box-shadow: 0 10px 26px rgba(11, 81, 77, .18); }
+  .front { background: #fff; }
+  .back { background: var(--g-tint); transform: rotateY(180deg); padding: clamp(18px, 3vh, 32px) clamp(18px, 2.4vw, 34px) 84px; font-size: 19px; line-height: 1.45; }
+  .card.arrive { animation: arrive .45s ease-out both; }
+  .card.leave { animation: leave .45s ease-in both; }
+  .card.leave-back { animation: leave-back .45s ease-in both; }
+  @keyframes arrive { from { transform: translateY(14px) scale(.96); } }
+  @keyframes leave { to { transform: translateX(80%) rotate(8deg); opacity: 0; } }
+  @keyframes leave-back { to { transform: translateX(-80%) rotate(-8deg); opacity: 0; } }
+  /* front: the pictogram (in deep green), the name, the question, the optional note */
+  .band { flex: none; height: clamp(110px, 22%, 190px); background: var(--g-tint); display: grid; place-items: center; }
+  .pic { width: clamp(64px, 12vh, 116px); aspect-ratio: 1; background: var(--g-deep); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .txt { flex: 1; display: flex; flex-direction: column; padding: clamp(14px, 2.6vh, 26px) clamp(18px, 2.4vw, 34px) 20px; min-height: 0; }
+  .front .name { font-size: clamp(1.2rem, 3vh, 1.6rem); font-weight: 800; line-height: 1.15; color: var(--g-deep); }
+  .front .ask { margin: 10px 0 0; font-size: clamp(1.05rem, 2.6vh, 1.35rem); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+  .note { margin-top: auto; margin-right: 70px; cursor: auto; }
+  .note-open { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--violet); font: 600 15px Inter, sans-serif; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .note-open span { font-weight: 400; color: var(--soft); }
+  .note-open:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .note-open svg { width: 18px; height: 18px; }
+  .note[data-open="0"] label, .note[data-open="0"] textarea, .note[data-open="1"] .note-open { display: none; }
+  .note label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--g-deep); }
+  .note label span { font-weight: 400; color: var(--soft); }
+  .note textarea { display: block; width: 100%; height: clamp(64px, 11vh, 96px); resize: none; padding: 8px 12px; border: 1px solid #cfcfcf; border-radius: 8px;
+                   background: var(--page); font: 15px/1.4 Inter, system-ui, sans-serif; color: var(--ink); }
+  .note textarea::placeholder { color: #767676; }
+  /* back: a title, then « Dans la vidéo : … » and what it means; the text size is fitted (19 → 13 px) */
+  .back h3 { margin: 0 0 .6em; font-size: 1.15em; font-weight: 800; color: var(--g-deep); }
+  .back p { margin: 0 0 .7em; } .back p:last-child { margin-bottom: 0; }
+  .back strong { color: var(--g-deep); }
+  .back .vid { background: #fff; border-radius: 8px; padding: 10px 16px; margin-bottom: .8em; font-size: .92em; }
+  .back .vid strong { display: block; font-size: 13px; letter-spacing: .02em; margin-bottom: 2px; }
+  /* turned: a small mark */
+  .seen { position: absolute; left: 16px; top: 16px; display: none; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border-radius: 999px;
+          background: #fff; color: var(--g-deep); font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+  .seen svg { width: 16px; height: 16px; }
+  .card.is-seen .seen { display: inline-flex; }
+  /* the quarter circle in the bottom-right corner */
+  .turn { position: absolute; right: 0; bottom: 0; z-index: 2; width: 66px; height: 66px; border: 0; border-radius: 66px 0 14px 0; background: var(--g-main);
+          color: var(--g-deep); display: grid; place-items: center; padding: 12px 0 0 12px; cursor: pointer; transition: background .2s, color .2s; }
+  .inner:hover .turn { background: var(--g-deep); color: #fff; }
+  .turn:focus-visible { outline-offset: -6px; }
+  .turn svg { width: 24px; height: 24px; }
+  /* under the pile: ‹ n / 6 › what to do; on the last card › becomes « Terminer » */
+  .nav { width: min(100%, 600px); display: flex; align-items: center; gap: 12px; }
+  .arr { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--hair); background: #fff; color: var(--g-deep); display: grid; place-items: center; cursor: pointer; }
+  .arr:disabled { opacity: .35; cursor: default; }
+  .arr.go { background: var(--g-main); border-color: var(--g-main); }
+  .count { font-weight: 700; color: var(--g-deep); min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+  .todo { flex: 1; font-size: 15px; color: var(--soft); }
+  .todo b { color: var(--g-deep); }
+  .chip.fin { min-height: 48px; font-size: 16px; }
+  .chip.fin:not(.go) { border-color: var(--hair); color: var(--g-deep); }
+  body:not(.aside) .nav .todo, body:not(.aside) .nav .chip.fin { visibility: hidden; }   /* Léo is there: his mint button is the way on; « 1 / 6 » stays visible (UI review, 27 Nov 2026, as in Module2/flash-cards) */
+  @media (prefers-reduced-motion: reduce) { .card .inner { transition: none; } .card.arrive, .card.leave, .card.leave-back { animation: none; } }
+  /* phones: the card flows, front or back */
+  @media (max-width: 760px) {
+    .pile { flex: none; max-height: none; }
+    .pile .under { display: none; }
+    #slot, .card, .card .inner, .face { position: relative; inset: auto; transform: none !important; perspective: none; }
+    .card.flipped .front, .card:not(.flipped) .back { display: none; }
+    .band { height: 110px; } .pic { width: 64px; }
+    .front { padding-bottom: 70px; }
+    .back { font-size: 16px !important; padding-bottom: 80px; }
+    .note { margin-right: 0; margin-top: 14px; }
+    .nav { flex-wrap: wrap; } .todo { flex-basis: 100%; order: 9; }
+    body:not(.aside) .nav { visibility: visible; }
+  }
+  /* UI review of 27 Nov 2026 (site/design/reviews/2026-11-27-ui-pour-toi.md), as Module2/flash-cards: « Dans la vidéo : » in bold
+     in the text, no white box inside the mint card; the back's text in the middle of the card; the pile centred and no taller than
+     the text needs; the picture inset in the white card, no full-width mint band; no grey layer under the pile.
+     Before: old/index-avant-revue-ui.html. */
+  .back { display: flex; flex-direction: column; }
+  .back-in { margin: auto 0; }
+  .back .vid { background: none; padding: 0; border-radius: 0; font-size: inherit; }
+  .back .vid strong { display: inline; font-size: inherit; letter-spacing: 0; margin: 0; }
+  .desk { justify-content: center; }
+  .pile { flex: 0 1 520px; max-height: 520px; }
+  .pile { margin-bottom: 22px; }   /* 7 Dec 2026 (the user): the two layers under the card stick out 20 px (a transform takes no room), so they covered the instruction under the pile */
+  .band { margin: clamp(12px, 1.8vh, 18px) clamp(12px, 1.2vw, 18px) 0; border-radius: 8px; height: clamp(96px, 20%, 160px); }
+  .pile .under.u2 { background: #fff; }
+  @media (max-width: 760px) { .pile { flex: none; max-height: none; } }
+  #fin[hidden] { display: none; }
+  /* 4 Dec 2026 (the user): the page arrows on the right of the bar, the instruction on the left, « Terminer » last */
+  .nav .todo { order: 0; flex: 1; } .nav #prev, .nav #count, .nav #next { order: 1; } .nav .seen-all, .nav #fin { order: 2; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="tutor" id="tutor"></section>
+  <section class="desk" aria-label="Die Karten">
+    <div class="pile" id="pile"><div class="under u2"></div><div class="under u1"></div><div id="slot"></div></div>
+    <div class="nav">
+      <button type="button" class="arr" id="prev" aria-label="Vorherige Karte"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="count" id="count"></span>
+      <button type="button" class="arr" id="next" aria-label="Nächste Karte"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <p class="todo" id="todo" aria-live="polite"></p>
+      <button type="button" class="chip fin" id="fin" hidden></button>
+    </div>
+  </section>
+</main>
+
+<script src="../../shared/shell.js"></script>
+<script src="../../shared/frame.js"></script>
+<script>
+/* ============================================================
+   CONTENU — modifiez seulement cette partie.
+   id      : identifiant de la carte (sert au suivi : ne le changez pas)
+   image   : le pictogramme du recto (vide = pas de pictogramme)
+   name    : le nom en gros sur le recto
+   question: la question du recto
+   heading : le titre du verso
+   back    : le texte du verso (court : environ 60 mots, sinon le texte devient plus petit)
+   ============================================================ */
+/* Titre (bandeau du haut, à gauche) et l'info à droite (après le nombre de cartes, compté tout seul) */
+const TITLE = "Karten: Für alles oder für nichts?";
+const DURATION = "≈ 5 min";
+
+/* Les cartes, dans l'ordre de la vidéo : une pile, une carte à la fois.
+   Vérifiées le 22 nov. 2026 contre la vidéo (Module3/video-usages) et les diapositives (Module3/texte-usages). */
+const CARDS = [
+  { id: "q1", image: "images/carte-q1.png", name: "Für alles oder für nichts",
+    question: "Hast du in deiner Praxis Beispiele für «Wetterfragen», also Fragen, die zu einfach für KI sind?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p class="vid"><strong>Im Video:</strong> für das Wetter der Woche verweist die Antwort… auf die kostenlosen Wetter-Websites.</p>
+      <p>In deiner Praxis: die Öffnungszeiten des Schwimmbads, die Daten der Schulferien, eine einfache Addition. Das ist nicht verboten,
+      aber eine offizielle Website genügt, und eine Anfrage an eine generative KI verbraucht im Allgemeinen viel mehr Energie als eine Websuche.</p>` },
+  { id: "q2", image: "images/carte-q2.png", name: "Wir sind nicht Google",
+    question: "Benutzt du manchmal noch eine Suchmaschine? Für welche Art von Bedarf?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p class="vid"><strong>Im Video:</strong> «Wir sind doch nicht Google.»</p>
+      <p><strong>In einer echten Maschine:</strong> eine Suchmaschine verweist auf Quellen, die man lesen und zitieren kann.
+      Eine generative KI berechnet die wahrscheinlichsten Wörter und zieht dann eines davon aus: Ihre Antwort ist plausibel, nicht überprüft,
+      oft ohne Quelle. Für eine datierte oder offizielle Tatsache nimm lieber die Quelle; KI hilft eher beim Umformulieren, Zusammenfassen, bei einem ersten Entwurf.</p>` },
+  { id: "q3", image: "images/carte-q3.png", name: "Eine präzise Anfrage",
+    question: "Was ist eine gute Anfrage (ein guter Prompt)?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p class="vid"><strong>Im Video:</strong> «die Entwicklung des Wetters in der Schweiz» erhält eine banale Antwort; dieselbe Frage
+      «in den letzten Jahren, im Vergleich zur globalen Erwärmung» spart Zeit.</p>
+      <p><strong>In den Folien:</strong> eine Rolle, ein Ziel, ein Kontext (Kinder, Stufe), Vorgaben, Anweisungen
+      zum Format und, wenn möglich, ein Beispiel. Je präziser die Anfrage, desto besser passen die berechneten Wörter zu dem, was du willst.</p>` },
+  { id: "q4", image: "images/carte-q4.png", name: "Was funktioniert",
+    question: "Womit hat dich KI schon positiv überrascht?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p>Keine Musterantwort: Deine Erfahrung zählt. Zum Beispiel: Zeit gespart bei einer bestimmten Aufgabe,
+      eine Idee, auf die du nicht gekommen wärst, eine hilfreiche Umformulierung.</p>
+      <p>Diese Erfolge haben oft etwas gemeinsam: Die KI hat einen ersten Entwurf geliefert, und du hast geprüft, angepasst und entschieden.</p>` },
+  { id: "q5", image: "images/carte-q5.png", name: "Was ich mitnehme",
+    question: "Welchen Satz aus dem Video möchtest du im Kopf behalten?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p>Einige mögliche Sätze: «Wir haben genug davon, dass die Leute uns für alles und nichts anfragen» ·
+      «Wir sind doch nicht Google» · «Ihre Antwort hat mir so viel Zeit gespart, danke» … «Übrigens, wie wird das Wetter nächsten Montag?»</p>
+      <p>Keine ist «die richtige»: Die Idee ist, mit einem eigenen Leitsatz weiterzugehen.</p>` },
+  { id: "q6", image: "images/carte-q6.png", name: "Der Rebound-Effekt",
+    question: "Wenn du KI nutzt: Wofür hast du die gewonnene Zeit verwendet?",
+    heading: "Ideen zum Vergleichen",
+    back: `<p>Es gibt keine richtige oder falsche Antwort. Wurde diese Zeit für eine Aufgabe genutzt, die mehr zählt (eine individuelle Rückmeldung
+      an ein Kind, eine stärker differenzierte Vorbereitung, eine sorgfältigere Korrektur)…</p>
+      <p>… oder für neue Anfragen an das Werkzeug, wie das «Wie wird das Wetter nächsten Montag?» am Ende des Videos?</p>` }
+];
+
+/* L'espace pour écrire, au recto : son titre et le texte d'exemple (rien n'est obligatoire) */
+const NOTE_LABEL = `Deine Gedanken <span>— freiwillig</span>`;
+const NOTE_PLACEHOLDER = "Ein paar Worte, bevor du die Karte umdrehst…";
+const NOTE_OPEN = `Eine Idee notieren <span>(freiwillig)</span>`;   // le lien qui ouvre l'espace pour écrire
+
+/* La barre du bas : ce qu'il faut faire, puis quand tout est retourné, et le bouton de la dernière carte */
+const TODO = "Denk nach, dann dreh die Karte um.";
+const TODO_COUNT = "Karten umgedreht";
+const DONE_TODO = "Alle Karten sind umgedreht.";
+const END_BUTTON = "Beenden";
+
+/* Ce que dit Léo à la fin (après « Terminer ») : 2 ou 3 idées clés, puis où aller */
+const END_Q = "Was die Karten sagen, kurz gefasst";
+const KEEP = [
+  "Für eine einfache Frage (das Wetter, ein Fahrplan) genügt eine Website oder eine Suchmaschine, und sie verbraucht viel weniger Energie.",
+  "Eine präzise Anfrage (Ziel, Kontext, Vorgaben) ergibt eine nützlichere Antwort.",
+  "Die Figuren ärgern sich oder freuen sich, aber eine KI fühlt nichts: Du entscheidest, wann du sie einsetzt, und du prüfst."
+];
+const NEXT_INTRO = "Und danach";
+const NEXT_TEXT = "Kehre zur Startseite des Moduls zurück, um auszuwählen, wie es weitergeht: die Folien oder eine Aktivität für deine Klasse.";
+const NEXT_LABEL = "Zurück zu «Wann einsetzen?»";   // 27 nov. 2026 : le nom court de la question, comme le lien de la barre du haut ; avant : « Retour à la question »
+const NEXT_URL = "../../play.html?a=Module3/intro-module";   // la section du module, avec l’introduction en haut
+const AGAIN_LABEL = "Karten nochmals ansehen";
+
+const INTRO = "";
+const LINKS = [];   /* pas de boutons sous l'activité : on avance avec la barre du bas, et Léo à la fin */
+
+/* ---------- Nouveaux textes du cadre H2 (26 nov. 2026, brouillons de Claude) ---------- */
+/* (Plus utilisés dans le cadre H2 : TITLE et DURATION, la durée est dans les étapes ; NEXT_INTRO, NEXT_TEXT, INTRO, LINKS) */
+/* Les étapes de la question, en haut de la colonne de Léo (NOW = celle-ci) */
+const STEPS = ["Das Video", "Die Karten · 5&nbsp;min"];                                    //
+const NOW = 2;
+/* Ce que dit Léo avant les cartes ; « Pourquoi ? » */
+const START_Q = "Sechs Momente aus dem Video, <em>sechs Fragen für dich</em>.";               //
+const START_TEXT = "Denk über jede Frage nach, notiere eine Idee, wenn du willst, und dreh dann die Karte um, um zu vergleichen.";   //
+const START_LABEL = "Starten";                                                          //
+const WHY_LABEL = "Warum diese Karten?";                                                //
+const WHY_Q = "Weil die eigentliche Frage <em>deine</em> Praxis ist.";                  //
+const WHY_TEXT = "Die Figuren ärgern sich oder freuen sich. Die Karten führen diese Momente auf das zurück, was du selbst mit KI machst.";   //
+const BACK_LABEL = "OK";                                                            //
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const PREV_URL = "../../play.html?a=Module3/video-usages";   // the page before (the « 1 » of the step line, the back arrow; 30 Nov 2026)
+const frame = Frame.init({ guide: "Léo", pose: "leo", look: "champs toi", steps: STEPS, now: NOW, narrow: true, back: PREV_URL });
+const { scorm } = frame;
+const MAX_NOTE = 600;
+/* German (7 Dec 2026): no space inside « » or before : ; ? ! (the page code has some around placeholders) */
+const deSp = s => String(s).replace(/«(\s|&nbsp;|\u00a0|\u202f)+/g, "«").replace(/(\s|&nbsp;|\u00a0|\u202f)+([»?!:;])/g, "$2");
+const nb = s => document.documentElement.lang === "de" ? deSp(s) : s.replace(/ ([:;?!»])/g, " $1").replace(/« /g, "« ");   // French non-breaking spaces
+const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const ARROW = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const NEXT_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PEN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const TURN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>';
+
+/* ---------- Progress, kept in suspend_data so the learner resumes where they stopped (unchanged) ----------
+     top : the card on top of the pile;  flipped : the cards turned over at least once;  notes : what the learner wrote */
+let state = { top: 0, flipped: [], notes: {} };
+try { const s = JSON.parse(scorm.get("cmi.suspend_data") || "null"); if (s && Array.isArray(s.flipped)) state = { ...state, ...s, top: s.top || 0 }; } catch {}
+function save() { scorm.set("cmi.suspend_data", JSON.stringify(state)); scorm.commit(); }
+let done = scorm.get("cmi.core.lesson_status") === "completed";
+
+/* ---------- Learning data (Interaktionsbericht, unchanged) ----------
+     carte_q1 … carte_q6          seconds before the card was turned over (the first time)
+     reflexion_q1 … reflexion_q6  what the learner wrote, only if they wrote something (Moodle shows the first 255 characters)
+     cartes_retournees            how many cards were turned over
+   Completed with « Terminer », which is always available on the last card (a learner may stop before the end). */
+let shownAt = Date.now();
+function recordNote(c) { const t = (state.notes[c.id] || "").trim(); if (t) scorm.record(`reflexion_${c.id}`, t); }
+
+/* ---------- Léo: the start, « Pourquoi ? », the end (after « Terminer ») ---------- */
+const start = () => frame.talk({ pose: "ouvre", say: START_Q, more: START_TEXT,
+  replies: [[START_LABEL, () => { frame.aside(true); $("#card .turn")?.focus({ preventScroll: true }); }, true], [WHY_LABEL, why]] });
+const why = () => frame.talk({ pose: "pense", say: WHY_Q, more: WHY_TEXT, replies: [[BACK_LABEL, start]] });
+const end = () => frame.talk({ pose: "ouvre", say: END_Q, keep: KEEP,
+  replies: [...(NEXT_URL ? [[NEXT_LABEL, NEXT_URL, true]] : []),
+            [AGAIN_LABEL, () => { state.top = 0; save(); shownAt = Date.now(); drawCard("arrive"); frame.aside(true); }]] });
+
+/* ---------- The card on top of the pile ---------- */
+function drawCard(anim = "") {
+  const c = CARDS[state.top], turned = state.flipped.includes(c.id);
+  $("#slot").innerHTML = `<div class="card ${anim}${turned ? " is-seen" : ""}" id="card"><div class="inner">
+      <section class="face front" aria-label="Vorderseite">
+        <span class="seen">${CHECK}Umgedreht</span>
+        <div class="band">${c.image ? `<div class="pic" style="--src: url('${c.image}')" aria-hidden="true"></div>` : ""}</div>
+        <div class="txt">
+          <p class="name">${nb(c.name)}</p>
+          <h2 class="ask">${nb(c.question)}</h2>
+          <div class="note" data-open="${state.notes[c.id] ? 1 : 0}">
+            <button class="note-open" type="button">${PEN}${NOTE_OPEN}</button>
+            <label for="note">${NOTE_LABEL}</label>
+            <textarea id="note" maxlength="${MAX_NOTE}" placeholder="${NOTE_PLACEHOLDER}">${esc(state.notes[c.id] || "")}</textarea></div>
+        </div>
+        <button class="turn" type="button" aria-label="Karte umdrehen: ${c.name}">${TURN}</button>
+      </section>
+      <section class="face back" aria-label="Rückseite" inert>
+        <div class="back-in"><h3>${nb(c.heading)}</h3>${nb(c.back)}</div>
+        <button class="turn" type="button" aria-label="Revenir à la question : ${c.name}">${TURN}</button>
+      </section>
+    </div></div>`;
+  fitBack();
+  drawBar();
+}
+/* The back gets the largest text that fits (19 → 13 px); phones: the card grows with its text */
+function fitBack() {
+  const b = $("#card .back");
+  if (matchMedia("(max-width: 760px)").matches) { b.style.fontSize = ""; return; }
+  let size = 19;
+  do { b.style.fontSize = `${size}px`; } while (b.scrollHeight > b.clientHeight + 1 && --size >= 13);
+}
+
+/* ---------- Under the pile: n / 6, how many cards are turned, › or « Terminer » on the last card ---------- */
+function drawBar() {
+  const last = state.top === CARDS.length - 1, all = state.flipped.length === CARDS.length;
+  $("#count").textContent = `${state.top + 1} / ${CARDS.length}`;
+  $("#prev").disabled = state.top === 0;
+  $("#todo").innerHTML = all ? DONE_TODO : `${TODO} <b>${state.flipped.length} / ${CARDS.length}</b> ${TODO_COUNT}.`;
+  /* 4 Dec 2026 (the user, option C): ‹ 1 / 9 › together, as page arrows usually are; « Terminer » alone on the right, on the last card */
+  const next = $("#next"), fin = $("#fin");
+  next.disabled = last; next.innerHTML = NEXT_ICON;
+  next.classList.toggle("go", !last && !!$("#card")?.classList.contains("flipped"));
+  fin.hidden = !last; fin.className = "chip fin" + (all ? " go" : ""); fin.innerHTML = `${END_BUTTON}${ARROW}`;
+}
+
+// What the learner writes is kept as they type, and recorded when they leave the note
+$("#slot").addEventListener("input", e => { if (e.target.id === "note") state.notes[CARDS[state.top].id] = e.target.value; });
+$("#slot").addEventListener("change", e => { if (e.target.id === "note") { recordNote(CARDS[state.top]); save(); } });
+
+// Turn the card over (front ↔ back); the first time, the time spent on the question is recorded
+function turn(byKeyboard) {
+  frame.aside(true);                                     // the first move: Léo steps aside
+  const card = $("#card"), c = CARDS[state.top];
+  const flipped = card.classList.toggle("flipped");
+  const [front, back] = card.querySelectorAll(".face");
+  front.inert = flipped; back.inert = !flipped;
+  if (flipped && !state.flipped.includes(c.id)) {
+    state.flipped.push(c.id);
+    card.classList.add("is-seen");
+    const sec = Math.round((Date.now() - shownAt) / 1000);
+    scorm.record(`carte_${c.id}`, sec, { type: "numeric", latency: sec });
+    scorm.record("cartes_retournees", state.flipped.length, { type: "numeric" });
+  }
+  if (flipped) { recordNote(c); save(); fitBack(); }
+  if (byKeyboard) (flipped ? back : front).querySelector(".turn").focus({ preventScroll: true });
+  drawBar();
+}
+// A click on the card (or on its corner) turns it, except in the note where the learner writes
+$("#slot").addEventListener("click", e => {
+  const open = e.target.closest(".note-open");
+  if (open) { frame.aside(true); open.parentElement.dataset.open = "1"; $("#note").focus(); return; }
+  if (!e.target.closest(".note")) turn(e.detail === 0);
+});
+
+// Next / previous card: the card on top slides away and the other one comes up
+let leaving = false;
+function moveCard(step) {
+  const to = state.top + step;
+  if (leaving || to < 0 || to >= CARDS.length) return;
+  leaving = true;
+  frame.aside(true);
+  recordNote(CARDS[state.top]);
+  $("#card").classList.add(step > 0 ? "leave" : "leave-back");
+  setTimeout(() => { state.top = to; save(); shownAt = Date.now(); drawCard("arrive"); leaving = false; }, 430);
+}
+$("#prev").addEventListener("click", () => moveCard(-1));
+$("#next").addEventListener("click", () => moveCard(1));
+$("#fin").addEventListener("click", () => finish());
+
+// Swipe (two fingers on a trackpad over the desk, or one finger on the card on a touch screen):
+//   towards the left : front → turn the card over ; back → next card
+//   towards the right: back → see the question again
+function swipe(dir) {
+  if (leaving || !document.body.classList.contains("aside")) return;   // Léo is talking
+  const flipped = $("#card").classList.contains("flipped");
+  if (dir === "left") flipped ? moveCard(1) : turn();
+  else if (flipped) turn();
+}
+// One swipe = one action: after an action, nothing happens for 0.6 s, and the inertia of the trackpad never counts
+const SWIPE_DISTANCE = 60, SWIPE_PAUSE = 600;
+let wheelX = 0, armed = true, calmed = false, pauseUntil = 0, wheelTimer = null;
+$(".desk").addEventListener("wheel", e => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  clearTimeout(wheelTimer);
+  wheelTimer = setTimeout(() => { armed = true; wheelX = 0; }, 200);
+  const now = performance.now();
+  if (!armed) {
+    if (Math.abs(e.deltaX) <= 4) calmed = true;
+    if (now > pauseUntil && calmed) { armed = true; wheelX = 0; }
+    return;
+  }
+  wheelX += e.deltaX;
+  if (Math.abs(wheelX) > SWIPE_DISTANCE) { armed = false; calmed = false; pauseUntil = now + SWIPE_PAUSE; swipe(wheelX > 0 ? "left" : "right"); }
+}, { passive: false });
+let touch = null;
+$("#pile").addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("textarea, button")) return; touch = { x: e.clientX, y: e.clientY }; });
+$("#pile").addEventListener("pointerup", e => {
+  if (!touch) return;
+  const dx = e.clientX - touch.x, dy = e.clientY - touch.y; touch = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) swipe(dx < 0 ? "left" : "right");
+});
+$("#pile").addEventListener("pointercancel", () => { touch = null; });
+
+/* ---------- « Terminer »: completed (unchanged rule), Léo comes back with the key points ---------- */
+function finish() {
+  CARDS.forEach(recordNote);
+  if (!done) { done = true; scorm.set("cmi.core.lesson_status", "completed"); }
+  save(); drawBar();
+  end(); frame.aside(false);
+}
+
+/* First visit: Léo introduces; coming back in the middle: straight to the card; already done: his key points */
+drawCard();
+if (done) end(); else { start(); if (state.flipped.length || state.top) frame.aside(true); }
+document.fonts?.ready.then(fitBack);
+window.addEventListener("resize", fitBack);
+$(".stage").addEventListener("transitionend", e => { if (e.propertyName === "grid-template-columns") fitBack(); });
+</script>
+<script src="../../config.js" defer></script>
+<script src="../../relecture.js" defer></script>
+</body>
+</html>
